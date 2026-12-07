@@ -1,0 +1,313 @@
+<title>Gráfico de ablación</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Gráfico estándar de ablación (v2): matriz de configuración + intervalos con foco y contexto + bandas de ruido + ganancia conservada + veredicto. */
+:root {
+  --bg: #F4F4F6; --surface: #FFFFFF; --ink: #16161A; --muted: #5B5B66; --line: #DCDCE2; --grid: #ECECF1;
+  --accent: #B0125F; --accent-soft: #FBE3EF; --row: #F4F4F8; --band-b: #E6E6EC;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 87.5%;
+}
+@media (min-width: 900px) { :root { font-size: 75%; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #111114; --surface: #1A1A20; --ink: #EDEDF2; --muted: #A2A2AE; --line: #2E2E38; --grid: #26262E; --accent: #F06AAE; --accent-soft: #3A1729; --row: #22222A; --band-b: #2A2A33; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #111114; --surface: #1A1A20; --ink: #EDEDF2; --muted: #A2A2AE; --line: #2E2E38; --grid: #26262E; --accent: #F06AAE; --accent-soft: #3A1729; --row: #22222A; --band-b: #2A2A33; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.55; }
+.page { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 2.25rem 4rem; display: grid; gap: 1.5rem; }
+h1, h2 { margin: 0; line-height: 1.15; text-wrap: balance; }
+h1 { font-size: 2.6rem; letter-spacing: -.01em; }
+h1 span { color: var(--accent); }
+h2 { font-size: 1.35rem; }
+p { margin: 0; }
+.eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.15rem; max-width: 84ch; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: .9rem; padding: 1.2rem 1.4rem; display: grid; gap: .8rem; min-width: 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 1.2rem; }
+.card ul { margin: 0; padding-left: 1.3rem; display: grid; gap: .4rem; max-width: 84ch; }
+.barra { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; align-items: center; }
+.ctl { display: flex; gap: .5rem; align-items: center; color: var(--muted); font-size: .95rem; }
+.seg { display: inline-flex; gap: .3rem; }
+.btn { font: inherit; font-size: .9rem; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: .55rem; padding: .3rem .75rem; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.resumen { font-size: 1.08rem; max-width: 100ch; }
+.resumen b { color: var(--accent); }
+.plot { overflow-x: auto; }
+.plot svg { display: block; width: 100%; min-width: 980px; height: auto; }
+svg text { font-family: var(--sans); fill: var(--ink); font-size: 13px; }
+svg .mu { fill: var(--muted); }
+svg .mono { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+svg .head { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; fill: var(--muted); }
+svg .b { font-weight: 700; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .axis { stroke: var(--line); stroke-width: 1; }
+svg .lens { stroke: var(--line); stroke-width: 1; fill: none; }
+svg .band-m { fill: var(--accent); opacity: .13; }
+svg .band-b { fill: var(--band-b); }
+svg .ref-m { stroke: var(--accent); stroke-width: 1.6; }
+svg .ref-b { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+svg .whisker { stroke: var(--ink); stroke-width: 2; }
+svg .dot { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+svg .dot.hollow { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+svg .dot.metodo { fill: var(--accent); }
+svg .dot.base { fill: var(--muted); }
+svg .pill { fill: var(--accent-soft); }
+svg .pill-t { fill: var(--accent); font-weight: 700; }
+svg .track { fill: var(--grid); }
+svg .fill { fill: var(--ink); }
+svg .fill.metodo { fill: var(--accent); }
+svg .hit { fill: transparent; }
+svg .fila.on .hit { fill: var(--row); }
+svg .fila { outline: none; cursor: default; }
+svg .fila:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+svg .tick-o.on { stroke: var(--accent) !important; stroke-width: 4 !important; }
+.detalle { min-height: 1.6em; font-size: 1rem; }
+.leyenda { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: .95rem; color: var(--muted); }
+.leyenda svg { width: 2.4rem; height: 1rem; vertical-align: -.15rem; display: inline-block; }
+table { border-collapse: collapse; width: 100%; font-size: .98rem; }
+th, td { text-align: left; padding: .4rem .6rem; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-size: .82rem; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+details summary { cursor: pointer; font-weight: 700; }
+code, pre { font-family: var(--mono); }
+pre { margin: 0; overflow-x: auto; font-size: .88rem; line-height: 1.5; }
+footer { color: var(--muted); font-size: .9rem; }
+</style>
+
+<div class="page">
+  <header style="display:grid;gap:.7rem">
+    <div class="eyebrow">Propuesta para el estándar de blueprints · Resultados → Ablaciones · versión 2</div>
+    <h1><span>Gráfico de ablación</span> estándar</h1>
+    <p class="lede">Una ablación responde una sola pregunta: qué decisiones de diseño importan y cuánto. El gráfico la contesta en una lectura de izquierda a derecha: qué se cambió, dónde quedó el resultado, cuánta mejora se conserva y cuál es el veredicto. Ejemplo con la Tabla 3 de LLM-JEPA.</p>
+  </header>
+
+  <section class="card">
+    <h2>Decisiones de diseño</h2>
+    <p class="resumen" id="resumen"></p>
+    <div class="barra">
+      <div class="ctl"><span>Orden</span><span class="seg" id="orden"></span></div>
+      <div class="ctl"><span>Escala</span><span class="seg" id="escala"></span></div>
+    </div>
+    <div class="plot"><svg id="abl" role="img" aria-label="Ablaciones de LLM-JEPA: exactitud en NL-RX-SYNTH por variante"></svg></div>
+    <p class="detalle" id="detalle" aria-live="polite">Pasá el mouse por una fila, o recorrelas con Tab, para ver el detalle.</p>
+    <div class="leyenda">
+      <span><svg viewBox="0 0 38 16"><line x1="4" x2="34" y1="8" y2="8" class="whisker"/><circle cx="19" cy="8" r="5" class="dot"/></svg> media ± 1 desvío</span>
+      <span><svg viewBox="0 0 38 16"><rect x="6" y="0" width="26" height="16" class="band-m"/><line x1="19" x2="19" y1="0" y2="16" class="ref-m"/></svg> método completo y su ruido</span>
+      <span><svg viewBox="0 0 38 16"><rect x="6" y="0" width="26" height="16" class="band-b"/><line x1="19" x2="19" y1="0" y2="16" class="ref-b"/></svg> baseline y su ruido</span>
+      <span><svg viewBox="0 0 38 16"><circle cx="19" cy="8" r="5" class="dot hollow"/></svg> peor que el baseline</span>
+      <span><svg viewBox="0 0 38 16"><rect x="4" y="2" width="30" height="12" rx="6" class="pill"/></svg> lo que cambió</span>
+    </div>
+    <details><summary>Tabla</summary><div style="overflow-x:auto"><table id="tabla"></table></div></details>
+  </section>
+
+  <div class="cols">
+    <section class="card"><h2>Lectura</h2>
+      <ul>
+        <li><b>Matriz de configuración:</b> una columna por decisión de diseño. La primera fila es el método completo; en las demás, la píldora marca lo único que cambió y el punto «·» significa «igual que el método».</li>
+        <li><b>Foco y contexto:</b> la tira de arriba muestra el eje completo desde 0; el panel de abajo amplía la zona entre el baseline y el método. Lo que queda fuera se marca con una flecha y su media; «Eje completo» lo muestra todo a escala.</li>
+        <li><b>Bandas:</b> cada referencia tiene su línea (la media) y su banda (± 1 desvío). Si el intervalo de una variante toca la banda del método, no se distingue de él con estos datos.</li>
+        <li><b>Ganancia conservada:</b> (variante − baseline) / (método − baseline). 100 % es el método completo; 0 %, el baseline; negativo, peor que no usar el método.</li>
+        <li><b>Veredicto:</b> una de cinco etiquetas fijas, calculada por solapamiento de intervalos. Es una regla visual, no un test estadístico.</li>
+      </ul></section>
+    <section class="card"><h2>Veredictos</h2>
+      <ul>
+        <li><b>dentro del ruido:</b> su intervalo toca la banda del método completo.</li>
+        <li><b>pierde parte:</b> queda entre el baseline y el método, sin tocar la banda del método.</li>
+        <li><b>sin ganancia:</b> su media no supera al baseline, pero su intervalo toca la banda del baseline.</li>
+        <li><b>peor que el baseline:</b> queda por debajo de la banda del baseline.</li>
+        <li><b>mejor que el método:</b> queda por encima de la banda del método.</li>
+      </ul></section>
+    <section class="card"><h2>Datos</h2>
+      <p>El blueprint lo declara en <code>resultados.ablaciones</code>:</p>
+<pre>{ "id": "diseno", "titulo": "Decisiones de diseño",
+  "metrica": "Exactitud", "unidad": "%",
+  "contexto": "NL-RX-SYNTH · Llama-3.2-1B-Instruct",
+  "factores": [ { "nombre": "Distancia", "defecto": "coseno" },
+                { "nombre": "Posición de [PRED]", "defecto": "al final" },
+                { "nombre": "Dirección", "defecto": "Text → Code" } ],
+  "referencias": { "metodo": "LLM-JEPA", "baseline": "Baseline" },
+  "baseline_nota": "solo la pérdida de próximo token",
+  "pie": "n = 5 corridas por fila · lr = 2e−5, λ = 1.0, k = 1",
+  "filas": [  // [nombre en el paper, valor, fuente, factor, valor nuevo]
+    ["LLM-JEPA", "71.46 ± 1.34", "Tabla 3, p. 8"],
+    ["MSE", "70.64 ± 2.05", "Tabla 3, p. 8", "Distancia", "MSE"],
+    …
+    ["Baseline", "57.29 ± 5.32", "Tabla 3, p. 8"] ] }</pre></section>
+  </div>
+
+  <footer>Datos: Huang, LeCun y Balestriero (2025), LLM-JEPA, arXiv 2509.14252 v2, Tabla 3, p. 8. Δ, ganancia conservada y veredicto son cuentas propias a partir de esa tabla.</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const A = {
+    metrica: "Exactitud", unidad: "%", contexto: "NL-RX-SYNTH · Llama-3.2-1B-Instruct",
+    factores: [{ nombre: "Distancia", defecto: "coseno" }, { nombre: "Posición de [PRED]", defecto: "al final" }, { nombre: "Dirección", defecto: "Text → Code" }],
+    referencias: { metodo: "LLM-JEPA", baseline: "Baseline" },
+    baseline_nota: "solo la pérdida de próximo token",
+    pie: "n = 5 corridas por fila · lr = 2e−5, λ = 1.0, k = 1",
+    filas: [
+      ["LLM-JEPA", "71.46 ± 1.34", "Tabla 3, p. 8"],
+      ["MSE", "70.64 ± 2.05", "Tabla 3, p. 8", "Distancia", "MSE"],
+      ["InfoNCE loss", "34.40 ± 6.10", "Tabla 3, p. 8", "Distancia", "InfoNCE (τ = 0.07)"],
+      ["ℓ2-norm", "2.22 ± 0.07", "Tabla 3, p. 8", "Distancia", "ℓ2"],
+      ["Prepend", "68.07 ± 2.57", "Tabla 3, p. 8", "Posición de [PRED]", "al principio"],
+      ["Code → Text", "65.70 ± 2.63", "Tabla 3, p. 8", "Dirección", "Code → Text"],
+      ["Baseline", "57.29 ± 5.32", "Tabla 3, p. 8"],
+    ],
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("abl");
+  const el = (t, a, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; };
+  const tx = (x, y, s, cls, anchor, p) => { const t = el("text", { x, y, class: cls || "", "text-anchor": anchor || "start" }, p); t.textContent = s; return t; };
+  const num = (s) => { const m = String(s).replace(/−/g, "-").match(/(-?[\d.]+)\s*(?:±\s*([\d.]+))?/); return m ? { v: +m[1], sd: m[2] ? +m[2] : 0 } : null; };
+  const sgn = (x, d) => (x < 0 ? "−" : x > 0 ? "+" : "") + Math.abs(x).toFixed(d);
+  const pct = (x) => `${x < 0 ? "−" : ""}${Math.abs(Math.round(x))} %`;
+
+  /* ---------- cuentas ---------- */
+  const rows = A.filas.map(([nombre, valor, fuente, factor, nuevo]) => ({ nombre, valor, fuente, factor, nuevo, ...num(valor) }));
+  const M = rows.find((r) => r.nombre === A.referencias.metodo), B = rows.find((r) => r.nombre === A.referencias.baseline);
+  const vars = rows.filter((r) => r !== M && r !== B);
+  rows.forEach((r) => {
+    r.delta = r.v - M.v;
+    r.ganancia = ((r.v - B.v) / (M.v - B.v)) * 100;
+    const lo = r.v - r.sd, hi = r.v + r.sd;
+    r.veredicto = r === M ? "método completo" : r === B ? "baseline"
+      : lo > M.v + M.sd ? "mejor que el método"
+      : hi >= M.v - M.sd ? "dentro del ruido"
+      : r.v > B.v ? "pierde parte"
+      : hi >= B.v - B.sd ? "sin ganancia" : "peor que el baseline";
+  });
+  const def = (f) => (A.factores.find((x) => x.nombre === f) || {}).defecto;
+  // Resumen por veredicto, del mejor al peor
+  const ORDEN_V = ["mejor que el método", "dentro del ruido", "pierde parte", "sin ganancia", "peor que el baseline"];
+  document.getElementById("resumen").innerHTML = ORDEN_V.map((v) => {
+    const g = vars.filter((r) => r.veredicto === v).sort((a, b) => b.v - a.v);
+    return g.length ? `<b>${v[0].toUpperCase() + v.slice(1)}:</b> ${g.map((r) => `${r.nuevo} (${sgn(r.delta, 2)})`).join(", ")}.` : "";
+  }).filter(Boolean).join(" ");
+
+  /* ---------- estado ---------- */
+  const S = { orden: "impacto", escala: "foco" };
+  function seg(id, key, opts) {
+    const c = document.getElementById(id);
+    opts.forEach(([v, label]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "btn"; b.textContent = label; b.setAttribute("aria-pressed", String(S[key] === v));
+      b.addEventListener("click", () => { S[key] = v; [...c.children].forEach((x) => x.setAttribute("aria-pressed", String(x === b))); draw(); });
+      c.appendChild(b);
+    });
+  }
+  seg("orden", "orden", [["impacto", "Por impacto"], ["factor", "Por factor"]]);
+  seg("escala", "escala", [["foco", "Zoom en la franja"], ["completa", "Eje completo"]]);
+
+  /* ---------- dibujo ---------- */
+  function draw() {
+    svg.innerHTML = "";
+    const nf = A.factores.length, CW = 150, LX = 16, MX = 190;
+    const X0 = MX + nf * CW + 40, X1 = X0 + 360, VALX = X1 + 116, DX = VALX + 108, GX = DX + 26, GW = 84, GT = GX + GW + 62, VX = GT + 22, W = VX + 170;
+    const foco = S.escala === "foco";
+    const top = Math.max(...rows.map((r) => r.v + r.sd));
+    const full = [0, A.unidad === "%" ? Math.min(100, Math.ceil(top / 20) * 20) : Math.ceil(top)];
+    const step = 5;
+    const dom = foco ? [Math.floor((B.v - B.sd - 2) / step) * step, Math.ceil((M.v + M.sd + 1) / step) * step] : full;
+    const X = (v) => X0 + ((v - dom[0]) / (dom[1] - dom[0])) * (X1 - X0);
+    const Xo = (v) => X0 + ((v - full[0]) / (full[1] - full[0])) * (X1 - X0);
+    const orderF = A.factores.map((f) => f.nombre);
+    const list = vars.slice().sort(S.orden === "impacto" ? (a, b) => b.v - a.v : (a, b) => orderF.indexOf(a.factor) - orderF.indexOf(b.factor) || b.v - a.v);
+    const plan = [M, ...list, B];
+    const HEAD = 26, STRIP = foco ? 62 : 0, TOP = HEAD + STRIP + 26, RH = 38, BOT = TOP + plan.length * RH + 8, H = BOT + 78;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.style.maxWidth = W + "px";
+
+    // Encabezados
+    tx(LX, 18, "Variante", "head");
+    A.factores.forEach((f, i) => tx(MX + i * CW + CW / 2, 18, f.nombre, "head", "middle"));
+    tx((X0 + X1) / 2, 18, `${A.metrica} (${A.unidad})`, "head", "middle");
+    tx(VALX, 18, "Media ± desvío", "head", "end");
+    tx(DX, 18, "Δ vs método", "head", "end");
+    tx(GT, 18, "Ganancia conservada", "head", "end");
+    tx(VX, 18, "Veredicto", "head");
+
+    // Tira de contexto (eje completo) y «lente» hacia el foco
+    const ticksO = {};
+    if (foco) {
+      const sy = HEAD + 34;
+      el("line", { x1: X0, x2: X1, y1: sy, y2: sy, class: "axis" });
+      for (let v = full[0]; v <= full[1]; v += (full[1] - full[0]) / 4) { el("line", { x1: Xo(v), x2: Xo(v), y1: sy - 4, y2: sy + 4, class: "axis" }); tx(Xo(v), sy - 9, String(v), "mu mono", "middle"); }
+      el("rect", { x: Xo(dom[0]), y: sy - 7, width: Xo(dom[1]) - Xo(dom[0]), height: 14, rx: 3, class: "lens" });
+      el("path", { d: `M${Xo(dom[0])},${sy + 7} L${X0},${TOP - 10} M${Xo(dom[1])},${sy + 7} L${X1},${TOP - 10}`, class: "lens" });
+      plan.forEach((r) => { ticksO[r.nombre] = el("line", { x1: Xo(r.v), x2: Xo(r.v), y1: sy - 7, y2: sy + 7, class: "tick-o", style: `stroke: var(${r === M ? "--accent" : r === B ? "--muted" : "--ink"}); stroke-width: 2` }); });
+      tx(X0 - 10, sy + 4, "eje completo", "mu", "end");
+    }
+
+    // Bandas, grilla y eje del panel
+    const clampX = (v) => Math.max(X0, Math.min(X1, X(v)));
+    el("rect", { x: clampX(B.v - B.sd), y: TOP - 10, width: clampX(B.v + B.sd) - clampX(B.v - B.sd), height: BOT - TOP + 10, class: "band-b" });
+    el("rect", { x: clampX(M.v - M.sd), y: TOP - 10, width: clampX(M.v + M.sd) - clampX(M.v - M.sd), height: BOT - TOP + 10, class: "band-m" });
+    const tstep = foco ? step : (full[1] - full[0]) / 4;
+    for (let v = dom[0]; v <= dom[1] + 1e-9; v += tstep) { el("line", { x1: X(v), x2: X(v), y1: TOP - 10, y2: BOT, class: "grid" }); tx(X(v), BOT + 18, String(v), "mu mono", "middle"); }
+    el("line", { x1: X0, x2: X1, y1: BOT, y2: BOT, class: "axis" });
+    el("line", { x1: X(B.v), x2: X(B.v), y1: TOP - 10, y2: BOT, class: "ref-b" });
+    el("line", { x1: X(M.v), x2: X(M.v), y1: TOP - 10, y2: BOT, class: "ref-m" });
+    tx((X0 + X1) / 2, BOT + 40, foco ? `${A.contexto} · zoom ${dom[0]}–${dom[1]} ${A.unidad}; el eje completo está en la tira de arriba` : `${A.contexto} · el eje arranca en ${full[0]}`, "mu", "middle");
+
+    const detalle = document.getElementById("detalle");
+    plan.forEach((r, i) => {
+      const y = TOP + i * RH, cy = y + RH / 2, ref = r === M || r === B;
+      const g = el("g", { class: "fila", tabindex: "0", role: "listitem", "aria-label": `${r.nombre}: ${r.valor} ${A.unidad}, ${r.veredicto}` });
+      el("rect", { x: 6, y: y + 2, width: W - 12, height: RH - 4, rx: 6, class: "hit" }, g);
+      tx(LX, cy + 5, r.nombre, ref ? "b" : "", "start", g);
+      // Matriz de configuración
+      if (r === B) tx(MX + (nf * CW) / 2, cy + 5, A.baseline_nota || "sin el método", "mu", "middle", g);
+      else A.factores.forEach((f, j) => {
+        const cx = MX + j * CW + CW / 2;
+        if (r === M) tx(cx, cy + 5, f.defecto, "", "middle", g);
+        else if (r.factor === f.nombre) {
+          const w = Math.min(CW - 10, r.nuevo.length * 7.4 + 22);
+          el("rect", { x: cx - w / 2, y: cy - 12, width: w, height: 24, rx: 12, class: "pill" }, g);
+          tx(cx, cy + 5, r.nuevo, "pill-t", "middle", g);
+        } else tx(cx, cy + 5, "·", "mu", "middle", g);
+      });
+      // Intervalo
+      const lo = r.v - r.sd, hi = r.v + r.sd;
+      if (hi < dom[0]) {
+        el("path", { d: `M${X0 + 16},${cy - 6} L${X0 + 4},${cy} L${X0 + 16},${cy + 6} z`, style: "fill: var(--ink)" }, g);
+        tx(X0 + 22, cy + 5, r.v.toFixed(2), "mu mono", "start", g);
+      } else {
+        if (r.sd) {
+          el("line", { x1: clampX(lo), x2: clampX(hi), y1: cy, y2: cy, class: "whisker" }, g);
+          [lo, hi].forEach((v) => { if (v >= dom[0] && v <= dom[1]) el("line", { x1: X(v), x2: X(v), y1: cy - 5, y2: cy + 5, class: "whisker" }, g); });
+        }
+        el("circle", { cx: X(r.v), cy, r: 6, class: "dot" + (r === M ? " metodo" : r === B ? " base" : r.veredicto === "peor que el baseline" ? " hollow" : "") }, g);
+      }
+      // Δ, ganancia y veredicto
+      tx(VALX, cy + 5, r.valor.replace("-", "−"), "mono", "end", g);
+      tx(DX, cy + 5, r === M ? "0" : sgn(r.delta, 2), "mono", "end", g);
+      el("rect", { x: GX, y: cy - 4, width: GW, height: 8, rx: 4, class: "track" }, g);
+      const gw = (Math.max(0, Math.min(100, r.ganancia)) / 100) * GW;
+      if (gw > 0) el("rect", { x: GX, y: cy - 4, width: gw, height: 8, rx: 4, class: "fill" + (r === M ? " metodo" : "") }, g);
+      tx(GT, cy + 5, pct(r.ganancia), "mono", "end", g);
+      tx(VX, cy + 5, r.veredicto, ref ? "mu" : r.veredicto === "dentro del ruido" ? "" : "b", "start", g);
+      const on = (v) => { g.classList.toggle("on", v); if (ticksO[r.nombre]) ticksO[r.nombre].classList.toggle("on", v); };
+      const show = () => {
+        on(true);
+        detalle.textContent = ref
+          ? `${r.nombre}: ${r.valor} ${A.unidad} (${r.fuente}). Referencia del gráfico.`
+          : `${r.nombre} · ${r.factor}: ${def(r.factor)} → ${r.nuevo}. ${r.valor} ${A.unidad}; Δ ${sgn(r.delta, 2)} puntos frente al método completo; ganancia conservada ${pct(r.ganancia)}; veredicto: ${r.veredicto}. Fuente: ${r.fuente}.`;
+      };
+      g.addEventListener("mouseenter", show); g.addEventListener("focus", show);
+      g.addEventListener("mouseleave", () => on(false)); g.addEventListener("blur", () => on(false));
+    });
+    tx(LX, H - 12, `${A.pie} · Δ, ganancia conservada y veredicto: cuenta propia (solapamiento de ± 1 desvío, no es un test)`, "mu");
+  }
+  draw();
+
+  document.getElementById("tabla").innerHTML = `<tr><th>Variante</th><th>Factor</th><th>Cambio</th><th>${A.metrica} (${A.unidad})</th><th>Δ vs método</th><th>Ganancia conservada</th><th>Veredicto</th><th>Fuente</th></tr>` +
+    [M, ...vars, B].map((r) => `<tr><td>${r.nombre}</td><td>${r.factor || "—"}</td><td>${r.factor ? def(r.factor) + " → " + r.nuevo : "—"}</td><td class="n">${r.valor}</td><td class="n">${r === M ? "0" : sgn(r.delta, 2)}</td><td class="n">${pct(r.ganancia)}</td><td>${r.veredicto}</td><td>${r.fuente}</td></tr>`).join("");
+})();
+</script>

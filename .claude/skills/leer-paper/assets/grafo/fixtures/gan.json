@@ -1,0 +1,45 @@
+{
+  "id": "gan",
+  "titulo": "Generative Adversarial Nets",
+  "fuente": "Goodfellow et al. (2014), §3 y ec. (1), p. 2–3: min_G max_D V(D, G) = E_x∼p_data[log D(x)] + E_z∼p_z[log(1 − D(G(z)))]. Algoritmo 1, p. 4: k pasos de D ascendiendo su gradiente, después un paso de G descendiendo. G aprende solo «with gradients flowing through the discriminator» (p. 7).",
+  "direccion": "abajo-arriba",
+  "leyenda": {"azul": "generador y su gradiente", "magenta": "discriminador y su actualización"},
+  "fases": [
+    {"id": "generador", "titulo": "Generador"},
+    {"id": "discriminador", "titulo": "Discriminador"},
+    {"id": "juego", "titulo": "Función de valor"},
+    {"id": "gradientes", "titulo": "Quién se actualiza con qué"}
+  ],
+  "nodos": [
+    {"id": "z", "tipo": "muestreo", "label": "z ∼ p_z(z)", "sub": "ruido", "fase": "generador"},
+    {"id": "G", "tipo": "modulo", "label": "G(z; θ_g)", "sub": "generador (MLP)", "nuevo": "azul", "fase": "generador", "nota": "Función diferenciable: lleva el ruido al espacio de los datos."},
+    {"id": "xg", "tipo": "tensor", "label": "G(z)", "sub": "muestra generada", "fase": "generador"},
+    {"id": "x", "tipo": "entrada", "label": "x ∼ p_data(x)", "sub": "dato real", "fase": "discriminador"},
+    {"id": "Dg", "tipo": "modulo", "label": "D(·; θ_d)", "sub": "discriminador (MLP)", "nuevo": "magenta", "pesos": "θ_d", "fase": "discriminador", "nota": "Durante el paso de G, D queda fijo (Algoritmo 1)."},
+    {"id": "Dx", "tipo": "modulo", "label": "D(·; θ_d)", "sub": "discriminador (MLP)", "nuevo": "magenta", "pesos": "θ_d", "fase": "discriminador", "nota": "Es la misma red: un solo conjunto de pesos θ_d."},
+    {"id": "pg", "tipo": "tensor", "label": "D(G(z))", "sub": "escalar", "fase": "discriminador"},
+    {"id": "px", "tipo": "tensor", "label": "D(x)", "sub": "prob. de que x sea real", "fase": "discriminador"},
+    {"id": "l2", "tipo": "operacion", "label": "log(1 − D(G(z)))", "fase": "juego", "nota": "Al principio conviene que G maximice log D(G(z)) en vez de minimizar este término (p. 3)."},
+    {"id": "l1", "tipo": "operacion", "label": "log D(x)", "fase": "juego"},
+    {"id": "V", "tipo": "perdida", "label": "V(D, G)", "sub": "D la maximiza, G la minimiza", "sentido": "minmax", "fase": "juego"}
+  ],
+  "aristas": [
+    {"de": "z", "a": "G"},
+    {"de": "G", "a": "xg"},
+    {"de": "xg", "a": "Dg"},
+    {"de": "x", "a": "Dx"},
+    {"de": "Dg", "a": "pg"},
+    {"de": "Dx", "a": "px"},
+    {"de": "pg", "a": "l2"},
+    {"de": "px", "a": "l1"},
+    {"de": "l2", "a": "V", "label": "E_z"},
+    {"de": "l1", "a": "V", "label": "E_x"},
+    {"de": "Dg", "a": "Dx", "estilo": "pesos-compartidos", "fase": "discriminador", "nota": "Es un solo discriminador con pesos θ_d, aplicado a x y a G(z)."},
+    {"de": "l2", "a": "pg", "estilo": "gradiente", "nuevo": "azul", "fase": "gradientes"},
+    {"de": "pg", "a": "Dg", "estilo": "gradiente", "nuevo": "azul", "fase": "gradientes"},
+    {"de": "Dg", "a": "xg", "estilo": "gradiente", "nuevo": "azul", "fase": "gradientes", "label": "a través de D (fijo)", "nota": "G no ve datos reales: solo el gradiente que atraviesa D (p. 7)."},
+    {"de": "xg", "a": "G", "estilo": "gradiente", "nuevo": "azul", "fase": "gradientes", "label": "∇_{θ_g}: G desciende", "nota": "Un paso de G por cada k pasos de D (Algoritmo 1)."},
+    {"de": "V", "a": "Dg", "estilo": "actualiza", "sentido": "max", "nuevo": "magenta", "fase": "gradientes", "label": "∇_{θ_d}: D asciende", "nota": "k pasos de D por cada paso de G (Algoritmo 1); k = 1 en los experimentos."},
+    {"de": "V", "a": "Dx", "estilo": "actualiza", "sentido": "max", "nuevo": "magenta", "fase": "gradientes"}
+  ]
+}

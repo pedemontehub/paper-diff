@@ -1,0 +1,35 @@
+{
+  "id": "resnet-bottleneck",
+  "titulo": "Bloque bottleneck de ResNet",
+  "fuente": "He et al. (2015), Fig. 5 (der.), p. 6: bloque «bottleneck» de ResNet-50/101/152; las 1×1 reducen y después restauran la dimensión (§4.1, p. 6). BN después de cada convolución y antes de la activación: §3.4, p. 4.",
+  "direccion": "abajo-arriba",
+  "fases": [
+    { "id": "F", "titulo": "La función residual F" },
+    { "id": "atajo", "titulo": "El atajo identidad" }
+  ],
+  "grupos": [
+    { "id": "F", "titulo": "F(x)", "fase": "F" }
+  ],
+  "nodos": [
+    { "id": "x", "tipo": "entrada", "label": "x", "fase": "F" },
+    { "id": "a", "tipo": "conv", "label": "1×1 conv, 64", "sub": "BN", "grupo": "F", "nota": "Reduce la dimensión de 256 a 64." },
+    { "id": "ra", "tipo": "activacion", "label": "ReLU", "grupo": "F" },
+    { "id": "b", "tipo": "conv", "label": "3×3 conv, 64", "sub": "BN", "grupo": "F", "nota": "El cuello de botella: trabaja con menos canales." },
+    { "id": "rb", "tipo": "activacion", "label": "ReLU", "grupo": "F" },
+    { "id": "c", "tipo": "conv", "label": "1×1 conv, 256", "sub": "BN", "grupo": "F", "nota": "Restaura la dimensión." },
+    { "id": "add", "tipo": "elemento", "label": "+", "fase": "atajo", "nuevo": "azul" },
+    { "id": "rc", "tipo": "activacion", "label": "ReLU", "fase": "atajo" },
+    { "id": "y", "tipo": "salida", "label": "y", "fase": "atajo" }
+  ],
+  "aristas": [
+    { "de": "x", "a": "a", "forma": "256-d" },
+    { "de": "a", "a": "ra" },
+    { "de": "ra", "a": "b", "forma": "64-d" },
+    { "de": "b", "a": "rb" },
+    { "de": "rb", "a": "c" },
+    { "de": "c", "a": "add", "forma": "256-d" },
+    { "de": "x", "a": "add", "estilo": "residual", "nuevo": "azul", "fase": "atajo" },
+    { "de": "add", "a": "rc" },
+    { "de": "rc", "a": "y" }
+  ]
+}

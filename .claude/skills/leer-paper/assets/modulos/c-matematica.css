@@ -1,0 +1,182 @@
+/* Módulo c-matematica (prefijo mc-): mejoras 21 a 27. Medidas en rem; en px solo los bordes de 1 px y los anchos de @media.
+   Colores: tokens del núcleo. Los dos colores de la ecuación (azul y magenta del estándar) son los de la lámina en tema claro
+   y se aclaran en tema oscuro, donde la lámina no está de fondo. Dentro de los SVG los grosores van en unidades del dibujo. */
+:root { --mc-azul: #1F73B7; --mc-magenta: #D11F7A; --mc-verde: #2B6B3F; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --mc-azul: var(--blue); --mc-magenta: var(--accent); --mc-verde: #8FD0A0; } }
+:root[data-theme="dark"] { --mc-azul: var(--blue); --mc-magenta: var(--accent); --mc-verde: #8FD0A0; }
+
+/* ---------- piezas comunes ---------- */
+.mc-ecu, .mc-org, .mc-algo { display: grid; gap: 1.125rem; min-width: 0; }
+@media (min-width: 1100px) { .mc-algo.mc-n2 { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
+.mc-tex { display: inline-block; max-width: 100%; vertical-align: middle; }
+.mc-tex svg { display: inline-block; max-width: none; }
+.mc-tex.mc-sin-tex { font-family: var(--mono); font-size: .875em; }
+/* \textcolor{azul|magenta} de MathJax llega como atributo fill/stroke: acá se lo lleva a los colores del tema. */
+.mc-tex [fill="#1f73b7" i], .mc-eq-svg [fill="#1f73b7" i] { fill: var(--mc-azul); stroke: var(--mc-azul); }
+.mc-tex [fill="#d11f7a" i], .mc-eq-svg [fill="#d11f7a" i] { fill: var(--mc-magenta); stroke: var(--mc-magenta); }
+.mc-rotulo { font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.mc-forma { display: inline-block; font-family: var(--mono); font-size: .8125rem; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: .375rem; padding: 0 .4375rem; }
+.mc-nada { color: var(--muted); }
+.mc-link { font: inherit; font-size: .8125rem; font-weight: 600; color: var(--accent); background: none; border: 0; padding: .125rem 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; text-align: left; }
+.mc-link:hover { text-decoration-thickness: .125rem; }
+.mc-link:focus-visible, .mc-chip:focus-visible, .mc-cerrar:focus-visible, .mc-mat-fila:focus-visible, .mc-code-caja:focus-visible, .mc-costo-caja:focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; }
+.mc-dl dt { color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding-top: .1875rem; }
+.mc-dl dd { min-width: 0; }
+
+/* ---------- 21 · ecuación clicable ---------- */
+.mc-chips { display: grid; gap: .5rem; min-width: 0; border-top: 1px solid var(--line); padding-top: .75rem; margin-top: .125rem; }
+.mc-chips-fila { display: flex; flex-wrap: wrap; gap: .4375rem; }
+.mc-chip { font: inherit; font-size: 1rem; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; min-height: 2.375rem; min-width: 2.75rem; padding: .3125rem .8125rem; border: 1px solid var(--line); border-radius: 99rem; background: var(--surface); color: var(--ink); cursor: pointer; }
+.mc-chip:hover, .mc-chip.mc-on { border-color: var(--accent); }
+.mc-chip[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.mc-pista { color: var(--muted); font-size: .875rem; }
+.mc-detalle { position: relative; display: grid; grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr); gap: .75rem 1.5rem; align-items: center; background: var(--bg); border-left: .1875rem solid var(--accent); border-radius: .5rem; padding: .875rem 3rem .875rem 1.125rem; }
+.mc-detalle-sim { font-size: 1.375rem; min-width: 0; max-width: 100%; overflow-x: auto; text-align: center; padding-block: .125rem; }
+.mc-detalle-cuerpo { display: grid; gap: .5rem; min-width: 0; }
+.mc-detalle-que { max-width: 78ch; }
+.mc-cerrar { position: absolute; top: .375rem; right: .375rem; width: 2rem; height: 2rem; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--muted); font: inherit; font-size: 1.375rem; line-height: 1; cursor: pointer; }
+.mc-cerrar:hover { color: var(--ink); background: var(--surface); }
+@media (max-width: 600px) {
+  .mc-detalle { grid-template-columns: minmax(0, 1fr); padding-left: .875rem; }
+  .mc-detalle-sim { text-align: left; }
+}
+/* Los términos dentro de la propia ecuación: una caja sensible detrás de cada uno, que se ilumina al pasar por su chip. */
+#eq-card [class^="mc-eqt-"] { cursor: pointer; }
+.mc-eq-hit { fill: transparent; stroke: none; pointer-events: all; transition: fill .15s; }
+#eq-card [class^="mc-eqt-"]:hover > .mc-eq-hit, #eq-card .mc-on > .mc-eq-hit { fill: var(--accent-soft); }
+#eq-card .mc-sel > .mc-eq-hit { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+#fig .mc-anillo { animation: mc-pulso 1.4s ease-in-out 2; }
+@keyframes mc-pulso { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+
+/* ---------- 24 · columna «Forma» ---------- */
+.mc-forma-td { white-space: nowrap; }
+@media (max-width: 600px) { .mc-forma-td { white-space: normal; min-width: 6.5rem; } }
+
+/* ---------- 23 · intuición ---------- */
+.mc-intu-pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: .875rem 1.75rem; }
+.mc-intu-pasos li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; align-items: start; }
+.mc-intu-n { width: 1.75rem; height: 1.75rem; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mc-intu-pasos p { max-width: 62ch; }
+
+/* ---------- 22 · ejemplo numérico ---------- */
+.mc-ej-cab, .mc-code-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; }
+.mc-ej-titulo { font-size: 1.0625rem; font-weight: 600; }
+.mc-ej-cuerpo { display: grid; gap: 1.25rem; align-items: start; min-width: 0; margin-block: .375rem .25rem; }
+@media (min-width: 900px) { .mc-ej-cuerpo { grid-template-columns: minmax(16rem, 21rem) minmax(0, 1fr); gap: 2.25rem; } }
+.mc-ej-ctl, .mc-ej-grupos { display: grid; gap: .875rem; min-width: 0; }
+.mc-ej-cuenta { display: grid; gap: .75rem; min-width: 0; }
+.mc-vec { margin: 0; min-width: 0; border: 0; border-left: .1875rem solid var(--muted); padding: 0 0 0 .75rem; }
+.mc-vec.mc-azul { border-left-color: var(--mc-azul); }
+.mc-vec.mc-magenta { border-left-color: var(--mc-magenta); }
+.mc-vec legend { float: left; width: 100%; padding: 0; margin-bottom: .125rem; font-size: 1rem; line-height: 1.3; }
+.mc-vec legend + * { clear: both; }
+.mc-vec legend .mc-tex { margin-right: .4375rem; }
+.mc-vec.mc-azul legend .mc-tex { color: var(--mc-azul); }
+.mc-vec.mc-magenta legend .mc-tex { color: var(--mc-magenta); }
+.mc-vec-n { color: var(--muted); font-size: .875rem; }
+.mc-vec-fila { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: .25rem; }
+.mc-vec-fila + .mc-vec-fila { border-top: 1px dashed var(--line); margin-top: .25rem; }
+.mc-vec-t { font-size: .75rem; font-weight: 700; letter-spacing: .04em; color: var(--muted); }
+.mc-sl { display: grid; grid-template-columns: minmax(2rem, max-content) minmax(0, 1fr) 2.875rem; align-items: center; gap: .625rem; min-height: 2.125rem; }
+.mc-sl label { font-size: .9375rem; display: inline-flex; align-items: baseline; gap: .375rem; white-space: nowrap; }
+.mc-sl-n { color: var(--muted); font-size: .8125rem; }
+.mc-sl input[type="range"] { width: 100%; min-width: 0; height: 1.5rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.mc-azul .mc-sl input[type="range"] { accent-color: var(--mc-azul); }
+.mc-magenta .mc-sl input[type="range"] { accent-color: var(--mc-magenta); }
+.mc-sl input[type="range"]:focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; border-radius: .25rem; }
+.mc-sl output { font-family: var(--mono); font-size: .875rem; font-variant-numeric: tabular-nums; text-align: right; }
+.mc-pasos { list-style: none; margin: 0; padding: 0; counter-reset: mc-paso; display: grid; }
+.mc-paso { counter-increment: mc-paso; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .25rem 1rem; align-items: start; padding: .625rem 0; border-top: 1px solid var(--line); }
+.mc-paso:first-child { border-top: 0; padding-top: 0; }
+.mc-paso-t { font-size: .8125rem; font-weight: 700; color: var(--muted); padding-top: .1875rem; }
+.mc-paso-t::before { content: counter(mc-paso) " · "; color: var(--accent); font-variant-numeric: tabular-nums; }
+.mc-paso-m { display: grid; gap: .4375rem; min-width: 0; }
+.mc-formula, .mc-linea { display: block; max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.mc-formula { color: var(--muted); font-size: .9375rem; }
+.mc-linea { color: var(--ink); font-size: 1.0625rem; padding-bottom: .125rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .375rem .3em; }
+.mc-tramo { flex: none; max-width: none; vertical-align: baseline; }
+.mc-linea.mc-linea-lista { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+.mc-formula svg { display: block; }
+.mc-res { display: grid; gap: .25rem; background: var(--accent-soft); border-radius: .625rem; padding: .75rem 1rem; }
+.mc-res .mc-rotulo { color: var(--accent); }
+.mc-res-linea { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .625rem; font-size: 1.25rem; }
+.mc-res-v { font-family: var(--mono); font-size: 1.5rem; font-variant-numeric: tabular-nums; color: var(--accent); }
+.mc-res-lee { font-size: .875rem; max-width: 72ch; }
+@media (max-width: 600px) { .mc-paso { grid-template-columns: minmax(0, 1fr); } .mc-paso-t { padding-top: 0; } }
+/* figura del ejemplo */
+.mc-ej-viz { margin: 0; display: grid; gap: .5rem; min-width: 0; }
+.mc-viz-cap { display: grid; gap: .0625rem; font-size: .875rem; }
+.mc-viz-cap span { color: var(--muted); font-size: .8125rem; }
+.mc-ang { display: block; width: 15rem; max-width: 100%; height: auto; }
+.mc-ang-eje { fill: none; stroke: var(--line); stroke-width: 1; }
+.mc-ang-guia { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.mc-ang-arco { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.mc-ang-v { fill: none; stroke-width: 2.75; stroke-linecap: round; }
+.mc-ang-v.mc-azul { stroke: var(--mc-azul); }
+.mc-ang-v.mc-magenta { stroke: var(--mc-magenta); }
+.mc-ang-p.mc-azul, .mc-ang-n.mc-azul { fill: var(--mc-azul); }
+.mc-ang-p.mc-magenta, .mc-ang-n.mc-magenta { fill: var(--mc-magenta); }
+.mc-ang-t { fill: var(--muted); font-family: var(--sans); }
+.mc-ang-n { font-family: var(--sans); font-weight: 700; font-style: italic; }
+.mc-barras { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: .4375rem .625rem; align-items: center; font-size: .875rem; }
+.mc-barra { display: contents; }
+.mc-barra-riel { height: .75rem; background: var(--bg); border: 1px solid var(--line); border-radius: 99rem; overflow: hidden; }
+.mc-barra-v { display: block; height: 100%; min-width: .125rem; background: var(--accent); border-radius: 99rem; transition: width .12s; }
+.mc-barra-n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+.mc-mat { border-collapse: separate; border-spacing: .1875rem; font-size: .875rem; }
+.mc-mat th { padding: .125rem .25rem; color: var(--muted); font-size: .8125rem; font-weight: 600; text-align: center; }
+.mc-mat th[scope="row"] { text-align: right; padding-right: .375rem; }
+.mc-mat td { position: relative; width: 3.75rem; height: 2.25rem; overflow: hidden; text-align: center; border-radius: .375rem; background: var(--bg); font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.mc-mat td::before { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: calc(var(--w, 0) * .55); }
+.mc-mat td span { position: relative; }
+.mc-mat td.mc-fuerte { font-weight: 700; }
+.mc-mat tr.mc-mat-sel td { box-shadow: inset 0 0 0 1px var(--accent); }
+.mc-mat-fila { font: inherit; font-size: .8125rem; font-weight: 600; white-space: nowrap; border: 1px solid var(--line); border-radius: 99rem; background: var(--surface); color: var(--ink); padding: .25rem .625rem; cursor: pointer; }
+.mc-mat-fila:hover { border-color: var(--accent); }
+.mc-mat-fila[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+/* ---------- 25 · notación ---------- */
+.mc-glos .mc-glos-lista { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(25rem, 100%), 1fr)); gap: 0 2.25rem; }
+.mc-glos-it { display: grid; grid-template-columns: minmax(0, 8.75rem) minmax(0, 1fr); gap: .25rem 1rem; align-items: start; padding: .75rem 0; border-top: 1px solid var(--line); min-width: 0; }
+.mc-glos-it dt { color: var(--ink); font-size: 1.0625rem; min-width: 0; overflow-x: auto; overflow-y: hidden; padding-block: .125rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .4375rem; }
+.mc-glos-s { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.mc-glos-ir { display: inline-flex; gap: .75rem; }
+.mc-glos-ir:empty { display: none; }
+.mc-glos-it dd { margin: 0; display: grid; gap: .3125rem; font-size: .9375rem; line-height: 1.5; min-width: 0; }
+.mc-glos-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+@media (max-width: 600px) { .mc-glos-it { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- 26 · pseudocódigo ---------- */
+.mc-code-caja { background: var(--bg); border: 1px solid var(--line); border-radius: .625rem; overflow-x: auto; max-width: 100%; }
+.mc-pre { margin: 0; padding: .75rem 1.125rem .75rem 0; min-width: max-content; font-family: var(--mono); font-size: .8125rem; line-height: 1.7; white-space: pre; tab-size: 4; counter-reset: mc-l; color: var(--ink); }
+.mc-pre code { display: block; font: inherit; }
+.mc-l { display: block; position: relative; padding-left: 3.25rem; counter-increment: mc-l; }
+.mc-l::before { content: counter(mc-l); position: absolute; left: 0; width: 2.375rem; text-align: right; color: var(--muted); opacity: .8; font-variant-numeric: tabular-nums; user-select: none; }
+.mc-k { color: var(--accent); font-weight: 600; }
+.mc-f { color: var(--blue); }
+.mc-s, .mc-n { color: var(--mc-verde); }
+.mc-c { color: var(--muted); font-style: italic; }
+
+/* ---------- 27 · costo por paso ---------- */
+.mc-costo-caja { overflow-x: auto; max-width: 100%; padding-block: .25rem; }
+.mc-costo-svg { display: block; max-width: none; }
+.mc-costo-svg text { font-family: var(--sans); fill: var(--ink); }
+.mc-costo-svg .mc-fila-t { font-weight: 700; }
+.mc-costo-svg .mc-fila-n { fill: var(--muted); font-weight: 400; }
+.mc-pasada rect { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.mc-pasada.mc-atras rect { fill: var(--bg); }
+.mc-pasada .mc-flecha { fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.mc-costo-svg .mc-pasada-t { font-weight: 700; }
+.mc-costo-svg .mc-pasada-d { fill: var(--muted); }
+.mc-pasada.mc-extra rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.mc-pasada.mc-extra .mc-flecha { stroke: var(--accent); }
+.mc-costo-svg .mc-extra .mc-pasada-t, .mc-costo-svg .mc-extra .mc-pasada-d { fill: var(--accent); }
+.mc-hueco { fill: none; stroke: var(--muted); stroke-width: 1.25; stroke-dasharray: 5 5; opacity: .55; }
+.mc-costo-res { font-weight: 600; }
+.mc-costo .mc-costo-ley { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .375rem 1.25rem; font-size: .8125rem; color: var(--muted); }
+.mc-costo-ley li { display: inline-flex; align-items: center; gap: .4375rem; }
+.mc-costo-ley svg { width: 1.625rem; height: .75rem; flex: none; }
+.mc-costo-ley path { fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.mc-ley-extra, .mc-ley-hueco { width: 1.25rem; height: .8125rem; border-radius: .1875rem; flex: none; }
+.mc-ley-extra { background: var(--accent-soft); border: 1px solid var(--accent); }
+.mc-ley-hueco { border: 1px dashed var(--muted); }

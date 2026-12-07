@@ -1,0 +1,408 @@
+<title>Íconos por componente</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: primero una matriz para comparar las familias de un vistazo; después una tarjeta por familia que se abre sobre el diagrama. */
+:root {
+  --bg: #F4F4F6;
+  --surface: #FFFFFF;
+  --ink: #16161A;
+  --muted: #5B5B66;
+  --line: #DCDCE2;
+  --accent: #B0125F;
+  --accent-soft: #FBE3EF;
+  --on-accent: #FFFFFF;
+  --shadow: 0 8px 28px rgba(20, 20, 30, .18);
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111114; --surface: #1A1A20; --ink: #EDEDF2; --muted: #A2A2AE; --line: #2E2E38;
+    --accent: #F06AAE; --accent-soft: #3A1729; --on-accent: #1A0A12; --shadow: 0 8px 28px rgba(0, 0, 0, .55);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111114; --surface: #1A1A20; --ink: #EDEDF2; --muted: #A2A2AE; --line: #2E2E38;
+  --accent: #F06AAE; --accent-soft: #3A1729; --on-accent: #1A0A12; --shadow: 0 8px 28px rgba(0, 0, 0, .55);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.5;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 1720px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+.eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 4px 0 0; font-size: clamp(26px, 6.4vw, 40px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+h2 { margin: 0; font-size: 20px; line-height: 1.2; }
+.lead { margin: 10px 0 0; max-width: 62ch; }
+.small { margin: 4px 0 0; font-size: 14px; color: var(--muted); max-width: 62ch; }
+.uso { margin: 0; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; max-width: 62ch; font-size: 15px; }
+.estado { margin: 0; font-size: 14px; color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* ---------- vista rápida ---------- */
+.matriz-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+table.matriz { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.matriz th, .matriz td { padding: 3px; text-align: center; }
+.matriz thead th { padding: 8px 3px 6px; }
+.matriz th.tipo {
+  position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; font-weight: 400; white-space: nowrap;
+  padding: 3px 10px 3px 12px; min-width: 116px; border-right: 1px solid var(--line);
+}
+.matriz tr.grupo th {
+  position: sticky; left: 0; text-align: left; padding: 12px 12px 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); background: var(--surface);
+}
+.matriz a.col {
+  display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none;
+}
+.matriz a.col.elegida { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ico { display: block; width: 34px; height: 34px; border-radius: 8px; background: #FFFFFF; }
+.matriz td.elegida .ico { box-shadow: 0 0 0 2px var(--accent); }
+.matriz td.vacia { color: var(--muted); }
+
+/* ---------- familias ---------- */
+.barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px; align-items: start; }
+.op {
+  min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+  display: flex; flex-direction: column; scroll-margin-top: 12px;
+}
+.op.elegida { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.cab { padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+.op header { display: flex; align-items: baseline; gap: 10px; }
+.num { font-size: 30px; line-height: 1; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.op h3 { margin: 0; font-size: 19px; line-height: 1.2; text-wrap: balance; }
+.tag { margin-left: auto; align-self: center; white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 2px 8px; }
+.idea { margin: 0; font-size: 14.5px; }
+.tira { display: flex; flex-wrap: wrap; gap: 6px; }
+.tira .ico { border: 1px solid var(--line); }
+.lamina { position: relative; border-block: 1px solid var(--line); background: #FFFFFF; }
+.lamina > svg { display: block; width: 100%; height: auto; max-width: 460px; margin: 0 auto; }
+.caja { cursor: pointer; outline: none; }
+.caja .hit { stroke: transparent; stroke-width: 1.5; }
+.caja:focus-visible .hit, .caja.activa .hit { stroke: #111111; stroke-dasharray: 3 3; }
+.ficha {
+  position: absolute; z-index: 5; background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 12px; box-shadow: var(--shadow); padding: 12px; font-size: 14px; line-height: 1.45;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.ficha.fija { pointer-events: auto; }
+.ficha-cab { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.ficha .ficha-ico { display: block; width: 36px; height: 36px; border-radius: 8px; background: #FFFFFF; border: 1px solid var(--line); }
+.ficha-cat { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ficha-nom { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.ficha-x { min-height: 32px; width: 32px; padding: 0; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 18px; line-height: 1; align-self: start; }
+.ficha:not(.fija) .ficha-x { visibility: hidden; }
+.ficha p { margin: 0; }
+.ficha-sub { color: var(--muted); font-size: 13px; }
+.ficha-formula { font-family: var(--serif); font-size: 15.5px; line-height: 1.6; padding: 8px 10px; border-radius: 8px; background: var(--bg); overflow-x: auto; }
+.ficha dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; font-size: 13px; }
+.ficha dt { color: var(--muted); }
+.ficha dd { margin: 0; font-variant-numeric: tabular-nums; }
+.pie { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; font-size: 15px; cursor: pointer; }
+button.btn { font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+button.elegir { border-color: var(--accent); color: var(--accent); }
+.op.elegida button.elegir { background: var(--accent); color: var(--on-accent); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.resp { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 14.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.resp button { min-height: 36px; padding: 0 12px; font-size: 14px; font-weight: 600; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.cierre { margin: 0; color: var(--muted); font-size: 14px; max-width: 62ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="eyebrow">Blueprints · íconos por tipo de componente</p>
+    <h1>Veinte familias de íconos para las cajas</h1>
+    <p class="lead">Los diagramas y los nombres quedan como están. Cada caja suma, arriba a la izquierda, un ícono que dice a qué categoría pertenece: un decoder, un bloque transformer, una normalización, una activación.</p>
+  </header>
+
+  <p class="uso">Mirá la vista rápida, abrí las familias que te gusten sobre el diagrama y respondeme con el número de la que elegís.</p>
+  <p class="estado" id="estado" hidden></p>
+
+  <section aria-labelledby="t-rapida">
+    <h2 id="t-rapida">Vista rápida</h2>
+    <p class="small">Cada fila es un tipo de componente; cada columna, una familia. Deslizá hacia los lados y tocá un número para ir a esa familia.</p>
+    <div class="matriz-wrap"><table class="matriz" id="matriz"></table></div>
+  </section>
+
+  <section aria-labelledby="t-familias">
+    <h2 id="t-familias">Familias</h2>
+    <p class="small">Cada una montada sobre el bloque de Llama 3.2 (1B) y su zoom de la feed forward. Tocá una caja, o pasale el mouse, para ver su ficha: categoría, subtipo, fórmula y atributos.</p>
+    <div class="barra"><button type="button" class="btn" id="abrir-todas">Abrir todas sobre el diagrama</button></div>
+    <main class="lista" id="lista"></main>
+  </section>
+
+  <p class="cierre">Se pueden mezclar: si te gusta el dibujo de una familia para un tipo y el de otra para el resto, decímelo.</p>
+</div>
+
+<script>
+/*OPCIONES*/
+</script>
+<script>
+(function () {
+  "use strict";
+  // Orden de presentación: la posición en esta lista es el número que ve el usuario. Los valores son el «n» interno de cada familia.
+  var ORDEN = /*ORDEN*/[];
+  var RECOMENDADA = /*RECOMENDADA*/null;
+  var NS = "http://www.w3.org/2000/svg";
+  var KEY = "iconos-familia-elegida";
+  var B = window.BASE;
+  var todas = window.ICONOS || [];
+  var ops = [];
+  ORDEN.forEach(function (n, i) {
+    var o = todas.filter(function (x) { return x.n === n; })[0];
+    if (o) ops.push({ op: o, num: i + 1 });
+  });
+  var lista = document.getElementById("lista"), matriz = document.getElementById("matriz");
+
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento: vale mientras la página esté abierta */ } }
+
+  if (ops.length < ORDEN.length) {
+    var est = document.getElementById("estado");
+    est.textContent = "Hay " + ops.length + " de " + ORDEN.length + " familias listas. Las que faltan llegan a este mismo link.";
+    est.hidden = false;
+  }
+
+  /* Ícono suelto de un tipo, a 22 px sobre fondo blanco. Devuelve null si la familia no dibuja ese tipo. */
+  function icono(op, t) {
+    if (t.modulo && !op.modulos) return null;
+    var s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 34 34"); s.setAttribute("class", "ico"); s.setAttribute("role", "img");
+    s.setAttribute("aria-label", t.nombre);
+    try { if (op.muestra) op.muestra(s, t, 17, 17); else op.glifo(s, t.id, 17, 17, 22, "claro", t.variante); } catch (e) { return null; }
+    return s;
+  }
+
+  /* ---------- vista rápida ---------- */
+  (function () {
+    var thead = h("thead"), tr = h("tr");
+    tr.appendChild(h("th", "tipo", ""));
+    ops.forEach(function (c) {
+      var th = h("th"), a = h("a", "col", String(c.num));
+      a.href = "#n" + c.num; a.setAttribute("aria-label", "Familia " + c.num + ", " + c.op.nombre); a.title = c.op.nombre;
+      th.appendChild(a); tr.appendChild(th); c.colHead = a; c.celdas = [];
+    });
+    thead.appendChild(tr); matriz.appendChild(thead);
+    var tbody = h("tbody"), familia = null;
+    B.TIPOS.forEach(function (t) {
+      if (t.familia !== familia) {
+        familia = t.familia;
+        var g = h("tr", "grupo"), gth = h("th", null, B.CATEGORIA[familia] || familia);
+        gth.colSpan = ops.length + 1; gth.scope = "colgroup";
+        g.appendChild(gth); tbody.appendChild(g);
+      }
+      var r = h("tr"), th = h("th", "tipo", t.nombre); th.scope = "row";
+      r.appendChild(th);
+      ops.forEach(function (c) {
+        var td = h("td"), s = icono(c.op, t);
+        if (s) td.appendChild(s); else { td.className = "vacia"; td.textContent = "–"; }
+        r.appendChild(td); c.celdas.push(td);
+      });
+      tbody.appendChild(r);
+    });
+    matriz.appendChild(tbody);
+  })();
+
+  /* ---------- elegir ---------- */
+  function elegir(id) {
+    guardar(KEY, id);
+    ops.forEach(function (c) {
+      var on = c.op.id === id;
+      c.card.classList.toggle("elegida", on);
+      c.colHead.classList.toggle("elegida", on);
+      c.celdas.forEach(function (td) { td.classList.toggle("elegida", on); });
+      c.resp.hidden = !on;
+      c.btn.textContent = on ? "Elegida" : "Elegir la " + c.num;
+      c.btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  /* ---------- ficha de una caja ---------- */
+  var abierta = null;   // { c, caja, fija }
+  function cerrar() {
+    if (!abierta) return;
+    abierta.c.ficha.hidden = true;
+    abierta.caja.classList.remove("activa");
+    abierta = null;
+  }
+  function abrir(c, caja, fija) {
+    var clave = caja.getAttribute("data-caja"), info = B.INFO[clave];
+    if (!info) return;
+    if (abierta && abierta.caja === caja && abierta.fija === fija) return;
+    cerrar();
+    var f = c.ficha;
+    f.textContent = "";
+    f.classList.toggle("fija", fija);
+
+    var cab = h("div", "ficha-cab");
+    var ico = document.createElementNS(NS, "svg");
+    ico.setAttribute("viewBox", "0 0 34 34"); ico.setAttribute("class", "ficha-ico"); ico.setAttribute("aria-hidden", "true");
+    if (info.tipo && (c.op.modulos || !esModulo(info.tipo))) {
+      try { c.op.glifo(ico, info.tipo, 17, 17, 22, "claro", info.variante); } catch (e) { /* sin ícono */ }
+    }
+    cab.appendChild(ico);
+    var tit = h("div");
+    var cat = info.tipo ? B.CATEGORIA[B.FAMILIA[info.tipo]] : "Tensor";
+    var tipo = info.tipo ? B.NOMBRE[info.tipo] : "";
+    tit.appendChild(h("div", "ficha-cat", tipo && tipo !== cat ? cat + " · " + tipo : cat));
+    tit.appendChild(h("div", "ficha-nom", caja.getAttribute("aria-label")));
+    cab.appendChild(tit);
+    var x = h("button", "ficha-x", "×"); x.type = "button"; x.setAttribute("aria-label", "Cerrar la ficha");
+    x.addEventListener("click", function (ev) { ev.stopPropagation(); cerrar(); });
+    cab.appendChild(x);
+    f.appendChild(cab);
+
+    if (info.subtipo) f.appendChild(h("p", "ficha-sub", info.subtipo));
+    if (info.hace) f.appendChild(h("p", null, info.hace));
+    if (info.formula) { var fo = h("div", "ficha-formula"); fo.innerHTML = info.formula; f.appendChild(fo); }
+    if (info.attrs && info.attrs.length) {
+      var dl = h("dl");
+      info.attrs.forEach(function (a) { dl.appendChild(h("dt", null, a[0])); dl.appendChild(h("dd", null, a[1])); });
+      f.appendChild(dl);
+    }
+
+    var lr = c.lam.getBoundingClientRect(), br = caja.querySelector(".hit").getBoundingClientRect();
+    var w = Math.min(300, lr.width - 12);
+    f.style.width = w + "px";
+    f.style.left = Math.min(Math.max(br.left - lr.left + br.width / 2 - w / 2, 6), lr.width - w - 6) + "px";
+    f.style.top = "0px";
+    f.hidden = false;
+    var fh = f.offsetHeight, top = br.bottom - lr.top + 8;
+    if (top + fh > lr.height - 6) top = br.top - lr.top - fh - 8;
+    f.style.top = Math.max(6, top) + "px";
+    caja.classList.add("activa");
+    abierta = { c: c, caja: caja, fija: fija };
+  }
+  function esModulo(tipo) { return B.TIPOS.some(function (t) { return t.id === tipo && t.modulo; }); }
+
+  /* ---------- tarjetas ---------- */
+  var TIRA = ["decoder", "bloque", "mlp", "atencion", "norma", "activacion", "lineal", "embedding"];
+
+  function mostrarLamina(c, on) {
+    if (on && !c.dibujada) {
+      try { B.render(c.svg, c.op, { montaje: "esquina" }); } catch (e) { c.lam.textContent = "No se pudo dibujar esta lámina."; }
+      c.dibujada = true;
+    }
+    if (!on && abierta && abierta.c === c) cerrar();
+    c.lam.hidden = !on;
+    c.ver.textContent = on ? "Ocultar el diagrama" : "Ver sobre el diagrama";
+    c.ver.setAttribute("aria-expanded", on ? "true" : "false");
+  }
+
+  ops.forEach(function (c) {
+    var o = c.op, n = c.num;
+    var card = h("article", "op"); card.id = "n" + n; card.setAttribute("data-id", o.id);
+
+    var cab = h("div", "cab");
+    var head = h("header");
+    head.appendChild(h("span", "num", String(n)));
+    head.appendChild(h("h3", null, o.nombre));
+    if (o.n === RECOMENDADA) head.appendChild(h("span", "tag", "Recomendada"));
+    cab.appendChild(head);
+    cab.appendChild(h("p", "idea", o.idea));
+    var tira = h("div", "tira");
+    TIRA.forEach(function (id) {
+      var t = B.TIPOS.filter(function (x) { return x.id === id && !x.variante; })[0];
+      var s = t ? icono(o, id === "activacion" ? { id: "activacion", nombre: "Activación (SiLU)", variante: "silu" } : t) : null;
+      if (s) tira.appendChild(s);
+    });
+    cab.appendChild(tira);
+    card.appendChild(cab);
+
+    var lam = h("div", "lamina"); lam.hidden = true; lam.id = "lamina-" + n;
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", "Bloque de Llama 3.2, zoom de la feed forward y alfabeto con la familia de íconos " + o.nombre);
+    lam.appendChild(svg);
+    var ficha = h("div", "ficha"); ficha.hidden = true; ficha.setAttribute("role", "status");
+    lam.appendChild(ficha);
+    card.appendChild(lam);
+
+    var pie = h("div", "pie");
+    var acc = h("div", "acciones");
+    var ver = h("button", "btn ver", "Ver sobre el diagrama"); ver.type = "button"; ver.id = "ver-" + n;
+    ver.setAttribute("aria-expanded", "false"); ver.setAttribute("aria-controls", "lamina-" + n);
+    var btn = h("button", "btn elegir", "Elegir la " + n); btn.type = "button"; btn.id = "elegir-" + n; btn.setAttribute("aria-pressed", "false");
+    acc.appendChild(ver); acc.appendChild(btn);
+    pie.appendChild(acc);
+    var resp = h("p", "resp"); resp.hidden = true;
+    var frase = "Me quedo con la familia de íconos " + n + " (" + o.nombre + ").";
+    resp.appendChild(h("span", null, "Respondeme en el chat: «la " + n + "»."));
+    var copiar = h("button", null, "Copiar la respuesta"); copiar.type = "button"; copiar.id = "copiar-" + n;
+    resp.appendChild(copiar);
+    pie.appendChild(resp);
+    card.appendChild(pie);
+    lista.appendChild(card);
+
+    c.card = card; c.lam = lam; c.svg = svg; c.ficha = ficha; c.ver = ver; c.btn = btn; c.resp = resp; c.dibujada = false;
+
+    ver.addEventListener("click", function () { mostrarLamina(c, lam.hidden); });
+    btn.addEventListener("click", function () { elegir(o.id); });
+    copiar.addEventListener("click", function () {
+      var ok = function () { copiar.textContent = "Copiada"; setTimeout(function () { copiar.textContent = "Copiar la respuesta"; }, 1600); };
+      var falla = function () { copiar.textContent = frase; };
+      try { navigator.clipboard.writeText(frase).then(ok, falla); } catch (e) { falla(); }
+    });
+
+    // La ficha: con mouse aparece al pasar; con un toque o un clic queda fija hasta tocar otra cosa.
+    function cajaDe(ev) { return ev.target.closest ? ev.target.closest(".caja") : null; }
+    lam.addEventListener("pointerover", function (ev) {
+      var k = cajaDe(ev);
+      if (k && ev.pointerType === "mouse" && !(abierta && abierta.fija)) abrir(c, k, false);
+    });
+    lam.addEventListener("pointerout", function (ev) {
+      if (ev.pointerType === "mouse" && abierta && !abierta.fija && cajaDe(ev) === abierta.caja) cerrar();
+    });
+    lam.addEventListener("click", function (ev) {
+      var k = cajaDe(ev);
+      if (!k) return;
+      ev.stopPropagation();
+      if (abierta && abierta.caja === k && abierta.fija) cerrar(); else abrir(c, k, true);
+    });
+    lam.addEventListener("keydown", function (ev) {
+      var k = cajaDe(ev);
+      if (k && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); if (abierta && abierta.caja === k) cerrar(); else abrir(c, k, true); }
+    });
+    ficha.addEventListener("click", function (ev) { ev.stopPropagation(); });
+  });
+
+  document.addEventListener("click", cerrar);
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") cerrar(); });
+
+  // En pantallas anchas las láminas arrancan abiertas; en el teléfono, solo la primera.
+  var ancha = window.innerWidth >= 900;
+  ops.forEach(function (c, i) { if (ancha || i === 0) mostrarLamina(c, true); });
+  var todasBtn = document.getElementById("abrir-todas");
+  function rotular() { todasBtn.textContent = ops.every(function (c) { return !c.lam.hidden; }) ? "Cerrar todas" : "Abrir todas sobre el diagrama"; }
+  todasBtn.addEventListener("click", function () {
+    var abrirTodas = !ops.every(function (c) { return !c.lam.hidden; });
+    ops.forEach(function (c) { mostrarLamina(c, abrirTodas); });
+    rotular();
+  });
+  ops.forEach(function (c) { c.ver.addEventListener("click", rotular); });
+  rotular();
+
+  // Un número de la vista rápida lleva a la familia y la abre.
+  ops.forEach(function (c) { c.colHead.addEventListener("click", function () { mostrarLamina(c, true); rotular(); }); });
+
+  var previa = leer(KEY);
+  if (previa && ops.some(function (c) { return c.op.id === previa; })) elegir(previa);
+})();
+</script>

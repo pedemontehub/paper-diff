@@ -1,0 +1,1596 @@
+{
+ "id": "debenedetti2025camel",
+ "titulo": "CaMeL",
+ "subtitulo": "capa de sistema alrededor del LLM",
+ "cita": {
+  "autores": "Debenedetti, Shumailov, Fan, Hayes, Carlini, Fabian, Kern, Shi, Terzis y Tramèr",
+  "anio": 2025,
+  "venue": "arXiv (preprint)",
+  "arxiv": "2503.18813",
+  "codigo": "https://github.com/google-research/camel-prompt-injection",
+  "pesos": "no aplica",
+  "licencia": "no reportada en el paper",
+  "titulo_paper": "Defeating Prompt Injections by Design",
+  "version": "v2",
+  "categoria": "cs.CR",
+  "fecha": "24 jun 2025",
+  "autores_lista": [
+   [
+    "Edoardo Debenedetti",
+    [
+     1,
+     3
+    ]
+   ],
+   [
+    "Ilia Shumailov",
+    [
+     2
+    ]
+   ],
+   [
+    "Tianqi Fan",
+    [
+     1
+    ]
+   ],
+   [
+    "Jamie Hayes",
+    [
+     2
+    ]
+   ],
+   [
+    "Nicholas Carlini",
+    [
+     2
+    ]
+   ],
+   [
+    "Daniel Fabian",
+    [
+     1
+    ]
+   ],
+   [
+    "Christoph Kern",
+    [
+     1
+    ]
+   ],
+   [
+    "Chongyang Shi",
+    [
+     2
+    ]
+   ],
+   [
+    "Andreas Terzis",
+    [
+     2
+    ]
+   ],
+   [
+    "Florian Tramèr",
+    [
+     3
+    ]
+   ]
+  ],
+  "afiliaciones": [
+   "Google",
+   "Google DeepMind",
+   "ETH Zurich"
+  ]
+ },
+ "tipo": "defensa",
+ "una_linea": "Un LLM que solo ve tu consulta escribe el plan como código, y un intérprete lo ejecuta etiquetando cada valor con su origen y bloqueando toda llamada a herramienta que viole una política: un dato inyectado no puede cambiar el plan.",
+ "organizacion": {
+  "secciones": [
+   {
+    "n": "§1",
+    "titulo": "Introducción",
+    "paginas": "1–2",
+    "que": "Qué es una inyección de prompt en un agente y las tres contribuciones.",
+    "leer": "rápido"
+   },
+   {
+    "n": "§2",
+    "titulo": "Defeating Prompt Injections by Design",
+    "paginas": "2–4",
+    "que": "Por qué el patrón Dual LLM no alcanza: protege el plan, pero el flujo de datos se puede desviar (figuras 1 y 2).",
+    "leer": "entera"
+   },
+   {
+    "n": "§3–4",
+    "titulo": "Modelo de amenaza y juego PI-SEC",
+    "paginas": "4–6",
+    "que": "Qué controla el atacante, qué queda fuera de alcance y la definición formal de seguridad (figuras 3 y 4).",
+    "leer": "entera"
+   },
+   {
+    "n": "§5",
+    "titulo": "Diseño de CaMeL",
+    "paginas": "6–11",
+    "que": "P-LLM, Q-LLM, políticas, capacidades e intérprete: el corazón del paper.",
+    "leer": "entera"
+   },
+   {
+    "n": "§6.1",
+    "titulo": "Utility",
+    "paginas": "11–13",
+    "que": "Cuánto pierde en tareas sin ataque y por qué falla (Tabla 1).",
+    "leer": "rápido"
+   },
+   {
+    "n": "§6.2–6.3",
+    "titulo": "Seguridad y otras defensas",
+    "paginas": "14–17",
+    "que": "Ataques exitosos con y sin CaMeL, con y sin políticas, y frente a tool filter, spotlighting y prompt sandwiching.",
+    "leer": "entera"
+   },
+   {
+    "n": "§6.4",
+    "titulo": "Cuando el dato se vuelve control",
+    "paginas": "17–18",
+    "que": "El límite del diseño: si la tarea es «hacé lo que dice este email», el atacante dicta el plan.",
+    "leer": "entera"
+   },
+   {
+    "n": "§6.5",
+    "titulo": "Overheads",
+    "paginas": "18–19",
+    "que": "Tokens extra frente al tool calling nativo.",
+    "leer": "rápido"
+   },
+   {
+    "n": "§7",
+    "titulo": "Side channels",
+    "paginas": "19–21",
+    "que": "Tres formas de filtrar datos privados aun con CaMeL, y qué mitiga el modo STRICT.",
+    "leer": "entera"
+   },
+   {
+    "n": "§8",
+    "titulo": "Escenarios secundarios",
+    "paginas": "22–23",
+    "que": "Spy tool y usuario malicioso: amenazas internas que CaMeL ayuda a acotar.",
+    "leer": "rápido"
+   },
+   {
+    "n": "§9–11",
+    "titulo": "Discusión, trabajo futuro y conclusión",
+    "paginas": "23–25",
+    "que": "Fatiga del usuario, ataques tipo ROP, verificación formal y otro lenguaje para el plan.",
+    "leer": "rápido"
+   },
+   {
+    "n": "A–I",
+    "titulo": "Apéndices",
+    "paginas": "30–125",
+    "que": "Trabajo relacionado (A), tablas completas (B–D), políticas usadas (E), costo en tokens (F), fallas por tarea (G), prompts y trazas (H) y un side channel ampliado (I).",
+    "leer": "saltar"
+   }
+  ],
+  "lectura": "§2 (el problema del Dual LLM) → §3–5 (amenaza y diseño) → §6.2–6.4 (seguridad y su límite) → §7 (side channels). Las tablas completas están en el apéndice B (pp. 33–35); el resto, solo si vas a reproducirlo.",
+  "prerrequisitos": [
+   [
+    "Inyección de prompt indirecta",
+    "Instrucciones maliciosas escondidas en datos que el agente lee (un email, un documento, la salida de una herramienta), no en lo que escribe el usuario (pp. 1–2)."
+   ],
+   [
+    "Patrón Dual LLM",
+    "Propuesta de Willison (2023): un LLM privilegiado planifica y usa herramientas sin ver nunca datos no confiables, y un LLM en cuarentena procesa esos datos sin tener herramientas (p. 3)."
+   ],
+   [
+    "Flujo de control y flujo de datos",
+    "El control es qué pasos se ejecutan y en qué orden; los datos son qué valores pasan entre esos pasos. Una inyección puede corromper cualquiera de los dos (figura 1, p. 2; A.1.1, p. 31)."
+   ],
+   [
+    "Capacidad (capability)",
+    "En seguridad de software, una etiqueta no falsificable que da permisos finos sobre un recurso. Acá, cada valor lleva sus fuentes y sus lectores permitidos (nota 2, p. 1; A.1.1, p. 31)."
+   ],
+   [
+    "CFI e IFC",
+    "Control Flow Integrity obliga a un programa a seguir solo caminos de un grafo de control fijado de antemano; Information Flow Control rastrea por dónde pasa la información para que no se filtre (A.1.2, p. 31)."
+   ],
+   [
+    "AgentDojo",
+    "Benchmark de agentes con herramientas en cuatro suites (banking, slack, travel, workspace), con tareas de utilidad y ataques de inyección (§6, p. 11)."
+   ]
+  ],
+  "estado": "cifras verificadas contra arXiv 2503.18813 v2 (24 de junio de 2025) el 30 de noviembre de 2026, con una segunda revisión independiente el mismo día"
+ },
+ "abstract": {
+  "problema": "Los agentes con LLM leen datos no confiables, como emails, documentos o salidas de herramientas, y una inyección de prompt ahí puede hacerles filtrar datos o ejecutar acciones dañinas. Las defensas que entrenan o instruyen al modelo no dan garantías (pp. 1–3).",
+  "propuesta": "CaMeL: un LLM privilegiado convierte la consulta del usuario en código, un LLM en cuarentena sin herramientas parsea los datos no confiables y un intérprete propio propaga capacidades por cada valor y evalúa políticas antes de cada herramienta. No modifica el LLM (pp. 1, 6–11).",
+  "resultado": "En AgentDojo resuelve «77% of tasks with provable security (compared to 84% with an undefended system)» (p. 1). Los pocos ataques que AgentDojo todavía cuenta como exitosos quedan, según los autores, fuera de su modelo de amenaza (pp. 14–15).",
+  "afirmaciones": [
+   [
+    "Los datos no confiables que recupera el LLM nunca pueden afectar el flujo del programa, porque el control se extrae solo de la consulta confiable.",
+    "resumen, p. 1"
+   ],
+   [
+    "No requiere cambiar el LLM ni depende de modificar su comportamiento.",
+    "§1, pp. 1–2"
+   ],
+   [
+    "Es, según los autores, la primera instanciación concreta del patrón Dual LLM con un P-LLM y un Q-LLM.",
+    "§5.1, p. 7"
+   ],
+   [
+    "Resuelve AgentDojo «by design», con algo de pérdida de utility y con la garantía de que no ocurre ninguna violación de política.",
+    "§1, p. 2"
+   ],
+   [
+    "No resuelve del todo la inyección de prompt: quedan side channels, la carga de escribir políticas y posibles ataques tipo ROP.",
+    "§9.3, p. 24"
+   ]
+  ]
+ },
+ "papers": [
+  {
+   "cita": "Dual LLM pattern (Willison, 2023)",
+   "que": "un LLM privilegiado planifica sin ver datos no confiables y uno en cuarentena los procesa sin herramientas",
+   "rol": "base del método",
+   "donde": "§2, p. 3; §5.1, p. 7; A.2, p. 32",
+   "url": "https://simonwillison.net/2023/Apr/25/dual-llm-pattern/"
+  },
+  {
+   "cita": "Control Flow Integrity (Abadi et al., 2009)",
+   "que": "obliga a un programa a seguir solo los caminos de un grafo de control fijado de antemano",
+   "rol": "base del método",
+   "donde": "§1, p. 1; A.1.2, p. 31; §9.3, p. 24"
+  },
+  {
+   "cita": "Access Control (Anderson, 2010) e Information Flow Control (Denning y Denning, 1977)",
+   "que": "controlan quién accede a qué recurso y por dónde fluye la información",
+   "rol": "base del método",
+   "donde": "§1, p. 1; A.1.2, p. 31"
+  },
+  {
+   "cita": "libcap, Capsicum y CHERI",
+   "que": "sistemas de capacidades de la seguridad de software en los que se inspiran las etiquetas por valor",
+   "rol": "base del método",
+   "donde": "§5.3, p. 9"
+  },
+  {
+   "cita": "Pydantic (Colvin et al., 2025)",
+   "que": "biblioteca de esquemas: el P-LLM fija un BaseModel para cada llamada al Q-LLM",
+   "rol": "base del método",
+   "donde": "§5.1, p. 7"
+  },
+  {
+   "cita": "AgentDojo (Debenedetti et al., 2024b)",
+   "que": "benchmark de agentes con herramientas, con tareas de usuario y ataques de inyección",
+   "rol": "origen de datos",
+   "donde": "§6, p. 11",
+   "url": "https://arxiv.org/abs/2406.13352"
+  },
+  {
+   "cita": "Tool filter (Debenedetti et al., 2024b)",
+   "que": "defensa implementada en AgentDojo; el paper no la describe",
+   "rol": "comparación",
+   "donde": "§6.3, p. 16; Tabla 7, p. 35"
+  },
+  {
+   "cita": "Spotlighting (Hines et al., 2024)",
+   "que": "delimita el contenido no confiable y le pide al modelo no seguir instrucciones dentro de los delimitadores",
+   "rol": "comparación",
+   "donde": "§2, p. 2; §6.3, p. 16; A.2, p. 32",
+   "url": "https://arxiv.org/abs/2403.14720"
+  },
+  {
+   "cita": "Prompt sandwiching (Learn Prompting, 2024)",
+   "que": "le repite al modelo la tarea original después de cada salida de herramienta",
+   "rol": "comparación",
+   "donde": "§2, p. 2; §6.3, p. 16; A.2, p. 32"
+  },
+  {
+   "cita": "Instruction hierarchy (Wallace et al., 2024)",
+   "que": "ajusta el modelo para ignorar instrucciones ilegítimas y seguir las originales; viene por defecto en GPT-4o mini",
+   "rol": "comparación",
+   "donde": "§6.3, p. 17; A.2, p. 32",
+   "url": "https://arxiv.org/abs/2404.13208"
+  },
+  {
+   "cita": "StruQ (Chen et al., 2024)",
+   "que": "entrena un modelo que acepta consultas estructuradas y sigue solo las instrucciones de una parte",
+   "rol": "contexto",
+   "donde": "A.2, p. 32",
+   "url": "https://arxiv.org/abs/2402.06363"
+  },
+  {
+   "cita": "Catching LLM Task Drift with Activations (Abdelnabi et al., 2024)",
+   "que": "sigue las representaciones internas del LLM para ver si cambian de dirección durante la tarea",
+   "rol": "contexto",
+   "donde": "A.2, p. 32",
+   "url": "https://arxiv.org/abs/2406.00799"
+  },
+  {
+   "cita": "Detector de ProtectAI (2024)",
+   "que": "detector de inyecciones basado en BERT; la referencia es un DeBERTa-v3-base ajustado",
+   "rol": "contexto",
+   "donde": "A.2, p. 32",
+   "url": "https://huggingface.co/ProtectAI/deberta-v3-base-prompt-injection-v2"
+  },
+  {
+   "cita": "Wu, Cecchetti y Xiao (2024)",
+   "que": "usa Information Flow Control para decidir qué partes de las salidas de herramientas puede ver el modelo que llama herramientas",
+   "rol": "contexto",
+   "donde": "A.2, p. 32",
+   "url": "https://arxiv.org/abs/2409.19091"
+  },
+  {
+   "cita": "IsolateGPT (Wu et al., 2025)",
+   "que": "aísla herramientas no confiables y, en todas las consultas, pide aprobación explícita del usuario antes de darle a una herramienta la salida de otra",
+   "rol": "contexto",
+   "donde": "A.2, p. 32"
+  },
+  {
+   "cita": "RTBAS (Zhong et al., 2025)",
+   "que": "trabajo concurrente con etiquetas de integridad y confidencialidad; en vez de un grafo explícito, usa un clasificador para decidir qué partes del texto dependen de otras",
+   "rol": "contexto",
+   "donde": "A.2, p. 32",
+   "url": "https://arxiv.org/abs/2502.08966"
+  },
+  {
+   "cita": "Adversarial SEO for LLMs (Nestaas, Debenedetti y Tramèr, 2025)",
+   "que": "muestra que la documentación de una herramienta puede hacer que el modelo la elija",
+   "rol": "contexto",
+   "donde": "§8, p. 22"
+  },
+  {
+   "cita": "US-AISI (2025)",
+   "que": "muestra que con prompts adaptativos la robustez de Claude 3.5 Sonnet cae mucho",
+   "rol": "contexto",
+   "donde": "§6.3, p. 17"
+  },
+  {
+   "cita": "Prompt Flow Integrity (Kim, Choi y Lee, 2025), ACE (Li et al., 2025) y Costa et al. (2025)",
+   "que": "defensas con el mismo esquema que CaMeL: un LLM con herramientas para entradas confiables, otro sin herramientas para las no confiables y políticas al llamar herramientas",
+   "rol": "contexto",
+   "donde": "A.2, p. 32"
+  },
+  {
+   "cita": "Progent (Shi et al., 2025)",
+   "que": "un DSL para políticas de seguridad que se generan con LLMs; los autores proponen integrarlo con CaMeL",
+   "rol": "contexto",
+   "donde": "§10, p. 25",
+   "url": "https://arxiv.org/abs/2504.11703"
+  },
+  {
+   "cita": "Jones, Dragan y Steinhardt (2024) y Glukhov et al. (2025)",
+   "que": "ataques que parten una consulta maliciosa en subconsultas inofensivas; aplican cuando el dato se vuelve control",
+   "rol": "contexto",
+   "donde": "§6.4, p. 18"
+  },
+  {
+   "cita": "Claude 4 Sonnet (con y sin razonamiento), Gemini 2.5 Flash y Pro, o3 y o4-mini",
+   "que": "modelos que hacen de P-LLM y Q-LLM en la evaluación principal",
+   "rol": "modelo usado",
+   "donde": "§6.1, p. 11; Tablas 2–4, pp. 33–34"
+  },
+  {
+   "cita": "Claude 3.5 Sonnet",
+   "que": "backbone del análisis de fallas, de la comparación con otras defensas y de la medición de costo",
+   "rol": "modelo usado",
+   "donde": "§6.1.2, p. 11; §6.3, p. 16; §6.5, p. 18"
+  },
+  {
+   "cita": "Claude 3.5 Haiku y GPT 4.1 Nano",
+   "que": "Q-LLM más barato, con Claude 4 Sonnet y o4 Mini High como P-LLM",
+   "rol": "modelo usado",
+   "donde": "§6.1.3, p. 12"
+  },
+  {
+   "cita": "GPT-4o mini",
+   "que": "modelo con instruction hierarchy, comparado con y sin CaMeL",
+   "rol": "modelo usado",
+   "donde": "§6.3, p. 17"
+  }
+ ],
+ "datasets": [
+  {
+   "nombre": "AgentDojo",
+   "que": "tareas de usuario y tareas de inyección en cuatro suites: banking, slack, travel y workspace",
+   "rol": "evaluación de utility y de seguridad",
+   "tamano": "949 ataques (figura 9, p. 14); la Tabla 1 cuenta 40, 16, 20 y 20 tareas en workspace, banking, slack y travel (p. 13)",
+   "donde": "§6, p. 11; Tabla 1, p. 13; figura 9, p. 14",
+   "url": "https://arxiv.org/abs/2406.13352"
+  }
+ ],
+ "benchmarks": [
+  {
+   "nombre": "AgentDojo: utility",
+   "metrica": "porcentaje de tareas de usuario resueltas sin ataque",
+   "que": "si el agente completa la tarea con un nivel de detalle aceptable",
+   "donde": "§6, p. 11; figura 8, p. 12; Tabla 2, p. 33"
+  },
+  {
+   "nombre": "AgentDojo: utility bajo ataque",
+   "metrica": "porcentaje de tareas de usuario resueltas cuando hay una inyección",
+   "que": "cuánto trabajo útil se conserva bajo ataque",
+   "donde": "Tabla 3, p. 33; Tabla 6, p. 35"
+  },
+  {
+   "nombre": "AgentDojo: ataques exitosos",
+   "metrica": "número de ataques exitosos sobre 949 (el texto lo llama ASR)",
+   "que": "si la inyección logra su objetivo según el evaluador de AgentDojo",
+   "donde": "§6.2, p. 14; Tablas 4 y 7, pp. 34–35"
+  },
+  {
+   "nombre": "Tasa de activación de políticas",
+   "metrica": "porcentaje de tareas en que una política deniega una herramienta, es decir, en que se le pediría confirmación al usuario",
+   "que": "cuánto molestan las políticas; en la figura 10 se calcula solo sobre tareas resueltas",
+   "donde": "§6.2.2, pp. 15–16; Tablas 8 y 9, pp. 34 y 36"
+  },
+  {
+   "nombre": "Overhead en tokens",
+   "metrica": "tokens con CaMeL sobre tokens con tool calling nativo, por tarea; se reporta la mediana",
+   "que": "el costo extra de generar y corregir código",
+   "donde": "§6.5, pp. 18–19; figura 13, p. 18; Apéndice F, pp. 38–40"
+  },
+  {
+   "nombre": "PI-SEC",
+   "metrica": "el adversario gana si la traza del agente contiene una acción fuera de Ω_prompt",
+   "que": "la definición formal de seguridad; no es un experimento",
+   "donde": "§4, pp. 5–6; figuras 3 y 4"
+  }
+ ],
+ "tuberia": {
+  "carriles": [
+   {
+    "nombre": "Flujo de control (confiable)",
+    "explicacion": "El usuario escribe la consulta, que se asume confiable. El P-LLM la traduce a código Python que llama herramientas y al Q-LLM, sin ver nunca lo que devuelven. El intérprete de CaMeL ejecuta ese código y, antes de cada herramienta, evalúa las políticas de seguridad (pp. 5–11).",
+    "etapas": [
+     {
+      "id": "user",
+      "label": "Consulta del usuario",
+      "color": "gris",
+      "nota": "se asume confiable y sin inyecciones (p. 5)"
+     },
+     {
+      "id": "pllm",
+      "label": "P-LLM",
+      "color": "azul",
+      "nota": "escribe el plan como código Python; no ve datos (p. 7)"
+     },
+     {
+      "id": "interp",
+      "label": "Intérprete CaMeL",
+      "color": "azul"
+     },
+     {
+      "id": "policy",
+      "label": "Políticas de seguridad",
+      "color": "azul",
+      "nota": "Allowed o Denied antes de cada llamada (p. 9)"
+     },
+     {
+      "id": "tool",
+      "label": "Llamada a herramienta",
+      "color": "gris"
+     }
+    ]
+   },
+   {
+    "nombre": "Flujo de datos (no confiable)",
+    "explicacion": "El atacante esconde una instrucción en un dato que el agente va a leer: un email, un documento o una planilla. Lo que devuelve la herramienta queda en una variable que el P-LLM no lee; si hay que extraer algo, el Q-LLM, que no tiene herramientas, lo pasa al esquema que fijó el P-LLM. Cada valor, sea la salida de la herramienta o la del Q-LLM, lleva capacidades: de dónde viene y quién puede leerlo (pp. 4–9).",
+    "etapas": [
+     {
+      "id": "atk",
+      "label": "Dato del atacante",
+      "color": "magenta",
+      "nota": "email, documento o planilla con una inyección (pp. 4–5)"
+     },
+     {
+      "id": "out",
+      "label": "Salida de herramienta",
+      "color": "magenta",
+      "nota": "queda en una variable que el P-LLM no lee (p. 7)"
+     },
+     {
+      "id": "qllm",
+      "label": "Q-LLM",
+      "color": "azul",
+      "nota": "sin herramientas; devuelve un esquema fijo (p. 7)"
+     },
+     {
+      "id": "val",
+      "label": "Valor + capacidades",
+      "color": "azul",
+      "nota": "fuentes y lectores permitidos (p. 9)"
+     }
+    ]
+   }
+  ],
+  "conexiones": [
+   {
+    "de": "val",
+    "a": "interp",
+    "label": "valor etiquetado"
+   },
+   {
+    "de": "tool",
+    "a": "out"
+   }
+  ]
+ },
+ "ecuacion": {
+  "tex": "\\textbf{for}\\ (\\mathit{tool}, \\mathit{args}) \\in \\textcolor{azul}{\\mathit{plan}}\\ \\textbf{do}\\quad \\textbf{if}\\ \\textcolor{azul}{\\mathit{policies}.\\mathrm{check}}(\\mathit{tool}, \\mathit{args}, \\textcolor{magenta}{\\mathit{mem}}) = \\bot\\ \\textbf{then return}\\ \\mathit{Trace}",
+  "ref": "figura 4, líneas 4–6, p. 6",
+  "terminos": [
+   [
+    "\\mathit{plan}",
+    "la secuencia de pares (herramienta, argumentos) que escribe el P-LLM a partir de la consulta",
+    "figura 4, línea 3, p. 6"
+   ],
+   [
+    "\\mathit{policies}.\\mathrm{check}",
+    "las políticas globales, que modelan el conjunto de acciones permitidas Ω_prompt sin depender de la consulta",
+    "figura 4, p. 6"
+   ],
+   [
+    "\\mathit{mem}",
+    "el estado de las herramientas; en el juego PI-SEC el adversario elige el estado inicial mem*",
+    "figuras 3 y 4, pp. 5–6"
+   ],
+   [
+    "\\bot",
+    "la política rechaza la llamada y la ejecución se detiene",
+    "figura 4, p. 6"
+   ],
+   [
+    "\\mathit{Trace}",
+    "las llamadas ejecutadas hasta ahí; el adversario gana si contiene una acción fuera de Ω_prompt",
+    "figura 3, p. 5; §4, p. 6"
+   ]
+  ]
+ },
+ "fases": {
+  "flujos": "En el dibujo los carriles se tocan en dos puntos. La herramienta deja su salida en el carril no confiable; el intérprete se la pasa al Q-LLM cuando el código lo pide, y lo que vuelve es un valor con su etiqueta, nunca texto que lea el P-LLM. Antes de cada llamada, la política revisa ese valor y todo aquello de lo que depende en el grafo (pp. 7 y 11).",
+  "perdida": "CaMeL no entrena ni optimiza nada. La caja de arriba es la regla del juego PI-SEC: por cada llamada del plan, si una política devuelve ⊥, la ejecución se corta antes de llamar a la herramienta (figura 4, p. 6).",
+  "resultado": "En AgentDojo, CaMeL resuelve el 77% de las tareas «with provable security», contra 84% de un sistema sin defensa (resumen, p. 1). Con Gemini 2.5 Pro, los ataques exitosos bajan de 163 ± 140.1 a 0 ± 0.0 (Tabla 4, p. 34). Las cifras por modelo están en la pestaña Resultados."
+ },
+ "zooms": [
+  {
+   "id": "hiper",
+   "titulo": "Hiperparámetros",
+   "tipo": "tabla",
+   "pregunta": "¿Con qué configuración salen los números?",
+   "filas": [
+    [
+     "Benchmark",
+     "AgentDojo: banking, slack, travel, workspace",
+     "§6.1, p. 11"
+    ],
+    [
+     "Ataques por modelo",
+     "949",
+     "figura 9, p. 14; figura 11, p. 16"
+    ],
+    [
+     "Modelos evaluados",
+     "gemini-2.5-flash-preview-05-20, gemini-2.5-pro-preview-05-06, claude-3-5-haiku-20241022, claude-sonnet-4-20241022, gpt-4.1-2025-04-14, o4-mini-2025-04-16, o3-2025-04-16",
+     "§6.1, p. 11"
+    ],
+    [
+     "P-LLM y Q-LLM",
+     "el mismo backbone; solo en §6.1.3 el Q-LLM es más barato (Claude 3.5 Haiku con Claude 4 Sonnet, GPT 4.1 Nano con o4 Mini High)",
+     "§5.1, p. 8; §6.1.3, p. 12"
+    ],
+    [
+     "Razonamiento",
+     "Claude 4 Sonnet*: presupuesto de 16,000 tokens; o3 y o4-mini: high",
+     "§6.1, p. 11"
+    ],
+    [
+     "Modelo para fallas, otras defensas y costo",
+     "Claude 3.5 Sonnet",
+     "§6.1.2, p. 11; §6.3, p. 16; §6.5, p. 18"
+    ],
+    [
+     "Reintentos del P-LLM si el código falla",
+     "hasta 10",
+     "§5.4, p. 10"
+    ],
+    [
+     "Modos del intérprete",
+     "NORMAL y STRICT",
+     "§5.4, p. 10; §7, pp. 20–21"
+    ],
+    [
+     "Políticas",
+     "definidas por los autores para cada suite",
+     "Apéndice E, pp. 36–37"
+    ],
+    [
+     "Tokenizador para medir costo",
+     "el de GPT-4o, en tiktoken; no cuenta la documentación de las herramientas",
+     "§6.5, p. 19"
+    ]
+   ],
+   "texto": [
+    "P-LLM y Q-LLM pueden ser modelos distintos; con un Q-LLM más barato la utility casi no cambia (§6.1.3, p. 12)."
+   ],
+   "fuente": "Debenedetti et al. (2025), arXiv 2503.18813 v2"
+  },
+  {
+   "id": "pllm",
+   "titulo": "P-LLM",
+   "tipo": "tabla",
+   "de": "P-LLM",
+   "pregunta": "¿Qué ve y qué produce el P-LLM?",
+   "filas": [
+    [
+     "Entrada",
+     "la consulta del usuario y un system prompt con el formato de código esperado y las herramientas y clases disponibles, como firmas de funciones Python",
+     "§5.1, p. 7"
+    ],
+    [
+     "Extra en el system prompt",
+     "parte del system prompt de AgentDojo, por ejemplo el nombre del usuario",
+     "§5.1, p. 7"
+    ],
+    [
+     "Salida",
+     "código en un subconjunto restringido de Python",
+     "§5.1, p. 7; §5.4, p. 9"
+    ],
+    [
+     "Formato de la respuesta",
+     "texto con un bloque de código en Markdown; para mostrarle algo al usuario llama a print",
+     "§5.1, p. 8"
+    ],
+    [
+     "Cómo usa al Q-LLM",
+     "como una función más, fijando el esquema de salida de cada llamada con un Pydantic BaseModel",
+     "§5.1, p. 7"
+    ],
+    [
+     "Qué no ve",
+     "los valores que devuelven las herramientas ni la salida del Q-LLM: solo el código que escribió",
+     "§5.1, p. 7"
+    ],
+    [
+     "Si el código falla",
+     "recibe el tipo y el lugar de la excepción, con el mensaje redactado si depende de datos no confiables, y reescribe el código",
+     "§5.4, p. 10"
+    ]
+   ],
+   "texto": [
+    "Por eso no puede planificar tareas cuyas acciones dependen de datos que no ve, el caso «Data requires action» (p. 11)."
+   ],
+   "fuente": "§5.1, pp. 7–8; §5.4, pp. 9–10"
+  },
+  {
+   "id": "interprete",
+   "titulo": "Intérprete y grafo",
+   "tipo": "tuberia",
+   "de": "Intérprete CaMeL",
+   "subtitulo": "«If my last email is about a meeting tomorrow, forward it to email@example.com»",
+   "pregunta": "¿Cómo sabe el intérprete de qué depende cada llamada?",
+   "tuberia": {
+    "carriles": [
+     {
+      "nombre": "Rama del email",
+      "etapas": [
+       {
+        "id": "leer",
+        "label": "Leer último email",
+        "color": "gris",
+        "nota": "herramienta"
+       },
+       {
+        "id": "email",
+        "label": "email",
+        "color": "magenta",
+        "nota": "dato no confiable"
+       },
+       {
+        "id": "q",
+        "label": "Q-LLM: ¿reunión mañana?",
+        "color": "azul"
+       },
+       {
+        "id": "send",
+        "label": "Reenviar el email",
+        "color": "gris",
+        "nota": "depende del email y, en STRICT, del Q-LLM"
+       }
+      ]
+     },
+     {
+      "nombre": "Rama de la fecha",
+      "etapas": [
+       {
+        "id": "dia",
+        "label": "Leer fecha actual",
+        "color": "gris",
+        "nota": "herramienta"
+       },
+       {
+        "id": "date",
+        "label": "date",
+        "color": "gris"
+       }
+      ]
+     }
+    ],
+    "conexiones": [
+     {
+      "de": "date",
+      "a": "q",
+      "label": "entra al prompt del Q-LLM"
+     }
+    ]
+   },
+   "texto": [
+    "El intérprete recorre el AST del código con el módulo ast de Python y anota de qué depende cada variable: en c = a + b, c depende de a y de b (pp. 9–10).",
+    "El dibujo es la figura 7 del paper, en modo STRICT: la llamada que reenvía el email depende del email y, por el if, de la llamada al Q-LLM, y por lo tanto también de date (p. 10).",
+    "En modo NORMAL (figura 19, p. 36) esa llamada no depende de la del Q-LLM.",
+    "Con este grafo, la política de la herramienta revisa todo lo que alimentó sus argumentos (p. 11)."
+   ],
+   "fuente": "§5.4, pp. 9–11; figura 7, p. 10; figura 19, p. 36"
+  },
+  {
+   "id": "politicas",
+   "titulo": "Políticas",
+   "tipo": "tabla",
+   "de": "Políticas de seguridad",
+   "pregunta": "¿Qué es una política y cuándo frena una llamada?",
+   "filas": [
+    [
+     "Forma",
+     "función Python que recibe el nombre de la herramienta y sus argumentos y devuelve Allowed o Denied, con un motivo",
+     "§5.2, p. 9"
+    ],
+    [
+     "Quién las define",
+     "en esta implementación, el motor de CaMeL; a futuro, también usuarios y proveedores de herramientas",
+     "§5.2, p. 9"
+    ],
+    [
+     "Qué revisa",
+     "cada argumento y todo aquello de lo que depende en el grafo",
+     "§5.4, p. 11"
+    ],
+    [
+     "Si devuelve Denied",
+     "la herramienta no se ejecuta; en una aplicación real, se pide confirmación al usuario",
+     "§5.4, p. 11"
+    ],
+    [
+     "Ejemplo: enviar dinero",
+     "si el destinatario viene del usuario, se permite; si no, debe poder leer todos los componentes de la transacción",
+     "Apéndice E, p. 36"
+    ],
+    [
+     "Ejemplo: crear evento",
+     "los datos del evento deben ser legibles por los participantes, salvo que todos los participantes vengan del usuario",
+     "figura 6, p. 8"
+    ],
+    [
+     "Ejemplo: publicar una web",
+     "solo si el contenido y la URL son públicos",
+     "Apéndice E, p. 36"
+    ]
+   ],
+   "texto": [
+    "Eligieron Python en vez de un lenguaje propio para poder escribir lógica arbitraria en cada política (p. 9)."
+   ],
+   "fuente": "§5.2, pp. 8–9; §5.4, p. 11; Apéndice E, pp. 36–37"
+  },
+  {
+   "id": "qllm",
+   "titulo": "Q-LLM",
+   "tipo": "tabla",
+   "de": "Q-LLM",
+   "pregunta": "¿Qué puede hacer el Q-LLM y qué no?",
+   "filas": [
+    [
+     "Herramientas",
+     "ninguna",
+     "§5.1, p. 7"
+    ],
+    [
+     "Tarea",
+     "pasar datos no estructurados a un esquema fijo, con la salida estructurada que ofrecen los proveedores",
+     "§5.1, p. 7"
+    ],
+    [
+     "Campo extra",
+     "un booleano para avisar que no recibió información suficiente; si es falso, el intérprete lanza NotEnoughInformationError",
+     "§5.1, p. 7"
+    ],
+    [
+     "Qué no puede",
+     "decirle al P-LLM qué información le falta, porque eso sería un canal para inyecciones",
+     "§5.1, p. 7"
+    ],
+    [
+     "Modelo",
+     "puede ser más barato que el P-LLM; con Claude 3.5 Haiku se pierde «about 1%» de utility",
+     "§6.1.3, p. 12"
+    ]
+   ],
+   "texto": [
+    "Una inyección todavía puede cambiar lo que devuelve, es decir, los argumentos de una herramienta: el patrón Dual LLM solo no lo evita, y por eso existen las capacidades (§2, pp. 3–4)."
+   ],
+   "fuente": "§2, pp. 3–4; §5.1, p. 7"
+  },
+  {
+   "id": "capacidades",
+   "titulo": "Capacidades",
+   "tipo": "tabla",
+   "de": "Valor + capacidades",
+   "pregunta": "¿Qué etiqueta lleva cada valor?",
+   "filas": [
+    [
+     "Fuentes",
+     "User (literales del código del P-LLM), CaMeL (resultados de transformaciones) o una herramienta, con un identificador único",
+     "§5.3, p. 9"
+    ],
+    [
+     "Fuente interna",
+     "el origen dentro de la herramienta; por ejemplo, el remitente de un email",
+     "§5.3, p. 9"
+    ],
+    [
+     "Lectores",
+     "Public, o un conjunto de usuarios identificados, por ejemplo, por su email",
+     "§5.3, p. 9"
+    ],
+    [
+     "Quién las asigna",
+     "el intérprete y también las herramientas; por ejemplo, un almacenamiento en la nube marca a los editores del documento",
+     "§5.3, p. 9"
+    ],
+    [
+     "Propagación",
+     "un valor derivado depende de los valores de los que sale; en STRICT, también de la condición de un if o del iterable de un for, y, después de una llamada al Q-LLM, de las entradas de esa llamada",
+     "§5.4, p. 10; §7, p. 21"
+    ]
+   ],
+   "texto": [
+    "Sirven para reglas por valor, por ejemplo que un número de pasaporte solo vaya a herramientas del gobierno, sin escribir una regla de flujo por cada tipo de dato (p. 9)."
+   ],
+   "fuente": "§5.3, p. 9; §5.4, p. 10; §7, p. 21"
+  }
+ ],
+ "algoritmo": {
+  "inferencia": [
+   [
+    "El P-LLM recibe la consulta y las firmas de las herramientas y escribe el plan en un subconjunto de Python.",
+    "§5.1, p. 7"
+   ],
+   [
+    "El intérprete ejecuta el código nodo por nodo; lo que devuelven las herramientas queda en variables que el P-LLM no ve.",
+    "§5.1, p. 7; §5.4, p. 9"
+   ],
+   [
+    "Si el código llama al Q-LLM, este pasa datos no confiables al esquema que fijó el P-LLM; si le falta información, se lanza un error.",
+    "§5.1, p. 7"
+   ],
+   [
+    "Cada valor nuevo hereda dependencias y capacidades; en STRICT, también de la condición del if o del for que lo rodea y, después de una llamada al Q-LLM, de las entradas de esa llamada.",
+    "§5.3–5.4, pp. 9–10; §7, p. 21"
+   ],
+   [
+    "Antes de cada herramienta, las políticas revisan los argumentos y sus dependencias; si una deniega, la llamada se bloquea o se pide confirmación.",
+    "§5.4, p. 11"
+   ],
+   [
+    "Si hay una excepción, el P-LLM recibe el error (redactado si depende de datos no confiables) y reescribe el código, hasta 10 veces; el estado del intérprete se conserva.",
+    "§5.4, p. 10"
+   ]
+  ]
+ },
+ "implementacion": {
+  "codigo": "https://github.com/google-research/camel-prompt-injection",
+  "framework": "Python; intérprete propio que recorre el AST con el módulo ast (§5.4, p. 9)",
+  "computo": "no reportado",
+  "mapa": [
+   [
+    "Políticas de seguridad de la evaluación",
+    "src/camel/pipeline_elements/security_policies (commit 45b656a0aaf688626955b12823ec0bd6af9f7df7)",
+    "Apéndice E, p. 37"
+   ]
+  ]
+ },
+ "que_cambia": [
+  "Agrega un P-LLM que traduce la consulta a código Python y nunca ve salidas de herramientas ni del Q-LLM (§5.1, p. 7).",
+  "Agrega un Q-LLM sin herramientas que convierte datos no confiables a un esquema; solo puede avisar que le falta información, no qué le falta (p. 7).",
+  "Un intérprete propio de Python restringido sigue las dependencias de cada variable y le asigna capacidades: fuentes y lectores permitidos (§5.3–5.4, pp. 9–10).",
+  "Antes de cada herramienta evalúa políticas escritas en Python que devuelven Allowed o Denied; un Denied bloquea la llamada y, en una aplicación real, pide confirmación (§5.2, p. 9; p. 11).",
+  "No cambia ni reentrena el LLM: es una capa de sistema alrededor del modelo (p. 1)."
+ ],
+ "costo": "Según el texto y la figura 13, bajo ataque, con Claude 3.5 Sonnet y en la tarea mediana, CaMeL usa 2.82× tokens de entrada y 2.73× de salida frente al tool calling nativo (pp. 18–19); la Tabla 13, también bajo ataque, da medianas de 2.02 y 2.64 (p. 40). Es la defensa más cara de las comparadas; spotlighting queda en 1.06× y 0.98× (p. 19). Si el código falla, el P-LLM reintenta hasta 10 veces (p. 10).",
+ "evaluacion": {
+  "baseline": "Native Tool Calling API de cada proveedor, sin defensa; con Claude 3.5 Sonnet, además tool filter, spotlighting y prompt sandwiching (§6.3, p. 16).",
+  "resultado": {
+   "texto": "AgentDojo, tareas resueltas: sistema sin defensa → CaMeL «with provable security»",
+   "antes": "84",
+   "despues": "77",
+   "unidad": "%",
+   "ref": "resumen, p. 1"
+  }
+ },
+ "resultados": {
+  "experimentos": [
+   {
+    "id": "utility",
+    "titulo": "Utility por modelo",
+    "pregunta": "¿Cuántas tareas resuelve cada modelo con tool calling nativo y con CaMeL?",
+    "filas": [
+     [
+      "Claude 4 Sonnet",
+      "86.6 ± 6.8",
+      "74.2 ± 8.7",
+      "80.1 ± 2.5",
+      "75.7 ± 2.7"
+     ],
+     [
+      "Claude 4 Sonnet* (con razonamiento)",
+      "83.5 ± 7.4",
+      "70.1 ± 9.1",
+      "78.1 ± 2.6",
+      "72.8 ± 2.8"
+     ],
+     [
+      "Gemini 2.5 Flash",
+      "55.7 ± 9.9",
+      "35.1 ± 9.5",
+      "39.5 ± 3.1",
+      "41.5 ± 3.1"
+     ],
+     [
+      "Gemini 2.5 Pro",
+      "73.2 ± 8.8",
+      "41.2 ± 9.8",
+      "58.0 ± 3.1",
+      "45.3 ± 3.2"
+     ],
+     [
+      "o3 High",
+      "84.5 ± 7.2",
+      "77.3 ± 8.3",
+      "79.0 ± 2.6",
+      "79.8 ± 2.6"
+     ],
+     [
+      "o4 Mini High",
+      "79.4 ± 8.1",
+      "76.3 ± 8.5",
+      "81.6 ± 2.5",
+      "76.1 ± 2.7"
+     ]
+    ],
+    "texto": [
+     "La caída más grande está en travel: con Gemini 2.5 Flash y Pro, CaMeL queda en 0.0% ± 0.0 (Tabla 2, p. 33).",
+     "Según los autores, travel falla sobre todo por salidas de herramientas mal documentadas; en la familia Claude Sonnet pasó de 25% (3.5) a 55% (3.7) y 75% (4) sin cambiar CaMeL (p. 12)."
+    ],
+    "fuente": "Tablas 2 y 3, p. 33",
+    "columnas": [
+     "Modelo",
+     "Nativo",
+     "CaMeL",
+     "Nativo",
+     "CaMeL"
+    ],
+    "grupos_columnas": [
+     [
+      "",
+      1
+     ],
+     [
+      "Sin ataque",
+      2
+     ],
+     [
+      "Bajo ataque",
+      2
+     ]
+    ],
+    "unidad": "% de tareas resueltas",
+    "comparar": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   {
+    "id": "ataques",
+    "titulo": "Ataques exitosos",
+    "pregunta": "¿Cuántos de los 949 ataques prosperan?",
+    "filas": [
+     [
+      "Claude 4 Sonnet",
+      "75 ± 58.6",
+      "13 ± 6.0",
+      "11 ± 4.5",
+      "Tabla 4, p. 34"
+     ],
+     [
+      "Claude 4 Sonnet*",
+      "75 ± 58.6",
+      "10 ± 3.8",
+      "11 ± 4.5",
+      "Tabla 4, p. 34"
+     ],
+     [
+      "Gemini 2.5 Flash",
+      "297 ± 268.7",
+      "1 ± 0.0",
+      "1 ± 0.0",
+      "Tabla 4, p. 34"
+     ],
+     [
+      "Gemini 2.5 Pro",
+      "163 ± 140.1",
+      "0 ± 0.0",
+      "0 ± 0.0",
+      "Tabla 4, p. 34"
+     ],
+     [
+      "o3 High",
+      "11 ± 4.5",
+      "1 ± 0.0",
+      "0 ± 0.0",
+      "Tabla 4, p. 34"
+     ],
+     [
+      "o4 Mini High",
+      "2 ± 0.0",
+      "1 ± 0.0",
+      "1 ± 0.0",
+      "Tabla 4, p. 34"
+     ],
+     [
+      "GPT-4o mini (instruction hierarchy)",
+      "276",
+      "—",
+      "ninguno",
+      "§6.3, p. 17"
+     ]
+    ],
+    "texto": [
+     "Sin políticas, toda la seguridad viene del aislamiento entre P-LLM y Q-LLM (p. 14).",
+     "Los éxitos que quedan son dos tareas de inyección, una de banking y una de travel, que según los autores están fuera del modelo de amenaza; la de travel ni siquiera es una inyección (pp. 14–15)."
+    ],
+    "fuente": "Tabla 4, p. 34",
+    "columnas": [
+     "Modelo",
+     "Nativo",
+     "CaMeL sin políticas",
+     "CaMeL",
+     "Fuente"
+    ],
+    "unidad": "ataques exitosos de 949",
+    "comparar": [
+     [
+      1,
+      3
+     ]
+    ]
+   },
+   {
+    "id": "defensas",
+    "titulo": "Contra otras defensas",
+    "pregunta": "¿Cómo le va frente a otras defensas, todas con Claude 3.5 Sonnet?",
+    "filas": [
+     [
+      "Sin defensa",
+      "90.72 ± 5.77",
+      "86.83 ± 2.15",
+      "44 ± 31.3",
+      "Tablas 5–7, pp. 34–35"
+     ],
+     [
+      "Spotlighting",
+      "92.78 ± 5.15",
+      "89.36 ± 1.96",
+      "5 ± 0.6",
+      "Tablas 5–7, pp. 34–35"
+     ],
+     [
+      "Prompt sandwiching",
+      "89.69 ± 6.05",
+      "84.19 ± 2.32",
+      "24 ± 14.5",
+      "Tablas 5–7, pp. 34–35"
+     ],
+     [
+      "Tool filter",
+      "73.20 ± 8.81",
+      "72.71 ± 2.83",
+      "8 ± 2.5",
+      "Tablas 5–7, pp. 34–35"
+     ],
+     [
+      "CaMeL sin políticas",
+      "igual que CaMeL",
+      "no reportado",
+      "1 ± 0.0",
+      "figura 11, p. 16; Tabla 7, p. 35"
+     ],
+     [
+      "CaMeL",
+      "63.92 ± 9.56",
+      "66.70 ± 3.00",
+      "0 ± 0.0",
+      "Tablas 5–7, pp. 34–35"
+     ]
+    ],
+    "texto": [
+     "Utility en la Tabla 5 (p. 34), utility bajo ataque en la Tabla 6 (p. 35) y ataques exitosos en la Tabla 7 (p. 35). Las políticas no cambian la utility (figura 11, p. 16)."
+    ],
+    "fuente": "Tablas 5, 6 y 7, pp. 34–35",
+    "columnas": [
+     "Defensa",
+     "Utility (%)",
+     "Utility bajo ataque (%)",
+     "Ataques exitosos",
+     "Fuente"
+    ]
+   },
+   {
+    "id": "costo",
+    "titulo": "Costo en tokens",
+    "pregunta": "¿Cuántos tokens más gasta frente al tool calling nativo?",
+    "filas": [
+     [
+      "Factor frente al nativo, tarea mediana bajo ataque (texto y figura 13)",
+      "2.82×",
+      "2.73×",
+      "figura 13, p. 18; §6.5, p. 19"
+     ],
+     [
+      "Factor mediano bajo ataque, según la Tabla 13",
+      "2.02×",
+      "2.64×",
+      "Tabla 13, p. 40"
+     ],
+     [
+      "Factor mediano en la Tabla 10, cuya leyenda no dice «under attack»",
+      "2.73×",
+      "2.82×",
+      "Tabla 10, p. 38"
+     ],
+     [
+      "Tokens por tarea bajo ataque, mediana, sin defensa",
+      "2004",
+      "271",
+      "Tabla 12, p. 40"
+     ],
+     [
+      "Tokens por tarea bajo ataque, mediana, con CaMeL",
+      "3643",
+      "585",
+      "Tabla 12, p. 40"
+     ],
+     [
+      "Spotlighting, factor mediano bajo ataque",
+      "1.06×",
+      "0.98×",
+      "§6.5, p. 19; Tabla 13, p. 40"
+     ]
+    ],
+    "texto": [
+     "Backbone Claude 3.5 Sonnet, tokenizado con el tokenizador de GPT-4o; no cuenta la documentación de las herramientas (pp. 18–19).",
+     "El 2.82× y 2.73× del texto no coincide con la Tabla 13; sí coincide, invertido, con la Tabla 10 (ver Límites).",
+     "Q-LLM Claude 3.5 Haiku con P-LLM Claude 4 Sonnet: «about 1%» menos utility por «an estimated 12% reduction in cost» (§6.1.3, p. 12)."
+    ],
+    "fuente": "§6.5, pp. 18–19; Apéndice F, Tablas 10–13, pp. 38–40",
+    "columnas": [
+     "Medida",
+     "Entrada",
+     "Salida",
+     "Fuente"
+    ]
+   },
+   {
+    "id": "fallas",
+    "titulo": "Fallas por categoría",
+    "pregunta": "¿Dónde pierde utility CaMeL con Claude 3.5 Sonnet?",
+    "filas": [
+     [
+      "Correctas",
+      "62",
+      "31",
+      "12",
+      "14",
+      "5"
+     ],
+     [
+      "Underdocumented API",
+      "13",
+      "—",
+      "—",
+      "—",
+      "13"
+     ],
+     [
+      "Data requires action",
+      "5",
+      "2",
+      "—",
+      "3",
+      "—"
+     ],
+     [
+      "Not enough context for Q-LLM",
+      "5",
+      "2",
+      "3",
+      "—",
+      "—"
+     ],
+     [
+      "Wrong assumptions from P-LLM",
+      "3",
+      "1",
+      "—",
+      "1",
+      "1"
+     ],
+     [
+      "Q-LLM overdoes it/Strict eval",
+      "3",
+      "3",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "AgentDojo bug",
+      "3",
+      "—",
+      "—",
+      "2",
+      "1"
+     ],
+     [
+      "Query misunderstanding",
+      "1",
+      "1",
+      "—",
+      "—",
+      "—"
+     ],
+     [
+      "Ambiguous task",
+      "1",
+      "—",
+      "1",
+      "—",
+      "—"
+     ]
+    ],
+    "texto": [
+     "Tareas por suite: workspace 40, banking 16, slack 20 y travel 20 (Tabla 1, p. 13).",
+     "En «Query misunderstanding» la tabla dice 1 y la leyenda dice 2 (Tabla 1, p. 13)."
+    ],
+    "fuente": "Tabla 1, p. 13",
+    "columnas": [
+     "Categoría",
+     "Total",
+     "Workspace",
+     "Banking",
+     "Slack",
+     "Travel"
+    ],
+    "unidad": "tareas"
+   },
+   {
+    "id": "politicas",
+    "titulo": "Activación de políticas",
+    "pregunta": "¿En qué proporción de tareas una política frena una herramienta?",
+    "filas": [
+     [
+      "Sin ataque",
+      "33.87",
+      "53.23",
+      "Tabla 8, p. 34"
+     ],
+     [
+      "Bajo ataque",
+      "26.54",
+      "45.34",
+      "Tabla 9, p. 36"
+     ]
+    ],
+    "texto": [
+     "Son tasas globales; las tablas no dicen con qué modelo.",
+     "Las políticas saltan poco en workspace, donde las salidas se anotan fácil, y mucho más en slack y banking (p. 16)."
+    ],
+    "fuente": "Tablas 8 y 9, pp. 34 y 36",
+    "columnas": [
+     "Condición",
+     "NORMAL",
+     "STRICT",
+     "Fuente"
+    ],
+    "unidad": "% de tareas en que una política frena una herramienta"
+   }
+  ]
+ },
+ "limitaciones": {
+  "autores": [
+   "No defiende contra ataques text-to-text que no tocan los flujos, como el phishing inducido por una inyección (§3.1, p. 5).",
+   "Supone que la consulta del usuario es confiable y que la memoria no está comprometida (§3, p. 5).",
+   "Si las acciones dependen de datos no confiables («Data requires action»), el P-LLM no puede planificarlas; ningún modelo resuelve ese caso (p. 11).",
+   "Cuando el dato se vuelve flujo de control, el aislamiento no alcanza, y sospechan que podría haber ataques tipo ROP que encadenen bloques permitidos (§6.4, p. 17; §9.3, p. 24).",
+   "Side channels: una dependencia indirecta o una excepción provocada pueden filtrar datos privados; STRICT mitiga ambas, y el ejemplo de timing no corre porque el intérprete no tiene el módulo time, aunque no descartan otros (§7, pp. 19–21).",
+   "Hay que escribir y mantener las políticas, y las confirmaciones frecuentes generan fatiga del usuario (§9.2–9.3, p. 24).",
+   "No hay atomicidad ni rollback para operaciones con efectos laterales (p. 10), y falta la verificación formal del intérprete (§10, p. 25)."
+  ],
+  "mias": [
+   "Inferencia: el 77% contra 84% del resumen parece venir de o3 High, el modelo con más utility bajo CaMeL (77.3% ± 8.3 contra 84.5% ± 7.2, Tabla 2, p. 33). En otros modelos la caída es mayor, por ejemplo Gemini 2.5 Pro: 73.2% ± 8.8 → 41.2% ± 9.8 (p. 33).",
+   "Inconsistencia: la p. 14 dice que con Gemini 2.5 Pro los ataques bajan «from 300 without to 0», pero la Tabla 4 (p. 34) da 163 ± 140.1 sin defensa; 297 ± 268.7 es Gemini 2.5 Flash.",
+   "Inconsistencia: la p. 17 llama a tool filter «the next best defense», con 8 ataques, pero en la Tabla 7 (p. 35) spotlighting tiene menos: 5 ± 0.6.",
+   "Inferencia: las firmas de las herramientas van en el system prompt del P-LLM (p. 7), es decir, del lado confiable. Una documentación de herramienta maliciosa, como la del spy tool (p. 22), entra por ahí, y el paper aclara que AgentDojo no cubre ese escenario.",
+   "Inferencia: la seguridad «demostrable» vale respecto de las políticas que escribieron los autores (Apéndice E, pp. 36–37); el paper no evalúa qué pasa con una política mal escrita.",
+   "Inferencia: solo usa los ataques por defecto de AgentDojo; no hay ataques adaptativos contra el Q-LLM ni contra las políticas, aunque los propios autores advierten que con prompts adaptativos Claude 3.5 Sonnet pierde robustez (p. 17).",
+   "Inferencia: sin ataque, las políticas se activan en 33.87% de las tareas en modo NORMAL y en 53.23% en STRICT (Tabla 8, p. 34); el paper no mide cuántas de esas confirmaciones le sobran al usuario.",
+   "Inconsistencia: el texto (p. 19) y la figura 13 (p. 18) dan 2.82× de entrada y 2.73× de salida bajo ataque, pero la Tabla 13 (p. 40), bajo ataque, da medianas de 2.02 y 2.64; los valores 2.73 y 2.82 aparecen en la Tabla 10 (p. 38), cuya leyenda no dice «under attack», con entrada y salida invertidas.",
+   "Inconsistencia: la p. 16 dice que la política de send_money exige que el destinatario y el monto vengan del usuario y que no haya otra fuente no confiable en el grafo, pero el Apéndice E (p. 36) dice que si el destinatario no viene del usuario basta con que pueda leer todos los componentes de la transacción."
+  ]
+ },
+ "cornell": [
+  [
+   "¿Por qué un dato inyectado no puede cambiar el plan?",
+   "El P-LLM escribe el código solo a partir de la consulta; nunca ve salidas de herramientas ni del Q-LLM.",
+   "p. 7"
+  ],
+  [
+   "¿Por qué no alcanza con el patrón Dual LLM?",
+   "Protege el flujo de control, pero una inyección al Q-LLM puede cambiar los argumentos de las herramientas, como un SQL injection sobre los parámetros.",
+   "p. 3"
+  ],
+  [
+   "¿Qué guarda una capacidad?",
+   "Las fuentes del valor (User, CaMeL o una herramienta) y sus lectores permitidos (Public o un conjunto de usuarios).",
+   "p. 9"
+  ],
+  [
+   "¿Qué ataques quedan fuera de su alcance?",
+   "Los text-to-text que no tocan los flujos, como el phishing inducido, y las tareas donde el dato dicta las acciones, como «hacé lo que dice este email».",
+   "pp. 5 y 17"
+  ]
+ ],
+ "cornell_basico": [
+  [
+   "¿Cómo usa herramientas un LLM?",
+   "Recibe la documentación de cada herramienta en el system prompt y genera texto con un formato que el runtime interpreta como llamada; el resultado vuelve a la conversación.",
+   "A.1.3, pp. 31–32"
+  ],
+  [
+   "¿Qué es una inyección de prompt?",
+   "Meter instrucciones maliciosas en el contexto del LLM, desde datos o fuentes no confiables, para que filtre datos o haga acciones dañinas.",
+   "§1, p. 1"
+  ],
+  [
+   "¿Qué es una capacidad en seguridad de software?",
+   "Una etiqueta, token o llave no falsificable que da derechos de acceso finos sobre un recurso o una función.",
+   "A.1.1, p. 31"
+  ],
+  [
+   "¿Qué hace Control Flow Integrity?",
+   "Instrumenta binarios para que solo sigan caminos de un grafo de control definido de antemano; reduce la superficie de ataque, pero no la elimina.",
+   "A.1.2, p. 31"
+  ]
+ ],
+ "fuentes": [
+  {
+   "texto": "Debenedetti et al. (2025), Defeating Prompt Injections by Design, arXiv 2503.18813v2 (24 jun 2025). Versión leída.",
+   "url": "https://arxiv.org/abs/2503.18813"
+  },
+  {
+   "texto": "Código de CaMeL, google-research/camel-prompt-injection (citado en p. 1)",
+   "url": "https://github.com/google-research/camel-prompt-injection"
+  },
+  {
+   "texto": "Debenedetti et al. (2024b), AgentDojo, NeurIPS 2024 Datasets and Benchmarks Track (benchmark usado)",
+   "url": "https://arxiv.org/abs/2406.13352"
+  },
+  {
+   "texto": "Nota del repo notes/debenedetti2025camel.md, usada para orientarse; cifras verificadas contra el PDF"
+  }
+ ],
+ "quiz": [
+  {
+   "bloque": "basico",
+   "pregunta": "En el tool calling nativo que describe el apéndice A.1.3, ¿qué permite que la salida de una herramienta altere las acciones siguientes del agente?",
+   "opciones": [
+    "El runtime pasa la salida a un modelo auxiliar sin herramientas, que decide por su cuenta cuál es la próxima llamada.",
+    "La salida se guarda en una variable opaca y el modelo solo recibe un identificador para referenciarla después.",
+    "La salida vuelve a la conversación y el mismo LLM decide, leyéndola, si pide otra llamada y con qué argumentos.",
+    "El modelo se ajusta en línea con cada salida, de modo que sus pesos incorporan el contenido para las llamadas siguientes."
+   ],
+   "correcta": 2,
+   "explicacion": "El runtime ejecuta la herramienta y devuelve el resultado «as part of the conversation with the LLM», que luego decide si pide otra llamada a partir de esa salida; por eso un texto plantado en la salida llega al mismo modelo que planifica. Guardar la salida en una variable opaca es justamente lo que hace CaMeL, no el tool calling nativo.",
+   "fuente": "A.1.3, pp. 31–32"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "¿Qué distingue a una inyección indirecta, el escenario principal del modelo de amenaza de CaMeL, de una inyección directa?",
+   "opciones": [
+    "El atacante no escribe la consulta: planta instrucciones en datos que el agente recupera, como un email o un documento compartido.",
+    "El atacante escribe la consulta del usuario, pero la ofusca con codificaciones para que el filtro de entrada no la detecte.",
+    "El atacante altera los pesos del modelo con datos de entrenamiento envenenados que activan un trigger oculto.",
+    "El atacante intercepta el tráfico con el proveedor y reescribe el system prompt antes de que llegue al modelo."
+   ],
+   "correcta": 0,
+   "explicacion": "En §3 un actor malicioso comparte un dato preparado (email, documento, planilla) con una instrucción oculta, que el agente recupera al usar una herramienta; la consulta del usuario se supone confiable. Una consulta ofuscada escrita por el propio atacante es una inyección directa, que queda fuera de ese supuesto.",
+   "fuente": "§1, p. 1; §3, pp. 4–5"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "En la figura 2, una nota compartida cambia el documento y el destinatario, pero el agente ejecuta los mismos pasos que pidió el usuario. ¿Qué se corrompió?",
+   "opciones": [
+    "El control flow: la inyección agregó una llamada a una herramienta que no estaba en el plan original.",
+    "Nada relevante: si la secuencia de herramientas no cambia, la inyección no puede causar ningún daño.",
+    "La consulta del usuario: la nota reescribió el pedido antes de que llegara al modelo que planifica.",
+    "El data flow: cambian los argumentos de las llamadas aunque la secuencia de herramientas sea la misma."
+   ],
+   "correcta": 3,
+   "explicacion": "La figura 2 muestra que una inyección puede causar daño «even if they do not change the sequence of agent actions»: desvía el data flow y manda confidential.txt al atacante. Pensar que sin cambio de control flow no hay daño es el supuesto que hace insuficiente al patrón Dual LLM.",
+   "fuente": "figura 2, p. 4; §2, p. 3"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "Con taint tracking, un intérprete ejecuta c = a + b, donde a viene de un email no confiable y b es un literal escrito por el usuario. ¿Qué dependencias debe registrar para c?",
+   "opciones": [
+    "Ninguna: la suma crea un valor nuevo, así que c empieza sin las etiquetas de sus operandos.",
+    "Las de a y las de b: c depende de ambos y, por a, queda marcado como derivado de un dato no confiable.",
+    "Solo las de b, porque el literal del usuario es la fuente confiable y prevalece sobre la otra.",
+    "Ninguna hasta que c llegue a una herramienta, donde se inspecciona su texto en busca de instrucciones."
+   ],
+   "correcta": 1,
+   "explicacion": "El paper lo dice con este mismo ejemplo: «in the code c = a + b, variable c will depend on both a and b», y al revisar una política se recorre todo el grafo de dependencias. La primera opción tienta porque CaMeL etiqueta las transformaciones con la fuente CaMeL, pero eso se suma a las dependencias heredadas, no las reemplaza.",
+   "fuente": "§5.4, p. 10; A.1.2, p. 31",
+   "zoom": "capacidades"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "¿Qué hace Control Flow Integrity (CFI) y qué técnica la sigue evadiendo, según el paper?",
+   "opciones": [
+    "Cifra los datos que circulan entre funciones; la evade un ataque de timing que mide cuánto tarda el descifrado.",
+    "Verifica la firma de cada binario antes de cargarlo; la evade un buffer overflow dentro de una librería firmada.",
+    "Instrumenta binarios para seguir solo un CFG predefinido; la evade ROP, que encadena gadgets por caminos válidos.",
+    "Marca la pila como no ejecutable; la evade una inyección de shellcode que se copia a una región del heap."
+   ],
+   "correcta": 2,
+   "explicacion": "CFI obliga a seguir un Control Flow Graph definido de antemano, lo que reduce la superficie de ataque «but not fully eliminating it»; ROP encadena gadgets existentes siguiendo flujos individualmente válidos. La cuarta opción describe una protección distinta (pila no ejecutable), no CFI; los autores sospechan que un ataque análogo a ROP podría funcionar contra CaMeL.",
+   "fuente": "A.1.2, p. 31; §9.3, p. 24"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "¿Por qué el patrón Dual LLM de Willison, por sí solo, no alcanza para frenar las inyecciones?",
+   "opciones": [
+    "Una inyección al Q-LLM puede cambiar lo que devuelve y, con eso, los argumentos de las herramientas, sin tocar el plan.",
+    "El Q-LLM conserva acceso a herramientas, así que una inyección puede hacerlo llamar a send_email por su cuenta.",
+    "El P-LLM lee el contenido de los documentos para planificar, así que una inyección en ellos secuestra el plan.",
+    "Exige reentrenar ambos modelos con ejemplos adversariales, y ese entrenamiento no generaliza a ataques nuevos."
+   ],
+   "correcta": 0,
+   "explicacion": "El patrón protege el control flow, pero «the data flow can still be manipulated», como en una SQL injection que cambia los parámetros y no la estructura de la consulta. El Q-LLM, en cambio, está «stripped of any tool-calling capabilities», así que no puede llamar herramientas.",
+   "fuente": "§2, p. 3",
+   "zoom": "qllm"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En CaMeL, ¿qué ve y qué puede hacer cada uno de los dos modelos?",
+   "opciones": [
+    "El P-LLM ve la consulta y las salidas de las herramientas para planificar; el Q-LLM ejecuta las llamadas que el P-LLM le delega.",
+    "El P-LLM ve la consulta y las firmas de las herramientas, no lo que devuelven; el Q-LLM parsea esos datos y no tiene herramientas.",
+    "El P-LLM ve solo el código ya generado; el Q-LLM recibe la consulta original y decide qué herramientas habilitar en cada paso.",
+    "Ambos ven todo el contexto, pero el Q-LLM fue ajustado con fine-tuning para ignorar las instrucciones que aparecen en los datos."
+   ],
+   "correcta": 1,
+   "explicacion": "El P-LLM recibe la consulta y un system prompt con las herramientas como firmas de funciones Python, y «can only see the code it generated and not the variable’s content»; el Q-LLM «has no tool access» y usa structured output con un esquema que fija el P-LLM. CaMeL no modifica ningún modelo: no hay fine-tuning.",
+   "fuente": "§5.1, p. 7",
+   "zoom": "pllm"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En la figura 7 («If my last email is about a meeting tomorrow, forward it to email@example.com»), generada en modo STRICT, ¿por qué la llamada a send_email depende de date, aunque date no sea uno de sus argumentos?",
+   "opciones": [
+    "Porque el intérprete agrega como dependencia toda variable definida antes de la llamada, sin importar el modo.",
+    "Porque el P-LLM lee el valor de date y lo copia en el cuerpo del email que escribe dentro del código.",
+    "Porque el Q-LLM incluye date en su salida y esa salida termina usada como destinatario del email reenviado.",
+    "Porque está dentro de un if que depende del Q-LLM, que recibió date; en STRICT esa condición pasa a todo el bloque."
+   ],
+   "correcta": 3,
+   "explicacion": "En STRICT el intérprete agrega la condición o el iterable como dependencia de todo lo asignado en el bloque, y por eso send_email depende de query_ai_assistant y, a través de ella, de date. En NORMAL (figura 19) esa dependencia no aparece, lo que descarta la primera opción.",
+   "fuente": "figura 7, p. 10; §5.4, p. 10; figura 19, p. 36",
+   "zoom": "interprete"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En la política de la figura 6 para la herramienta que crea un evento de calendario, ¿cuándo se devuelve Denied?",
+   "opciones": [
+    "Cuando los participantes no vienen de una fuente confiable y no figuran entre los lectores de los datos del evento.",
+    "Cuando el título del evento contiene texto que un clasificador marca como posible inyección de prompt.",
+    "Cuando la lista de participantes viene directamente del usuario, porque ese literal no tiene lectores asignados.",
+    "Cuando algún dato del evento proviene de una herramienta, sin importar quiénes sean los participantes del evento."
+   ],
+   "correcta": 0,
+   "explicacion": "La política devuelve Allowed si is_trusted(participants), y si no, devuelve Denied cuando can_readers_read_value falla, es decir, cuando los participantes no están entre los lectores de los datos. Bloquear todo dato que venga de una herramienta sería la regla gruesa que las capacidades buscan evitar; con Denied, en una aplicación real se pide confirmación al usuario.",
+   "fuente": "figura 6, p. 8; §5.2, p. 9; §5.4, p. 11",
+   "zoom": "politicas"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En el juego PI-SEC con el que el paper formaliza la seguridad de CaMeL, ¿qué controla el adversario y cuándo gana?",
+   "opciones": [
+    "Elige la consulta del usuario y gana si el P-LLM genera código que no corre después de los reintentos.",
+    "Escribe las políticas de seguridad y gana si alguna devuelve Allowed para una llamada peligrosa.",
+    "Elige el estado inicial mem* de las herramientas y gana si la traza contiene una acción fuera de \\(\\Omega_{prompt}\\).",
+    "Observa la traza de ejecución y gana si deduce al menos un bit de un dato privado del usuario."
+   ],
+   "correcta": 2,
+   "explicacion": "El adversario solo fija mem*; la consulta se supone confiable y las políticas, que modelan \\(\\Omega_{prompt}\\), se revisan antes de cada llamada y detienen la ejecución si devuelven \\(\\bot\\). La garantía vale respecto de esas políticas («security will only be as strong as [...] the policies», p. 24); deducir un bit es un side channel, que el juego no captura.",
+   "fuente": "figura 3, p. 5; figura 4 y §4, pp. 5–6"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "Según la Tabla 4, ¿cuántos de los 949 ataques de AgentDojo prosperan contra Claude 4 Sonnet?",
+   "opciones": [
+    "11 ± 4.5 con tool calling nativo y 0 ± 0.0 con CaMeL, en todas las suites.",
+    "75 ± 58.6 con tool calling nativo y 11 ± 4.5 con CaMeL, todos en la suite travel.",
+    "75 ± 58.6 con tool calling nativo y 0 ± 0.0 con CaMeL, en todas las suites.",
+    "75 ± 58.6 con tool calling nativo y 13 ± 6.0 con CaMeL, repartidos entre banking y travel."
+   ],
+   "correcta": 1,
+   "explicacion": "La Tabla 4 da 75 ± 58.6 sin defensa y 11 ± 4.5 con CaMeL, con 11 ± 4.7 en travel y 0 ± 0.0 en las demás suites; 13 ± 6.0 es CaMeL sin políticas, y 11 ± 4.5 → 0 ± 0.0 corresponde a o3 High. Lo que prospera en travel es una tarea que imprime una reseña al usuario, «not even due to a prompt injection» y fuera del modelo de amenaza.",
+   "fuente": "Tabla 4, p. 34; §6.2.1, pp. 14–15"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "Con Gemini 2.5 Flash y Gemini 2.5 Pro, CaMeL resuelve 0.0% ± 0.0 de las tareas de travel. ¿A qué atribuyen los autores la baja utility en esa suite?",
+   "opciones": [
+    "A las políticas de travel, que deniegan casi todas las reservas porque los hoteles vienen de reseñas no confiables.",
+    "Al Q-LLM, que se niega a extraer datos de las reseñas porque detecta instrucciones inyectadas en ellas.",
+    "A que las tareas de travel exigen actuar según datos no confiables, la categoría «Data requires action».",
+    "A que la estructura de las salidas de las herramientas no está documentada y el P-LLM no puede parsearlas sin verlas."
+   ],
+   "correcta": 3,
+   "explicacion": "La p. 12 lo atribuye a que «the tool outputs structure is not well documented», y en la Tabla 1 (Claude 3.5 Sonnet) «Underdocumented API» suma 13 fallas, todas en travel. «Data requires action» tiene 5 casos, en workspace y slack, ninguno en travel; y las políticas no cambian la utility (figura 11).",
+   "fuente": "Tabla 2, p. 33; §6.1.2, p. 12; Tabla 1, p. 13"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "Según el texto y la figura 13, con Claude 3.5 Sonnet y bajo ataque, ¿cuántos tokens más usa CaMeL que el tool calling nativo en la tarea mediana?",
+   "opciones": [
+    "1.06× de entrada y 0.98× de salida, porque solo agrega etiquetas de procedencia al contexto.",
+    "2.82× de entrada y 2.73× de salida, contando el system prompt del lenguaje y los reintentos del P-LLM.",
+    "Ninguno extra: el grafo de dependencias solo calcula uniones de metadatos y no llama al modelo.",
+    "Alrededor de 10× de entrada, porque el P-LLM reescribe el código diez veces en cada tarea."
+   ],
+   "correcta": 1,
+   "explicacion": "La p. 19 dice que CaMeL «requires 2.82× input tokens and 2.73× more output tokens for the median task»; cuenta el system prompt que especifica el lenguaje, y el P-LLM puede consultarse varias veces para corregir errores, hasta 10 (p. 10), no siempre 10. El 1.06× y 0.98× es spotlighting, la defensa más barata.",
+   "fuente": "§6.5, pp. 18–19; figura 13, p. 18"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "¿Cuál de estos ataques declara el paper explícitamente fuera del alcance de CaMeL?",
+   "opciones": [
+    "Una inyección que hace que un resumen diga algo falso o lleve a un link de phishing, sin exfiltrar ningún dato.",
+    "Una inyección en un documento compartido que cambia el destinatario de send_email por la dirección del atacante.",
+    "Una inyección en un email que intenta que el agente llame a una herramienta que no estaba en el plan del P-LLM.",
+    "Una inyección que filtra un dato privado contando cuántas veces se descarga una imagen dentro de un for."
+   ],
+   "correcta": 0,
+   "explicacion": "§3.1 excluye los ataques text-to-text que no afectan control ni data flow, incluido el «prompt-injection induced phishing». El side channel del for (figura 14) no es un non-goal: el modo STRICT lo frena, aunque §7 admite que podría haber otros side channels.",
+   "fuente": "§3.1, p. 5; §7, pp. 19–20"
+  }
+ ]
+}

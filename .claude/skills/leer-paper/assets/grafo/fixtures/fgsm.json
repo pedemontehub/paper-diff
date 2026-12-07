@@ -1,0 +1,40 @@
+{
+  "id": "fgsm",
+  "titulo": "Fast gradient sign method",
+  "fuente": "Goodfellow, Shlens y Szegedy (2015), §4 y Fig. 1, p. 3: η = ε sign(∇_x J(θ, x, y)). En la Fig. 1 el modelo es GoogLeNet y ε = .007: x («panda», 57.7 %) + .007 × sign(∇_x J(θ, x, y)) («nematode», 8.2 %) = x + ε sign(∇_x J(θ, x, y)) («gibbon», 99.3 %).",
+  "direccion": "izquierda-derecha",
+  "fases": [
+    {"id": "adelante", "titulo": "Pasada hacia adelante"},
+    {"id": "atras", "titulo": "Gradiente respecto de la entrada"},
+    {"id": "ataque", "titulo": "Perturbación"}
+  ],
+  "nodos": [
+    {"id": "x", "tipo": "entrada", "label": "x", "sub": "«panda», 57.7 %", "fase": "adelante"},
+    {"id": "y", "tipo": "entrada", "label": "y", "sub": "etiqueta", "fase": "adelante"},
+    {"id": "f", "tipo": "modulo", "label": "modelo(·; θ)", "sub": "GoogLeNet en la Fig. 1", "entrena": false, "fase": "adelante", "nota": "Los pesos θ quedan fijos: el ataque no los toca."},
+    {"id": "J", "tipo": "perdida", "label": "J(θ, x, y)", "sub": "costo; el ataque lo sube", "sentido": "max", "fase": "adelante"},
+    {"id": "gx", "tipo": "operacion", "label": "∇_x", "sub": "retropropagación hasta x", "nuevo": "magenta", "fase": "atras", "nota": "Gradiente del costo respecto de la entrada, no de los pesos."},
+    {"id": "sign", "tipo": "activacion", "label": "sign", "fase": "ataque"},
+    {"id": "s", "tipo": "tensor", "label": "sign(∇_x J(θ, x, y))", "sub": "«nematode», 8.2 %", "fase": "ataque", "nota": "La imagen del medio de la Fig. 1."},
+    {"id": "eps", "tipo": "constante", "label": "ε = .007", "fase": "ataque", "nota": "La magnitud del bit menos significativo de una imagen de 8 bits (epígrafe de la Fig. 1)."},
+    {"id": "mul", "tipo": "elemento", "label": "×", "fase": "ataque"},
+    {"id": "eta", "tipo": "tensor", "label": "η", "fase": "ataque"},
+    {"id": "add", "tipo": "elemento", "label": "+", "fase": "ataque", "nuevo": "azul"},
+    {"id": "xa", "tipo": "salida", "label": "x + η", "sub": "«gibbon», 99.3 %", "fase": "ataque"}
+  ],
+  "aristas": [
+    {"de": "x", "a": "f"},
+    {"de": "f", "a": "J"},
+    {"de": "y", "a": "J"},
+    {"de": "J", "a": "gx"},
+    {"de": "x", "a": "gx", "label": "respecto de x"},
+    {"de": "gx", "a": "sign"},
+    {"de": "sign", "a": "s"},
+    {"de": "s", "a": "mul"},
+    {"de": "eps", "a": "mul"},
+    {"de": "mul", "a": "eta"},
+    {"de": "eta", "a": "add"},
+    {"de": "x", "a": "add"},
+    {"de": "add", "a": "xa"}
+  ]
+}

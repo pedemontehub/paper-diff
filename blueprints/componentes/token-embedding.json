@@ -1,0 +1,116 @@
+{
+ "id": "token-embedding",
+ "titulo": "Token embedding",
+ "subtitulo": "la primera capa de Llama 3.2 (1B)",
+ "tipo": "tuberia",
+ "pregunta": "¿Cómo se convierte el texto en los vectores que entran al primer bloque?",
+ "tuberia": {
+  "carriles": [
+   {
+    "nombre": "Del texto al vector",
+    "etapas": [
+     {
+      "id": "texto",
+      "label": "Texto de entrada",
+      "color": "gris",
+      "nota": "p. ej. «What do llamas eat?»"
+     },
+     {
+      "id": "tok",
+      "label": "Tokenizador BPE",
+      "color": "gris"
+     },
+     {
+      "id": "ids",
+      "label": "Token ids: 0 … 128,255",
+      "color": "gris",
+      "nota": "un id k por token"
+     },
+     {
+      "id": "lookup",
+      "label": "Lookup: fila k de U",
+      "color": "azul"
+     },
+     {
+      "id": "x",
+      "label": "U_k: vector de 2,048",
+      "color": "gris",
+      "nota": "entra al bloque 1 de 16"
+     }
+    ]
+   },
+   {
+    "nombre": "Lo que el modelo aprende",
+    "etapas": [
+     {
+      "id": "vocab",
+      "label": "Vocabulario: 128,256 tokens",
+      "color": "gris",
+      "col": 0,
+      "nota": "cada token tiene un id fijo"
+     },
+     {
+      "id": "U",
+      "label": "Matriz U: 128,256 × 2,048",
+      "color": "azul",
+      "col": 2,
+      "nota": "una fila aprendida por token"
+     },
+     {
+      "id": "salida",
+      "label": "Capa de salida: misma U",
+      "color": "gris",
+      "col": 4,
+      "nota": "al final reusa U (weight tying)"
+     }
+    ]
+   }
+  ],
+  "conexiones": [
+   {
+    "de": "vocab",
+    "a": "tok",
+    "label": "el tokenizador lo usa"
+   },
+   {
+    "de": "U",
+    "a": "lookup",
+    "label": "se lee la fila k"
+   }
+  ]
+ },
+ "ecuacion": {
+  "tex": "\\textcolor{azul}{U^{\\top} c} = U_k, \\qquad c \\in \\mathbb{R}^{C} \\text{ (one-hot del token } k\\text{)}, \\quad U \\in \\mathbb{R}^{C \\times H}",
+  "ref": "Press y Wolf (2017), arXiv 1608.05859, §1, p. 1; U_k: §3, p. 2"
+ },
+ "texto": [
+  "El tokenizador BPE corta el texto en tokens con un id k cada uno; la capa copia la fila k de U, igual que calcular U^{T}c con c one-hot.",
+  "Los bloques trabajan con vectores; un id es solo una posición en la lista y no dice qué tokens se parecen. Fijate: U se aprende al entrenar, como cualquier peso.",
+  "En Llama 3.2 (1B): C = 128,256 tokens y H = 2,048, así que U tiene 262,668,288 parámetros (cuenta: 128,256 × 2,048); la capa de salida reusa U (weight tying)."
+ ],
+ "fuente": "Ecuación: Press y Wolf (2017), arXiv 1608.05859 (verificado con la API de arXiv; v3, EACL 2017), §1, p. 1 (c: vector one-hot de tamaño C; U: matriz de C × H; «the word embedding U⊤c», «We call U the input embedding», «enforcing U = V») y §3, p. 2 («U_k (V_k) is the kth row of U (V)»); que U⊤c sea la fila k de U es la cuenta con c one-hot. Vaswani et al. (2017), arXiv 1706.03762 (v7), §3.4, p. 5: «learned embeddings to convert the input tokens and output tokens to vectors of dimension d_model», con la misma matriz que la capa previa al softmax («similar to [30]», que es Press y Wolf); ahí además multiplican esos pesos por √d_model, y el código de Raschka para Llama 3.2 no (x = tok_embeds). Cifras de Llama 3.2 (1B): Raschka, LLMs-from-scratch, ch05/07_gpt_to_llama/standalone-llama32.ipynb: LLAMA32_CONFIG (vocab_size 128_256, emb_dim 2048, n_layers 16); Tokenizer con load_tiktoken_bpe e «IDs 128002 through 128255»; PROMPT «What do llamas eat?»; «Model uses weight tying.» y «Weight tying: True» (pesos Llama-3.2-1B-Instruct); 262,668,288 = 1,498,482,688 − 1,235,814,400 (parámetros totales menos únicos, misma libreta). Esa carpeta está enlazada desde la entrada «Llama 3.2 1B» de models.yml (LLM Architecture Gallery), que da 16 capas («16 GQA»).",
+ "info": {
+  "entra": "Los ids de los tokens: T enteros entre 0 y 128,255, uno por token.",
+  "sale": "Un vector aprendido por token: la fila de la matriz U que corresponde a su id. Es lo que entra al primer bloque.",
+  "dims": "[T] → [T, 2048]; T = cantidad de tokens",
+  "parametros": "262,668,288",
+  "parametros_nota": "cuenta: 128,256 × 2,048, una fila de 2,048 por token del vocabulario; la capa de salida reusa esta misma matriz (weight tying)"
+ },
+ "cornell": [
+  [
+   "¿Qué hace la capa de token embedding?",
+   "Cambia cada id de token k por un vector aprendido: la fila k de la matriz U, que es lo mismo que U^{T}c con c one-hot.",
+   "Press y Wolf (2017), §1, p. 1; §3, p. 2"
+  ],
+  [
+   "¿Por qué no se le pasan los ids directamente a la red?",
+   "Un id es solo una posición en el vocabulario; las capas trabajan con vectores. Las filas de U se aprenden al entrenar, con la idea de que la red reaccione parecido ante sinónimos.",
+   "Vaswani et al. (2017), §3.4, p. 5; Press y Wolf (2017), §1, p. 1"
+  ],
+  [
+   "¿Cómo es el token embedding de Llama 3.2 (1B)?",
+   "Una matriz de 128,256 × 2,048 que comparte sus pesos con la capa de salida (weight tying).",
+   "Raschka, standalone-llama32.ipynb"
+  ]
+ ]
+}

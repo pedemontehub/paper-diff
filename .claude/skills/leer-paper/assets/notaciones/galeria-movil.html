@@ -1,0 +1,2108 @@
+<title>Diez notaciones de grafo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: una columna de láminas pensada para el teléfono; cada lámina entra entera y se amplía al tocarla. */
+:root {
+  --bg: #F4F4F6;
+  --surface: #FFFFFF;
+  --ink: #16161A;
+  --muted: #5B5B66;
+  --line: #DCDCE2;
+  --accent: #B0125F;
+  --accent-soft: #FBE3EF;
+  --on-accent: #FFFFFF;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+  --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111114; --surface: #1A1A20; --ink: #EDEDF2; --muted: #A2A2AE; --line: #2E2E38;
+    --accent: #F06AAE; --accent-soft: #3A1729; --on-accent: #1A0A12;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111114; --surface: #1A1A20; --ink: #EDEDF2; --muted: #A2A2AE; --line: #2E2E38;
+  --accent: #F06AAE; --accent-soft: #3A1729; --on-accent: #1A0A12;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.5;
+  padding-block: 20px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 1680px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.eyebrow { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+h1 { margin: 4px 0 0; font-size: clamp(26px, 6.4vw, 40px); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.lead { margin: 10px 0 0; max-width: 62ch; }
+.formula { margin: 10px 0 0; font-family: var(--serif); font-size: 19px; font-style: italic; overflow-x: auto; white-space: nowrap; }
+.formula span { font-style: normal; }
+.uso { margin: 0; padding: 12px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 10px 10px 0; max-width: 62ch; font-size: 15px; }
+.indice { display: flex; flex-wrap: wrap; gap: 8px; }
+.indice a {
+  min-width: 44px; height: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink);
+  font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none;
+}
+.indice a.elegida { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 700px), 1fr)); gap: 20px; }
+.op {
+  min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+  display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 12px;
+}
+.op.elegida { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.op header { display: flex; align-items: baseline; gap: 10px; }
+.num { font-size: 30px; line-height: 1; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.op h2 { margin: 0; font-size: 19px; line-height: 1.2; text-wrap: balance; }
+.tag { margin-left: auto; align-self: center; white-space: nowrap; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 2px 8px; }
+.dato { margin: 0; font-size: 14.5px; }
+.dato .k { display: block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dato.origen { color: var(--muted); font-size: 13.5px; }
+.lamina { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid var(--line); cursor: zoom-in; }
+.lamina svg { display: block; width: 100%; height: auto; }
+.lamina.amp { cursor: zoom-out; }
+.lamina.amp svg { width: 874px; max-width: none; }
+.lamina:focus-visible, button:focus-visible, .indice a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pista { margin: 0; font-size: 12.5px; color: var(--muted); }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit; font-size: 15px; font-weight: 600; min-height: 44px; padding: 0 16px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+}
+button.elegir { border-color: var(--accent); color: var(--accent); }
+.op.elegida button.elegir { background: var(--accent); color: var(--on-accent); }
+.sin-zoom .zoom, .sin-zoom .pista { display: none; }
+.sin-zoom .lamina { cursor: default; }
+.resp { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 14.5px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.resp button { min-height: 36px; font-size: 14px; }
+.cierre { margin: 0; color: var(--muted); font-size: 14px; max-width: 62ch; }
+</style>
+
+<div class="page">
+  <header>
+    <p class="eyebrow">Grafo computacional · notación</p>
+    <h1>Diez notaciones para el mismo grafo</h1>
+    <p class="lead">Las diez dibujan la feed-forward SwiGLU de Llama 3.2 (1B). Debajo de cada grafo va el resto del sistema en esa misma notación: suma residual, RMSNorm, atención y embedding.</p>
+    <p class="formula">FFN(x) <span>=</span> <span>(</span><span>SiLU</span>(xW) <span>⊙</span> xV<span>)</span> W<sub>2</sub></p>
+  </header>
+
+  <p class="uso" id="uso">Tocá una lámina para ampliarla y deslizala hacia los lados. Con el teléfono acostado entra entera. Elegí una y respondeme con su número.</p>
+
+  <nav class="indice" id="indice" aria-label="Ir a una notación"></nav>
+
+  <main class="lista" id="lista"></main>
+
+  <p class="cierre">Si ninguna te convence, decímelo y te paso otras diez.</p>
+</div>
+
+<script>
+window.NOTACIONES = window.NOTACIONES || [];
+/* opciones-d1.js */
+try {
+/*
+ * Notaciones para el grafo computacional: opciones 1 a 4.
+ *
+ * Cada opción dibuja el mismo grafo de referencia, la FFN SwiGLU de Llama 3.2 (1B),
+ *     FFN(x) = ( SiLU(x W) ⊙ (x V) ) W2        x: [T, 2048]   W, V: 2048 → 8192   W2: 8192 → 2048
+ * y una tira con el resto del sistema: suma residual, RMSNorm, atención y embedding.
+ *
+ * Contrato: window.NOTACIONES.push({ n, id, nombre, convencion, enfatiza, render(svg) }),
+ * donde svg tiene viewBox "0 0 760 460". Sin librerías, sin fuentes externas, sin foreignObject.
+ */
+window.NOTACIONES = window.NOTACIONES || [];
+(function () {
+  "use strict";
+
+  var NS = "http://www.w3.org/2000/svg";
+  var XML = "http://www.w3.org/XML/1998/namespace";
+  var SANS = '"Helvetica Neue", Arial, sans-serif';
+  var SERIF = 'Georgia, "Times New Roman", serif';
+  var MONO = '"SF Mono", Menlo, Consolas, monospace';
+  var BACK = 2; // la punta de flecha sobresale 2 px del trazo, así el trazo nunca asoma por la punta
+  var CELDAS = [116, 292, 468, 644]; // centros de las cuatro celdas de la tira
+
+  /* ---------- utilidades ---------- */
+
+  function el(parent, tag, attrs, text) {
+    var e = document.createElementNS(NS, tag), k;
+    for (k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function merge(a, b) {
+    var o = {}, k;
+    for (k in a) o[k] = a[k];
+    for (k in b) o[k] = b[k];
+    return o;
+  }
+  function fx(p) { return +p[0].toFixed(2) + "," + +p[1].toFixed(2); }
+
+  // Grupo raíz de la opción: si se vuelve a llamar render() sobre el mismo svg, reemplaza el anterior.
+  function raiz(svg, id) {
+    var viejo = svg.querySelector('g[data-notacion="' + id + '"]');
+    if (viejo) viejo.parentNode.removeChild(viejo);
+    return el(svg, "g", { "data-notacion": id, "text-rendering": "geometricPrecision" });
+  }
+  function lamina(g, fondo, borde) {
+    el(g, "rect", { x: 0.5, y: 0.5, width: 759, height: 459, rx: 14, fill: fondo, stroke: borde, "stroke-width": 1 });
+  }
+
+  // Mini-marcado de matemática: *x* cursiva, _{2} subíndice, ^{T} superíndice.
+  function parse(s) {
+    var out = [], it = false, lvl = 0, buf = "", i, c;
+    function flush() { if (buf) { out.push({ t: buf, i: it, lvl: lvl }); buf = ""; } }
+    for (i = 0; i < s.length; i++) {
+      c = s[i];
+      if (c === "*") { flush(); it = !it; }
+      else if ((c === "_" || c === "^") && s[i + 1] === "{") { flush(); lvl = c === "_" ? -1 : 1; i++; }
+      else if (c === "}" && lvl !== 0) { flush(); lvl = 0; }
+      else buf += c;
+    }
+    flush();
+    return out;
+  }
+  // Texto con sub y superíndices por <tspan dy>. s: { font, size, fill, anchor, weight, track, italic }
+  function tx(parent, x, y, markup, s) {
+    var fs = s.size || 13, cur = 0;
+    var t = el(parent, "text", {
+      x: x, y: y, "font-family": s.font || SANS, "font-size": fs, fill: s.fill,
+      "text-anchor": s.anchor || "start", "font-weight": s.weight, "letter-spacing": s.track,
+      "font-style": s.italic ? "italic" : null, style: "white-space:pre"
+    });
+    t.setAttributeNS(XML, "xml:space", "preserve");
+    parse(markup).forEach(function (sg) {
+      var ts = el(t, "tspan", {}, sg.t);
+      var target = sg.lvl < 0 ? fs * 0.26 : sg.lvl > 0 ? -fs * 0.38 : 0;
+      if (target !== cur) { ts.setAttribute("dy", (target - cur).toFixed(2)); cur = target; }
+      if (sg.lvl) ts.setAttribute("font-size", Math.max(11, fs * 0.72).toFixed(1));
+      if (sg.i) ts.setAttribute("font-style", "italic");
+    });
+    return t;
+  }
+  // Ancho real del texto. Si el svg todavía no está en el documento (o está oculto), se mide
+  // una copia en un svg auxiliar invisible; solo sin motor de layout se cae a una estimación.
+  var banco = null;
+  function ancho(t, markup, s) {
+    var w = 0, c;
+    try { w = t.getComputedTextLength(); } catch (e) { w = 0; }
+    if (!(w > 0)) {
+      try {
+        if (!banco) banco = el(null, "svg", { width: 10, height: 10, "aria-hidden": "true", style: "position:absolute;left:-9999px;top:-9999px;visibility:hidden" });
+        (document.body || document.documentElement).appendChild(banco);
+        c = banco.appendChild(t.cloneNode(true));
+        w = c.getComputedTextLength();
+        banco.removeChild(c);
+        banco.parentNode.removeChild(banco);
+      } catch (e) { w = 0; }
+    }
+    if (!(w > 0)) {
+      var n = markup.replace(/[_^]\{/g, "").replace(/[*}]/g, "").length;
+      w = n * s.size * (s.font === MONO ? 0.6 : s.font === SERIF ? 0.46 : 0.52);
+    }
+    return w;
+  }
+  // ⊙ dibujado (no depende de que la fuente tenga el glifo).
+  function odot(parent, x, y, r, color, sw, fondo) {
+    el(parent, "circle", { cx: x, cy: y, r: r, fill: fondo || "none", stroke: color, "stroke-width": sw });
+    el(parent, "circle", { cx: x, cy: y, r: Math.max(1.3, r * 0.2), fill: color });
+  }
+  // ⊕ dibujado.
+  function oplus(parent, x, y, r, color, sw, fondo) {
+    var k = r * 0.52;
+    el(parent, "circle", { cx: x, cy: y, r: r, fill: fondo || "none", stroke: color, "stroke-width": sw });
+    el(parent, "path", { d: "M" + (x - k) + "," + y + " H" + (x + k) + " M" + x + "," + (y - k) + " V" + (y + k), stroke: color, "stroke-width": sw, fill: "none" });
+  }
+  // Renglón: trozos de texto y glifos dibujados en fila. Un glifo es { odot: 1 } (⊙), { gap: n }
+  // o { w: ancho, draw: function (g, x) {...} } (se dibuja con la línea base en y = 0).
+  // s.anchor alinea el renglón entero; s.maxw lo encoge si no entra.
+  function flow(parent, x, y, items, s) {
+    var g = el(parent, "g", {}), cx = 0, fs = s.size, st = merge(s, { anchor: "start" });
+    items.forEach(function (it) {
+      if (typeof it === "string") { cx += ancho(tx(g, cx, 0, it, st), it, s); return; }
+      if (it.odot) {
+        var r = fs * 0.32, pad = fs * 0.27;
+        odot(g, cx + pad + r, -fs * 0.31, r, s.fill, Math.max(0.9, fs * 0.065));
+        cx += 2 * (pad + r);
+      } else if (it.draw) {
+        it.draw(g, cx);
+        cx += it.w;
+      } else if (it.gap) cx += it.gap;
+    });
+    var k = s.maxw && cx > s.maxw ? s.maxw / cx : 1, w = cx * k;
+    var off = s.anchor === "middle" ? -w / 2 : s.anchor === "end" ? -w : 0;
+    g.setAttribute("transform", "translate(" + (x + off).toFixed(2) + "," + y + ")" + (k < 1 ? " scale(" + k.toFixed(4) + ")" : ""));
+    return w;
+  }
+  function marker(defs, id, color, len, wid, stealth) {
+    var m = el(defs, "marker", {
+      id: id, markerUnits: "userSpaceOnUse", markerWidth: len, markerHeight: wid,
+      viewBox: "0 0 " + len + " " + wid, refX: len - BACK, refY: wid / 2, orient: "auto"
+    });
+    el(m, "path", {
+      d: "M0,0 L" + len + "," + wid / 2 + " L0," + wid + (stealth ? " L" + len * 0.3 + "," + wid / 2 : "") + " Z",
+      fill: color
+    });
+  }
+  // Polilínea con esquinas redondeadas (s.r) y punta opcional (s.arrow = id del marker).
+  // El último punto es donde toca la punta.
+  function wire(parent, pts, s) {
+    var P = pts.map(function (p) { return [p[0], p[1]]; }), n = P.length, i, d;
+    if (s.arrow) {
+      var a = P[n - 2], b = P[n - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      b[0] -= (b[0] - a[0]) / L * BACK;
+      b[1] -= (b[1] - a[1]) / L * BACK;
+    }
+    d = "M" + fx(P[0]);
+    for (i = 1; i < n; i++) {
+      if (s.r && i < n - 1) {
+        var A = P[i - 1], B = P[i + 1], Q = P[i];
+        var l1 = Math.hypot(A[0] - Q[0], A[1] - Q[1]), l2 = Math.hypot(B[0] - Q[0], B[1] - Q[1]);
+        var rr = Math.min(s.r, l1 / 2, l2 / 2);
+        d += " L" + fx([Q[0] + (A[0] - Q[0]) / l1 * rr, Q[1] + (A[1] - Q[1]) / l1 * rr]) +
+             " Q" + fx(Q) + " " + fx([Q[0] + (B[0] - Q[0]) / l2 * rr, Q[1] + (B[1] - Q[1]) / l2 * rr]);
+      } else d += " L" + fx(P[i]);
+    }
+    return el(parent, "path", {
+      d: d, fill: "none", stroke: s.stroke, "stroke-width": s.sw, "stroke-linejoin": "round",
+      "marker-end": s.arrow ? "url(#" + s.arrow + ")" : null
+    });
+  }
+  // Arista recta entre dos nodos circulares, de borde a borde.
+  function link(parent, a, b, ra, rb, s) {
+    var L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+    return wire(parent, [[a[0] + ux * ra, a[1] + uy * ra], [b[0] - ux * rb, b[1] - uy * rb]], s);
+  }
+  // Encabezado común: de qué modelo es el grafo y su fórmula.
+  function encabezado(g, gris, tinta) {
+    tx(g, 28, 36, "Feed-forward SwiGLU · Llama 3.2 (1B)", { size: 11.5, fill: gris, track: "0.02em" });
+    flow(g, 28, 60, ["FFN(*x*) = (SiLU(*xW*)", { odot: 1 }, "*xV*) *W*_{2}"], { font: SERIF, size: 17, fill: tinta });
+  }
+  // Separador de la tira, con su rótulo centrado sobre la línea.
+  function separador(g, y, fondo, regla, gris) {
+    el(g, "path", { d: "M28," + y + " H732", stroke: regla, "stroke-width": 1 });
+    el(g, "rect", { x: 296, y: y - 8, width: 168, height: 16, fill: fondo });
+    tx(g, 380, y + 4, "RESTO DEL SISTEMA", { size: 11, fill: gris, anchor: "middle", track: "0.14em" });
+  }
+
+  /* =====================================================================
+   * 1. Goodfellow: cada nodo es una variable; la operación se anota junto
+   *    al nodo que produce; las aristas no llevan rótulo.
+   * ===================================================================== */
+  function renderGoodfellow(svg) {
+    var ID = "goodfellow";
+    var C = { fondo: "#FAF7F0", borde: "#E5DCC9", tinta: "#26221C", gris: "#786F61", acento: "#9B3A26", sombra: "#E9DFC8", nodo: "#FFFFFF", regla: "#D8CEB9" };
+    var g = raiz(svg, ID), defs = el(g, "defs", {});
+    marker(defs, ID + "-flecha", C.tinta, 9, 6.6);
+    marker(defs, ID + "-flecha-ch", C.tinta, 7.5, 5.6);
+    lamina(g, C.fondo, C.borde);
+    encabezado(g, C.gris, C.tinta);
+
+    // grafo principal: el mismo motivo para cada matmul (dato abajo a la izquierda, parámetro arriba)
+    var R = 20, E = { stroke: C.tinta, sw: 1.25, arrow: ID + "-flecha" };
+    var N = {
+      W: [60, 112], x: [60, 196], V: [60, 280], u1: [170, 154], u2: [170, 238],
+      a: [280, 154], h: [390, 196], W2: [390, 112], y: [500, 154]
+    };
+    var nombre = { W: "*W*", x: "*x*", V: "*V*", u1: "*u*^{(1)}", u2: "*u*^{(2)}", a: "*a*", h: "*h*", W2: "*W*_{2}", y: "*y*" };
+    [["W", "u1"], ["x", "u1"], ["x", "u2"], ["V", "u2"], ["u1", "a"], ["a", "h"], ["u2", "h"], ["h", "y"], ["W2", "y"]]
+      .forEach(function (e) { link(g, N[e[0]], N[e[1]], R, R, E); });
+    Object.keys(N).forEach(function (k) {
+      var p = N[k], param = k === "W" || k === "V" || k === "W2";
+      el(g, "circle", { cx: p[0], cy: p[1], r: R, fill: param ? C.sombra : C.nodo, stroke: C.tinta, "stroke-width": 1.25 });
+      tx(g, p[0], p[1] + 5.5, nombre[k], { font: SERIF, size: 17, fill: C.tinta, anchor: "middle" });
+    });
+    var op = { font: SERIF, size: 13, fill: C.acento, anchor: "middle", italic: 1 };
+    tx(g, 170, 154 - R - 9, "matmul", op);
+    tx(g, 280, 154 - R - 9, "SiLU", op);
+    tx(g, 500, 154 - R - 9, "matmul", op);
+    tx(g, 170, 238 + R + 18, "matmul", op);
+    odot(g, 390, 196 + R + 14, 6, C.acento, 1.2);
+
+    // tabla de variables: en esta notación los shapes viven fuera del grafo
+    var px = 560;
+    tx(g, px, 104, "VARIABLES", { size: 11, fill: C.gris, track: "0.14em" });
+    [["*x*", "[T, 2048]"], ["*W*, *V*", "[2048, 8192]"], ["*u*^{(1)}, *u*^{(2)}, *a*, *h*", "[T, 8192]"],
+      ["*W*_{2}", "[8192, 2048]"], ["*y*", "[T, 2048]"]].forEach(function (r, i) {
+      var yy = 130 + i * 23;
+      tx(g, px, yy, r[0], { font: SERIF, size: 15, fill: C.tinta });
+      tx(g, 732, yy, r[1], { font: MONO, size: 11.5, fill: C.gris, anchor: "end" });
+    });
+    el(g, "path", { d: "M" + px + ",238 H732", stroke: C.regla, "stroke-width": 1 });
+    var clave = { size: 11.5, fill: C.tinta };
+    el(g, "circle", { cx: px + 7, cy: 254, r: 6.5, fill: C.nodo, stroke: C.tinta, "stroke-width": 1.1 });
+    tx(g, px + 24, 258, "variable (tensor)", clave);
+    el(g, "circle", { cx: px + 7, cy: 274, r: 6.5, fill: C.sombra, stroke: C.tinta, "stroke-width": 1.1 });
+    tx(g, px + 24, 278, "parámetro", clave);
+    tx(g, px + 7, 298, "op", { font: SERIF, size: 13, fill: C.acento, anchor: "middle", italic: 1 });
+    tx(g, px + 24, 298, "operación que lo produce", clave);
+
+    // tira: el resto del sistema con la misma regla (hojas → nodo anotado)
+    separador(g, 330, C.fondo, C.regla, C.gris);
+    var r = 11, e2 = { stroke: C.tinta, sw: 1.1, arrow: ID + "-flecha-ch" };
+    var op2 = { font: SERIF, size: 13, fill: C.acento, italic: 1 };
+    function mini(i, titulo, nodos, aristas) {
+      var cx = CELDAS[i];
+      tx(g, cx, 356, titulo, { size: 11.5, fill: C.tinta, anchor: "middle", weight: 600 });
+      var P = nodos.map(function (n) { return [cx + n[0], 404 + n[1]]; });
+      aristas.forEach(function (a) { link(g, P[a[0]], P[a[1]], r, r, e2); });
+      nodos.forEach(function (n, j) {
+        el(g, "circle", { cx: P[j][0], cy: P[j][1], r: r, fill: n[3] ? C.sombra : C.nodo, stroke: C.tinta, "stroke-width": 1.1 });
+        tx(g, P[j][0], P[j][1] + 4.3, n[2], { font: SERIF, size: 13, fill: C.tinta, anchor: "middle" });
+      });
+      return cx;
+    }
+    var cx = mini(0, "Suma residual", [[-50, 18, "*x*"], [-2, -16, "*z*"], [46, 18, "*y*"]], [[0, 1], [1, 2], [0, 2]]);
+    tx(g, cx - 19, 404 - 16 - 6, "f", merge(op2, { anchor: "end" }));
+    tx(g, cx + 63, 404 + 18 + 5.5, "+", { font: SERIF, size: 17, fill: C.acento });
+    cx = mini(1, "RMSNorm", [[-62, -16, "*x*"], [-62, 16, "*g*", 1], [-4, 0, "*y*"]], [[0, 2], [1, 2]]);
+    tx(g, cx + 14, 408.3, "RMSNorm", op2);
+    cx = mini(2, "Atención", [[-52, -16, "*x*"], [-52, 16, "θ", 1], [6, 0, "*a*"]], [[0, 2], [1, 2]]);
+    tx(g, cx + 24, 408.3, "attn", op2);
+    cx = mini(3, "Embedding", [[-58, -16, "*t*"], [-58, 16, "*E*", 1], [0, 0, "*e*"]], [[0, 2], [1, 2]]);
+    tx(g, cx + 18, 408.3, "lookup", op2);
+  }
+
+  /* =====================================================================
+   * 2. Paper TikZ: trazo fino negro, matemática en serif, parámetros como
+   *    cuadrados pequeños; el tensor es la flecha.
+   * ===================================================================== */
+  function renderTikz(svg) {
+    var ID = "paper-tikz";
+    var C = { fondo: "#FFFFFF", borde: "#DCDCDC", tinta: "#111111", gris: "#555555", tinte: "#E3EBF6", tinteOsc: "#B7C9E4", grisF: "#F2F2F2" };
+    var g = raiz(svg, ID), defs = el(g, "defs", {});
+    marker(defs, ID + "-stealth", C.tinta, 8.5, 5.6, true);
+    lamina(g, C.fondo, C.borde);
+
+    var LW = 0.9, yT = 76, yC = 142, yB = 208;
+    var F = { stroke: C.tinta, sw: LW, r: 2.5, arrow: ID + "-stealth" }, L = { stroke: C.tinta, sw: LW, r: 2.5 };
+    var mat = { font: SERIF, size: 15, fill: C.tinta, anchor: "middle" };
+    var sh = { font: SERIF, size: 12, fill: C.gris, anchor: "middle" };
+    function cuadro(cx, cy, s, lado) {
+      var h = (lado || 34) / 2;
+      el(g, "rect", { x: cx - h, y: cy - h, width: 2 * h, height: 2 * h, fill: C.tinte, stroke: C.tinta, "stroke-width": LW });
+      tx(g, cx, cy + (lado ? 4.2 : 5), s, lado ? merge(mat, { size: 13 }) : mat);
+    }
+    function pildora(cx, cy, w, h, s) {
+      el(g, "rect", { x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: h / 2, fill: C.fondo, stroke: C.tinta, "stroke-width": LW });
+      tx(g, cx, cy + 4.3, s, { font: SERIF, size: 13, fill: C.tinta, anchor: "middle" });
+    }
+
+    // figura principal
+    tx(g, 42, yC + 5.5, "*x*", merge(mat, { size: 17 }));
+    wire(g, [[56, yC], [124, yC]], L);
+    wire(g, [[124, yC], [124, yT], [182, yT]], F);
+    wire(g, [[124, yC], [124, yB], [182, yB]], F);
+    el(g, "circle", { cx: 124, cy: yC, r: 2.3, fill: C.tinta });
+    cuadro(199, yT, "*W*");
+    cuadro(199, yB, "*V*");
+    wire(g, [[216, yT], [318, yT]], F);
+    pildora(342, yT, 48, 24, "SiLU");
+    wire(g, [[366, yT], [478, yT], [478, yC - 13]], F);
+    wire(g, [[216, yB], [478, yB], [478, yC + 13]], F);
+    odot(g, 478, yC, 13, C.tinta, LW, C.fondo);
+    wire(g, [[491, yC], [572, yC]], F);
+    cuadro(589, yC, "*W*_{2}");
+    wire(g, [[606, yC], [694, yC]], F);
+    tx(g, 708, yC + 5.5, "*y*", merge(mat, { size: 17 }));
+    tx(g, 90, yC + 18, "[*T*, 2048]", sh);
+    tx(g, 267, yT + 18, "[*T*, 8192]", sh);
+    tx(g, 267, yB + 18, "[*T*, 8192]", sh);
+    tx(g, 531, yC - 8, "*h*", mat);
+    tx(g, 531, yC + 18, "[*T*, 8192]", sh);
+    tx(g, 650, yC + 18, "[*T*, 2048]", sh);
+
+    // pie de figura, como en un paper
+    flow(g, 380, 260, ["Figura 1: FFN SwiGLU de Llama 3.2 (1B),  *y* = (SiLU(*xW*)", { odot: 1 }, "*xV*) *W*_{2}."],
+      { font: SERIF, size: 13.5, fill: C.tinta, anchor: "middle", maxw: 690 });
+    flow(g, 380, 279, ["Cuadrado: parámetro · píldora: activación · círculo: operación elemento a elemento · flecha: tensor"],
+      { font: SERIF, size: 12, fill: C.gris, anchor: "middle", maxw: 690 });
+
+    // subfiguras (a)–(d): el resto del sistema
+    var cy = 358, cx, sub = { font: SERIF, size: 12.5, fill: C.tinta, anchor: "middle" }, ySub = 422;
+    // (a) suma residual
+    cx = CELDAS[0];
+    wire(g, [[cx - 40, cy], [cx - 40, cy - 27], [cx + 37, cy - 27], [cx + 37, cy - 11]], F);
+    wire(g, [[cx - 64, cy], [cx - 17, cy]], F);
+    el(g, "circle", { cx: cx - 40, cy: cy, r: 2.3, fill: C.tinta });
+    el(g, "rect", { x: cx - 17, y: cy - 10, width: 26, height: 20, rx: 10, fill: C.fondo, stroke: C.tinta, "stroke-width": LW });
+    tx(g, cx - 4, cy + 4.3, "*f*", { font: SERIF, size: 13, fill: C.tinta, anchor: "middle" });
+    wire(g, [[cx + 9, cy], [cx + 26, cy]], F);
+    oplus(g, cx + 37, cy, 11, C.tinta, LW, C.fondo);
+    wire(g, [[cx + 48, cy], [cx + 68, cy]], F);
+    tx(g, cx, ySub, "(a) suma residual", sub);
+    // (b) RMSNorm: la operación es una píldora; su ganancia g, un cuadrado que entra
+    cx = CELDAS[1];
+    wire(g, [[cx - 68, cy], [cx - 42, cy]], F);
+    pildora(cx, cy, 84, 24, "RMSNorm");
+    wire(g, [[cx + 42, cy], [cx + 68, cy]], F);
+    cuadro(cx, cy - 39, "*g*", 20);
+    wire(g, [[cx, cy - 29], [cx, cy - 12]], F);
+    tx(g, cx, ySub, "(b) RMSNorm", sub);
+    // (c) atención: bloque compuesto con tres entradas
+    cx = CELDAS[2];
+    el(g, "rect", { x: cx - 14, y: cy - 27, width: 56, height: 54, rx: 3, fill: C.grisF, stroke: C.tinta, "stroke-width": LW });
+    tx(g, cx + 14, cy + 4.5, "Attn", { font: SERIF, size: 13, fill: C.tinta, anchor: "middle" });
+    [["*q*", -17], ["*k*", 0], ["*v*", 17]].forEach(function (q) {
+      wire(g, [[cx - 46, cy + q[1]], [cx - 14, cy + q[1]]], F);
+      tx(g, cx - 55, cy + q[1] + 4, q[0], { font: SERIF, size: 12.5, fill: C.tinta, anchor: "middle" });
+    });
+    wire(g, [[cx + 42, cy], [cx + 68, cy]], F);
+    tx(g, cx, ySub, "(c) atención", sub);
+    // (d) embedding: tabla de parámetros con una fila elegida
+    cx = CELDAS[3];
+    tx(g, cx - 54, cy + 4.3, "*t*", { font: SERIF, size: 13.5, fill: C.tinta, anchor: "middle" });
+    wire(g, [[cx - 46, cy], [cx - 18, cy]], F);
+    el(g, "rect", { x: cx - 18, y: cy - 20, width: 36, height: 40, fill: C.tinte, stroke: "none" });
+    el(g, "rect", { x: cx - 18, y: cy - 4, width: 36, height: 8, fill: C.tinteOsc });
+    el(g, "path", { d: [-12, -4, 4, 12].map(function (d) { return "M" + (cx - 18) + "," + (cy + d) + " H" + (cx + 18); }).join(" "), stroke: C.tinta, "stroke-width": 0.5 });
+    el(g, "rect", { x: cx - 18, y: cy - 20, width: 36, height: 40, fill: "none", stroke: C.tinta, "stroke-width": LW });
+    tx(g, cx, cy - 27, "*E*", { font: SERIF, size: 13.5, fill: C.tinta, anchor: "middle" });
+    wire(g, [[cx + 18, cy], [cx + 50, cy]], F);
+    tx(g, cx, ySub, "(d) embedding", sub);
+  }
+
+  /* =====================================================================
+   * 3. Bloques con ecuación: cada bloque dice qué es, qué calcula y qué
+   *    shape sale. Azul = con parámetros, ámbar = sin parámetros.
+   * ===================================================================== */
+  function renderBloques(svg) {
+    var ID = "bloques-ecuacion";
+    var C = {
+      fondo: "#F5F7FA", borde: "#DEE4EC", tinta: "#17202A", gris: "#5F6C7B", linea: "#3A4654", regla: "#D3DAE3", blanco: "#FFFFFF",
+      azul: "#2C6CB8", azulT: "#1F5699", azulF: "#E2ECFA", ambar: "#BE8E2E", ambarT: "#84590B", ambarF: "#FAEFD4"
+    };
+    var g = raiz(svg, ID), defs = el(g, "defs", {});
+    marker(defs, ID + "-flecha", C.linea, 8.5, 6.6);
+    lamina(g, C.fondo, C.borde);
+    encabezado(g, C.gris, C.tinta);
+
+    // clave: color = tiene o no parámetros; al pie de cada bloque, el shape que sale
+    function muestra(tipo) {
+      return { w: 19, draw: function (gg, x) { el(gg, "rect", { x: x, y: -10, width: 12, height: 12, rx: 3.5, fill: C[tipo + "F"], stroke: C[tipo], "stroke-width": 1.2 }); } };
+    }
+    var kt = { size: 11.5, fill: C.gris, anchor: "end" };
+    flow(g, 732, 36, [muestra("azul"), "con parámetros", { gap: 18 }, muestra("ambar"), "sin parámetros"], kt);
+    flow(g, 732, 57, [{ w: 50, draw: function (gg, x) { tx(gg, x, 0, "[T, d]", { font: MONO, size: 11, fill: C.gris }); } }, "shape que sale del bloque"], kt);
+
+    function bloque(x, y, w, h, tipo, titulo, eq, shape, eqSize) {
+      el(g, "rect", { x: x, y: y, width: w, height: h, rx: 9, fill: C[tipo + "F"], stroke: C[tipo], "stroke-width": 1.3 });
+      tx(g, x + 12, y + 20, titulo, { size: 11.5, fill: C[tipo + "T"], weight: 700, track: "0.02em" });
+      flow(g, x + w / 2, y + (shape ? 42 : 46), eq, { font: SERIF, size: eqSize || 16, fill: C.tinta, anchor: "middle", maxw: w - 20 });
+      if (shape) tx(g, x + w - 11, y + h - 9, shape, { font: MONO, size: 11, fill: C.gris, anchor: "end" });
+    }
+    function ficha(cx, cy, s) {
+      el(g, "rect", { x: cx - 18, y: cy - 14, width: 36, height: 28, rx: 14, fill: C.blanco, stroke: C.linea, "stroke-width": 1.3 });
+      tx(g, cx, cy + 5.3, s, { font: SERIF, size: 16, fill: C.tinta, anchor: "middle" });
+    }
+
+    var yT = 128, yC = 198, yB = 268, H = 70, Wd = 118, c1 = 120, c2 = 262, c3 = 418, c4 = 560;
+    var F = { stroke: C.linea, sw: 1.4, r: 7, arrow: ID + "-flecha" };
+    wire(g, [[76, yC], [102, yC], [102, yT], [c1, yT]], F);
+    wire(g, [[76, yC], [102, yC], [102, yB], [c1, yB]], F);
+    ficha(58, yC, "*x*");
+    tx(g, 58, yC + 32, "[T, 2048]", { font: MONO, size: 11, fill: C.gris, anchor: "middle" });
+    wire(g, [[c1 + Wd, yT], [c2, yT]], F);
+    wire(g, [[c2 + Wd, yT], [399, yT], [399, yC - 14], [c3, yC - 14]], F);
+    wire(g, [[c1 + Wd, yB], [399, yB], [399, yC + 14], [c3, yC + 14]], F);
+    wire(g, [[c3 + Wd, yC], [c4, yC]], F);
+    wire(g, [[c4 + Wd, yC], [696, yC]], F);
+    bloque(c1, yT - H / 2, Wd, H, "azul", "Linear", ["*a* = *xW*"], "[T, 8192]");
+    bloque(c1, yB - H / 2, Wd, H, "azul", "Linear", ["*b* = *xV*"], "[T, 8192]");
+    bloque(c2, yT - H / 2, Wd, H, "ambar", "SiLU", ["*g* = *a* · σ(*a*)"], "[T, 8192]");
+    bloque(c3, yC - H / 2, Wd, H, "ambar", "Producto", ["*h* = *g*", { odot: 1 }, "*b*"], "[T, 8192]");
+    bloque(c4, yC - H / 2, Wd, H, "azul", "Linear", ["*y* = *hW*_{2}"], "[T, 2048]");
+    ficha(714, yC, "*y*");
+
+    // tira: los otros bloques del sistema, con su fórmula
+    separador(g, 330, C.fondo, C.regla, C.gris);
+    [["ambar", "Suma residual", ["*y* = *x* + *f*(*x*)"]],
+      ["azul", "RMSNorm", ["*y* = *g*", { odot: 1 }, "*x* / rms(*x*)"]],
+      ["azul", "Atención", ["softmax(*QK*^{T}/√*d*) *V*"]],
+      ["azul", "Embedding", ["*e* = *E*[*t*]"]]].forEach(function (b, i) {
+      bloque(28 + i * 180, 352, 164, 64, b[0], b[1], b[2], null, 15);
+    });
+  }
+
+  /* =====================================================================
+   * 4. Flujo de señal (DSP): la señal es un cable; el parámetro, una
+   *    ganancia (triángulo); producto y suma, uniones circulares; la
+   *    bifurcación, un punto de toma; el shape, la barra del bus.
+   * ===================================================================== */
+  function renderDsp(svg) {
+    var ID = "flujo-senal";
+    var C = { fondo: "#101B26", borde: "#1F2E3C", cable: "#DAE4EC", gris: "#8B9DAC", regla: "#273847", ambar: "#EDB45A", verde: "#6CCFC5" };
+    var g = raiz(svg, ID), defs = el(g, "defs", {});
+    marker(defs, ID + "-flecha", C.cable, 8.5, 6.4);
+    lamina(g, C.fondo, C.borde);
+    encabezado(g, C.gris, C.cable);
+
+    var SW = 1.4, F = { stroke: C.cable, sw: SW, arrow: ID + "-flecha" }, L = { stroke: C.cable, sw: SW };
+    var shp = { font: MONO, size: 11, fill: C.gris, anchor: "middle" };
+    function ganancia(x, cy, len, hh, s, fs, dx) { // triángulo con la base en x
+      el(g, "path", { d: "M" + x + "," + (cy - hh) + " L" + (x + len) + "," + cy + " L" + x + "," + (cy + hh) + " Z", fill: C.ambar, "fill-opacity": 0.13, stroke: C.ambar, "stroke-width": SW, "stroke-linejoin": "round" });
+      tx(g, x + dx, cy + fs * 0.33, s, { font: SERIF, size: fs, fill: C.ambar, anchor: "middle" });
+    }
+    function caja(x, y, w, h) {
+      el(g, "rect", { x: x, y: y, width: w, height: h, rx: 2, fill: C.verde, "fill-opacity": 0.1, stroke: C.verde, "stroke-width": SW });
+    }
+    function toma(x, y) { el(g, "circle", { cx: x, cy: y, r: 3.3, fill: C.cable }); }
+    function borne(x, y) { el(g, "circle", { cx: x, cy: y, r: 4, fill: C.fondo, stroke: C.cable, "stroke-width": SW }); }
+    function bus(x, y, s) { // barra de ancho de bus con el shape encima
+      el(g, "path", { d: "M" + (x - 4) + "," + (y + 6) + " L" + (x + 4) + "," + (y - 6), stroke: C.cable, "stroke-width": 1.1 });
+      if (s) tx(g, x, y - 14, s, shp);
+    }
+
+    // clave
+    var kt = { size: 11, fill: C.gris, anchor: "end" };
+    flow(g, 732, 36, [
+      { w: 19, draw: function (gg, x) { el(gg, "path", { d: "M" + x + ",-10 L" + (x + 11) + ",-4 L" + x + ",2 Z", fill: C.ambar, "fill-opacity": 0.13, stroke: C.ambar, "stroke-width": 1.1, "stroke-linejoin": "round" }); } },
+      "ganancia: parámetro", { gap: 20 },
+      { w: 19, draw: function (gg, x) { el(gg, "rect", { x: x, y: -9.5, width: 11, height: 11, rx: 1.5, fill: C.verde, "fill-opacity": 0.1, stroke: C.verde, "stroke-width": 1.1 }); } },
+      "caja: función no lineal"
+    ], kt);
+    flow(g, 732, 56, [
+      { w: 25, draw: function (gg, x) { el(gg, "path", { d: "M" + x + ",-4 H" + (x + 17), stroke: C.cable, "stroke-width": 1.1 }); el(gg, "circle", { cx: x + 8.5, cy: -4, r: 2.8, fill: C.cable }); } },
+      "toma: copia la señal", { gap: 20 },
+      { w: 25, draw: function (gg, x) { el(gg, "path", { d: "M" + x + ",-4 H" + (x + 17) + " M" + (x + 5) + ",1 L" + (x + 12) + ",-9", stroke: C.cable, "stroke-width": 1.1, fill: "none" }); } },
+      "barra: shape del cable"
+    ], kt);
+
+    // diagrama principal
+    var yT = 134, yC = 200, yB = 266;
+    tx(g, 38, yC + 5.5, "*x*", { font: SERIF, size: 17, fill: C.cable, anchor: "middle" });
+    wire(g, [[60, yC], [140, yC]], L);
+    bus(100, yC, "[T, 2048]");
+    wire(g, [[140, yC], [140, yT], [208, yT]], F);
+    wire(g, [[140, yC], [140, yB], [208, yB]], F);
+    toma(140, yC);
+    borne(56, yC);
+    ganancia(208, yT, 54, 28, "*W*", 16, 19);
+    ganancia(208, yB, 54, 28, "*V*", 16, 18);
+    wire(g, [[262, yT], [352, yT]], F);
+    bus(307, yT, "[T, 8192]");
+    caja(352, yT - 24, 48, 48);
+    // curva de SiLU(z) = z·σ(z), z ∈ [-4, 4], sobre sus ejes
+    el(g, "path", { d: "M358," + (yT + 9) + " H394 M376," + (yT - 18) + " V" + (yT + 18), stroke: C.gris, "stroke-width": 0.8 });
+    var pts = [], z;
+    for (z = -4; z <= 4.001; z += 0.25) pts.push((376 + z * 4.4).toFixed(2) + "," + (yT + 9 - (z / (1 + Math.exp(-z))) * 5.6).toFixed(2));
+    el(g, "path", { d: "M" + pts.join(" L"), fill: "none", stroke: C.verde, "stroke-width": 1.6, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    tx(g, 376, yT + 41, "SiLU", { size: 11.5, fill: C.cable, anchor: "middle" });
+    wire(g, [[400, yT], [484, yT], [484, yC - 13]], F);
+    wire(g, [[262, yB], [484, yB], [484, yC + 13]], F);
+    bus(307, yB, "[T, 8192]");
+    odot(g, 484, yC, 13, C.cable, SW, C.fondo);
+    wire(g, [[497, yC], [580, yC]], F);
+    bus(538, yC, "[T, 8192]");
+    tx(g, 538, yC + 21, "*h*", { font: SERIF, size: 15, fill: C.cable, anchor: "middle" });
+    ganancia(580, yC, 54, 28, "*W*_{2}", 15.5, 19);
+    wire(g, [[634, yC], [704, yC]], L);
+    bus(669, yC, "[T, 2048]");
+    borne(708, yC);
+    tx(g, 726, yC + 5.5, "*y*", { font: SERIF, size: 17, fill: C.cable, anchor: "middle" });
+
+    // tira
+    separador(g, 330, C.fondo, C.regla, C.gris);
+    var cy = 402, cx, tit = { size: 11.5, fill: C.cable, anchor: "middle", weight: 600 };
+    // suma residual: toma, rama f y unión +
+    cx = CELDAS[0];
+    tx(g, cx, 356, "Suma residual", tit);
+    wire(g, [[cx - 42, cy], [cx - 42, cy - 24], [cx + 38, cy - 24], [cx + 38, cy - 11]], F);
+    wire(g, [[cx - 66, cy], [cx - 18, cy]], F);
+    toma(cx - 42, cy);
+    caja(cx - 18, cy - 11, 28, 22);
+    tx(g, cx - 4, cy + 4.3, "*f*", { font: SERIF, size: 13.5, fill: C.cable, anchor: "middle" });
+    wire(g, [[cx + 10, cy], [cx + 27, cy]], F);
+    oplus(g, cx + 38, cy, 11, C.cable, SW, C.fondo);
+    wire(g, [[cx + 49, cy], [cx + 70, cy]], F);
+    // RMSNorm: dividir por el RMS y después una ganancia g
+    cx = CELDAS[1];
+    tx(g, cx, 356, "RMSNorm", tit);
+    wire(g, [[cx - 70, cy], [cx - 46, cy]], F);
+    caja(cx - 46, cy - 12, 54, 24);
+    tx(g, cx - 19, cy + 4, "÷ rms", { font: MONO, size: 11.5, fill: C.cable, anchor: "middle" });
+    wire(g, [[cx + 8, cy], [cx + 26, cy]], F);
+    ganancia(cx + 26, cy, 30, 16, "*g*", 13, 9.5);
+    wire(g, [[cx + 56, cy], [cx + 74, cy]], F);
+    // atención: un sistema con tres entradas
+    cx = CELDAS[2];
+    tx(g, cx, 356, "Atención", tit);
+    caja(cx - 16, cy - 28, 60, 56);
+    tx(g, cx + 14, cy + 4, "Attn", { size: 12, fill: C.cable, anchor: "middle" });
+    [["*q*", -18], ["*k*", 0], ["*v*", 18]].forEach(function (q) {
+      wire(g, [[cx - 46, cy + q[1]], [cx - 16, cy + q[1]]], F);
+      tx(g, cx - 56, cy + q[1] + 4, q[0], { font: SERIF, size: 13, fill: C.cable, anchor: "middle" });
+    });
+    wire(g, [[cx + 44, cy], [cx + 70, cy]], F);
+    // embedding: tabla de consulta (parámetro) direccionada por el id del token
+    cx = CELDAS[3];
+    tx(g, cx, 356, "Embedding", tit);
+    tx(g, cx - 54, cy + 4.3, "*t*", { font: SERIF, size: 13.5, fill: C.cable, anchor: "middle" });
+    wire(g, [[cx - 46, cy], [cx - 18, cy]], F);
+    el(g, "rect", { x: cx - 18, y: cy - 20, width: 36, height: 40, rx: 2, fill: C.ambar, "fill-opacity": 0.1, stroke: "none" });
+    el(g, "rect", { x: cx - 18, y: cy - 4, width: 36, height: 8, fill: C.ambar, "fill-opacity": 0.45 });
+    el(g, "path", { d: [-12, -4, 4, 12].map(function (d) { return "M" + (cx - 18) + "," + (cy + d) + " H" + (cx + 18); }).join(" "), stroke: C.ambar, "stroke-width": 0.6, "stroke-opacity": 0.7 });
+    el(g, "rect", { x: cx - 18, y: cy - 20, width: 36, height: 40, rx: 2, fill: "none", stroke: C.ambar, "stroke-width": SW });
+    tx(g, cx + 30, cy - 12, "*E*", { font: SERIF, size: 13.5, fill: C.ambar, anchor: "middle" });
+    wire(g, [[cx + 18, cy], [cx + 56, cy]], F);
+  }
+
+  /* ---------- registro ---------- */
+
+  window.NOTACIONES.push({
+    n: 1,
+    id: "goodfellow",
+    nombre: "Grafo de variables (Goodfellow)",
+    convencion: "Deep Learning (Goodfellow, Bengio y Courville), sección 6.5: cada nodo es una variable y la operación se anota junto al nodo que produce.",
+    enfatiza: "Qué depende de qué: es el grafo sobre el que se aplica la regla de la cadena en backprop.",
+    render: renderGoodfellow
+  });
+  window.NOTACIONES.push({
+    n: 2,
+    id: "paper-tikz",
+    nombre: "Figura de paper (TikZ)",
+    convencion: "Figuras TikZ de papers de NeurIPS o ICML: trazo fino negro, matemática en serif y parámetros como cuadrados pequeños.",
+    enfatiza: "El recorrido del tensor y dónde cambia de shape; se lee al lado de la ecuación del paper.",
+    render: renderTikz
+  });
+  window.NOTACIONES.push({
+    n: 3,
+    id: "bloques-ecuacion",
+    nombre: "Bloques con ecuación",
+    convencion: "Diagramas de bloques de libro de texto, al estilo de d2l.ai, con la fórmula de la operación escrita dentro de cada bloque.",
+    enfatiza: "Qué calcula exactamente cada pieza y qué shape entrega, sin ir a buscar la ecuación al texto.",
+    render: renderBloques
+  });
+  window.NOTACIONES.push({
+    n: 4,
+    id: "flujo-senal",
+    nombre: "Flujo de señal (DSP)",
+    convencion: "Diagramas de bloques de procesamiento de señales y control: ganancias como triángulos, uniones circulares y puntos de toma.",
+    enfatiza: "Por dónde se bifurca y se vuelve a juntar la señal: ramas paralelas, compuertas y saltos residuales.",
+    render: renderDsp
+  });
+})();
+
+} catch (e) { console.error('opciones-d1.js', e); }
+/* opciones-d2.js */
+try {
+/* Notaciones para el grafo computacional: opciones 5 a 8.
+ *
+ * Cada opción dibuja el mismo grafo de referencia, la FFN SwiGLU de Llama 3.2 (1B):
+ *   FFN(x) = ( SiLU(x W) ⊙ (x V) ) W2
+ *   x [T, 2048] -> W, V (2048 -> 8192) -> SiLU solo en la rama W -> ⊙ -> W2 (8192 -> 2048) -> y [T, 2048]
+ * más una tira con el resto del sistema: suma/residual, RMSNorm, atención, embedding.
+ *
+ * Contrato: window.NOTACIONES.push({ n, id, nombre, convencion, enfatiza, render(svg) })
+ * con svg de viewBox "0 0 760 460". Sin librerías ni fuentes externas.
+ */
+(function () {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var SANS = '"Helvetica Neue", Arial, sans-serif';
+  var SERIF = 'Georgia, "Times New Roman", serif';
+  var MONO = '"SF Mono", Menlo, Consolas, monospace';
+  var NB = ' ';
+
+  /* ---------- utilidades compartidas por las cuatro láminas ---------- */
+
+  function el(parent, tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+    }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  /* Texto con partes: cada parte puede cambiar fuente, color, cursiva o ser subíndice. */
+  function tx(parent, x, y, content, o) {
+    o = o || {};
+    var t = el(parent, 'text', {
+      x: x, y: y,
+      'font-family': o.font || SANS,
+      'font-size': o.size || 12,
+      fill: o.fill || '#000',
+      'text-anchor': o.anchor,
+      'font-weight': o.weight,
+      'font-style': o.italic ? 'italic' : null,
+      'letter-spacing': o.ls
+    });
+    if (typeof content === 'string') { t.textContent = content; return t; }
+    var vuelta = 0;
+    content.forEach(function (p) {
+      if (typeof p === 'string') p = { t: p };
+      var dy = -vuelta;
+      vuelta = 0;
+      var a = {
+        'font-family': p.font, 'font-size': p.size, fill: p.fill, 'font-weight': p.weight,
+        'font-style': p.italic ? 'italic' : (p.roman ? 'normal' : null),
+        'letter-spacing': p.ls
+      };
+      if (p.sub) {
+        dy += 3.5; vuelta = 3.5;
+        a['font-size'] = p.size || 11;
+        a['font-style'] = 'normal';
+      }
+      if (dy) a.dy = dy;
+      el(t, 'tspan', a).textContent = p.t;
+    });
+    return t;
+  }
+
+  /* Variable matemática: cursiva con serifa y subíndice opcional. */
+  function mv(nombre, sub, size, fill) {
+    var r = [{ t: nombre, font: SERIF, italic: true, size: size, fill: fill }];
+    if (sub) r.push({ t: sub, sub: true, font: SERIF, fill: fill });
+    return r;
+  }
+
+  function lamina(svg, P) {
+    el(svg, 'rect', { x: 0.5, y: 0.5, width: 759, height: 459, rx: 16, fill: P.bg, stroke: P.borde, 'stroke-width': 1 });
+  }
+
+  function punta(defs, id, color, size) {
+    var m = el(defs, 'marker', {
+      id: id, viewBox: '0 0 10 10', refX: 9.2, refY: 5,
+      markerWidth: size || 7, markerHeight: size || 7,
+      orient: 'auto', markerUnits: 'userSpaceOnUse'
+    });
+    el(m, 'path', { d: 'M0.6,1.2 L9.6,5 L0.6,8.8 Z', fill: color });
+  }
+
+  /* Cabecera común: qué grafo es y su ecuación. */
+  function cabecera(svg, P) {
+    tx(svg, 30, 34, 'LLAMA 3.2 (1B)' + NB + NB + '·' + NB + NB + 'FEED-FORWARD SWIGLU',
+      { size: 11, fill: P.tenue, weight: 600, ls: 1.3 });
+    tx(svg, 30, 57, [
+      { t: 'FFN(' }, { t: 'x', italic: true }, { t: ')' + NB + '=' + NB + '(' + NB + 'SiLU(' },
+      { t: 'xW', italic: true }, { t: ')' + NB + '⊙' + NB }, { t: 'xV', italic: true },
+      { t: NB + ')' + NB }, { t: 'W', italic: true }, { t: '2', sub: true }
+    ], { font: SERIF, size: 15, fill: P.tinta });
+  }
+
+  /* Tira inferior: cómo dibuja esta notación los otros cuatro tipos de componente. */
+  function tira(svg, P, celdas, nota, xs) {
+    el(svg, 'line', { x1: 30, y1: 342.5, x2: 730, y2: 342.5, stroke: P.pelo, 'stroke-width': 1 });
+    tx(svg, 30, 361, 'EL RESTO DEL SISTEMA, EN ESTA NOTACIÓN', { size: 11, fill: P.tenue, weight: 600, ls: 1.3 });
+    if (nota) tx(svg, 730, 361, nota, { size: 11, fill: P.tenue, anchor: 'end' });
+    celdas.forEach(function (c, i) {
+      var x = xs ? xs[i] : 30 + i * 176;
+      c.dibuja(el(svg, 'g', {}), x, 398);
+      tx(svg, x, 443, c.pie, { size: 11.5, fill: P.tinta2 });
+    });
+  }
+
+  var PIES = ['suma / residual', 'normalización', 'atención', 'embedding'];
+
+  window.NOTACIONES = window.NOTACIONES || [];
+
+  /* =====================================================================
+   * 5 · Nodo con atributos (ONNX / Netron)
+   * ===================================================================== */
+  window.NOTACIONES.push({
+    n: 5,
+    id: 'nodo-atributos',
+    nombre: 'Nodo con atributos',
+    convencion: 'Fichas de operador de ONNX como las dibuja Netron: cabecera con el tipo, filas con los atributos.',
+    enfatiza: 'Los hiperparámetros de cada operación (in, out, bias) a la vista, sin abrir el código.',
+    render: function (svg) {
+      var ID = 'nodo-atributos';
+      var P = {
+        bg: '#F4F5F7', borde: '#E1E4E9', pelo: '#DADEE5',
+        tinta: '#1B2330', tinta2: '#3B4554', tenue: '#6A7483', linea: '#7F8998',
+        ficha: '#FFFFFF', pastilla: '#E3E7ED',
+        pesos: '#2C4C82', act: '#A2472F', norm: '#2F6B57', arit: '#3A414C'
+      };
+      lamina(svg, P);
+      var defs = el(svg, 'defs', {});
+      punta(defs, ID + '-punta', P.linea, 7);
+      cabecera(svg, P);
+
+      /* clave de color */
+      tx(svg, 730, 34, 'cabecera = tipo de operación · filas = atributos', { size: 11, fill: P.tenue, anchor: 'end' });
+      [['pesos', P.pesos, 452], ['activación', P.act, 515], ['norma', P.norm, 600], ['aritmética', P.arit, 665]].forEach(function (k) {
+        el(svg, 'rect', { x: k[2], y: 45, width: 9, height: 9, rx: 2, fill: k[1] });
+        tx(svg, k[2] + 14, 54, k[0], { size: 11, fill: P.tinta2 });
+      });
+
+      var g = el(svg, 'g', {});
+
+      function arista(d) {
+        el(g, 'path', { 'class': 'ar', d: d, fill: 'none', stroke: P.linea, 'stroke-width': 1.3, 'marker-end': 'url(#' + ID + '-punta)' });
+      }
+      function forma(x, y, s, anchor) {
+        tx(g, x, y, s, { font: MONO, size: 11, fill: P.tinta2, anchor: anchor || 'middle' });
+      }
+
+      /* ficha de operador: cabecera de color + filas clave/valor; sin filas queda solo la cabecera */
+      function ficha(gg, x, y, w, o) {
+        var hh = o.hh || 22, rp = o.rp || 16, n = (o.filas || []).length;
+        var h = n ? hh + n * rp + 9 : hh + 4;
+        var r = 6;
+        el(gg, 'rect', { 'class': 'nd', x: x, y: y, width: w, height: h, rx: r, fill: n ? P.ficha : o.color, stroke: o.color, 'stroke-width': 1 });
+        if (n) {
+          el(gg, 'path', {
+            d: 'M' + x + ',' + (y + hh) + ' V' + (y + r) + ' Q' + x + ',' + y + ' ' + (x + r) + ',' + y +
+               ' H' + (x + w - r) + ' Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + ' V' + (y + hh) + ' Z',
+            fill: o.color
+          });
+        }
+        var by = n ? y + hh / 2 + 4.2 : y + h / 2 + 4.2;
+        if (o.nombre) {
+          tx(gg, x + 10, by, o.tipo, { size: 12, weight: 700, fill: '#FFFFFF' });
+          tx(gg, x + w - 10, by + 0.5, o.nombre, { font: SERIF, size: 14, fill: '#FFFFFF', anchor: 'end' });
+        } else {
+          tx(gg, n ? x + 10 : x + w / 2, by, o.tipo, { size: 12, weight: 700, fill: '#FFFFFF', anchor: n ? null : 'middle' });
+        }
+        (o.filas || []).forEach(function (f, i) {
+          var ry = y + hh + 4 + rp * (i + 1) - 4;
+          tx(gg, x + 10, ry, f[0], { font: MONO, size: 11, fill: P.tenue });
+          tx(gg, x + w - 10, ry, f[1], { font: MONO, size: 11, fill: P.tinta, anchor: 'end' });
+        });
+        return h;
+      }
+      function tensor(x, y, nombre) {
+        el(g, 'rect', { 'class': 'nd', x: x, y: y - 13, width: 44, height: 26, rx: 13, fill: P.pastilla, stroke: '#C3C9D2', 'stroke-width': 1 });
+        tx(g, x + 22, y + 5, nombre, { font: SERIF, size: 15, italic: true, fill: P.tinta, anchor: 'middle' });
+      }
+
+      var yT = 128, yM = 204, yB = 280;
+
+      /* aristas (los tensores viajan por las aristas y llevan su forma) */
+      arista('M78,' + yM + ' H142 Q150,' + yM + ' 150,' + (yM - 8) + ' V' + (yT + 8) + ' Q150,' + yT + ' 158,' + yT + ' H169');
+      arista('M78,' + yM + ' H142 Q150,' + yM + ' 150,' + (yM + 8) + ' V' + (yB - 8) + ' Q150,' + yB + ' 158,' + yB + ' H169');
+      arista('M282,' + yT + ' H355');
+      arista('M390,' + (yT + 13) + ' V' + (yM - 14));
+      arista('M282,' + yB + ' H382 Q390,' + yB + ' 390,' + (yB - 8) + ' V' + (yM + 14));
+      arista('M424,' + yM + ' H501');
+      arista('M614,' + yM + ' H685');
+
+      /* forma arriba de la arista; nombre del tensor, si lo tiene, abajo */
+      forma(110, yM - 9, '[T, 2048]');
+      forma(319, yT - 9, '[T, 8192]');
+      forma(380, 172, '[T, 8192]', 'end');
+      forma(332, yB - 9, '[T, 8192]');
+      forma(463, yM - 9, '[T, 8192]');
+      tx(g, 463, yM + 19, 'h', { font: SERIF, size: 14, italic: true, fill: P.tinta, anchor: 'middle' });
+      forma(650, yM - 9, '[T, 2048]');
+
+      /* nodos */
+      tensor(34, yM, 'x');
+      var filasUp = [['in', '2048'], ['out', '8192'], ['bias', 'False']];
+      ficha(g, 170, yT - 40, 112, { color: P.pesos, tipo: 'Linear', nombre: mv('W'), filas: filasUp });
+      ficha(g, 170, yB - 40, 112, { color: P.pesos, tipo: 'Linear', nombre: mv('V'), filas: filasUp });
+      ficha(g, 356, yT - 13, 68, { color: P.act, tipo: 'SiLU' });
+      ficha(g, 356, yM - 13, 68, { color: P.arit, tipo: 'Mul' + NB + NB + '⊙' });
+      ficha(g, 502, yM - 40, 112, { color: P.pesos, tipo: 'Linear', nombre: mv('W', '2'), filas: [['in', '8192'], ['out', '2048'], ['bias', 'False']] });
+      tensor(686, yM, 'y');
+
+      /* tira */
+      var mini = { hh: 18, rp: 14 };
+      tira(svg, P, [
+        { pie: PIES[0], dibuja: function (gg, x, cy) { ficha(gg, x, cy - 13, 68, { color: P.arit, tipo: 'Add' + NB + NB + '+' }); } },
+        { pie: PIES[1], dibuja: function (gg, x, cy) { ficha(gg, x, cy - 27, 116, { color: P.norm, tipo: 'RMSNorm', filas: [['dim', '2048'], ['eps', '1e-5']], hh: mini.hh, rp: mini.rp }); } },
+        { pie: PIES[2], dibuja: function (gg, x, cy) { ficha(gg, x, cy - 27, 116, { color: P.pesos, tipo: 'Attention', filas: [['heads', '32'], ['kv_heads', '8']], hh: mini.hh, rp: mini.rp }); } },
+        { pie: PIES[3], dibuja: function (gg, x, cy) { ficha(gg, x, cy - 27, 116, { color: P.pesos, tipo: 'Embedding', filas: [['vocab', '128256'], ['dim', '2048']], hh: mini.hh, rp: mini.rp }); } }
+      ]);
+    }
+  });
+
+  /* =====================================================================
+   * 6 · Tabla de formas (Keras plot_model)
+   * ===================================================================== */
+  window.NOTACIONES.push({
+    n: 6,
+    id: 'tabla-formas',
+    nombre: 'Tabla de formas',
+    convencion: 'plot_model(show_shapes=True) de Keras: cada capa es una tablita con su nombre, lo que entra y lo que sale.',
+    enfatiza: 'La forma del tensor antes y después de cada capa, y en qué capa cambia.',
+    render: function (svg) {
+      var ID = 'tabla-formas';
+      var P = {
+        bg: '#FAF8F3', borde: '#E8E3D7', pelo: '#E2DCCE',
+        tinta: '#22262B', tinta2: '#3F4349', tenue: '#7B756A', linea: '#3A3E44',
+        celda: '#FFFFFF', regla: '#CFC9BC', cabClara: '#EFEBE2', acento: '#C2362B'
+      };
+      lamina(svg, P);
+      var defs = el(svg, 'defs', {});
+      punta(defs, ID + '-punta', P.linea, 7);
+      cabecera(svg, P);
+
+      /* clave */
+      el(svg, 'rect', { x: 504, y: 25, width: 9, height: 9, rx: 1.5, fill: P.tinta });
+      tx(svg, 519, 34, 'cabecera oscura = capa con pesos', { size: 11, fill: P.tinta2 });
+      el(svg, 'rect', { x: 504, y: 45, width: 9, height: 9, rx: 1.5, fill: P.acento });
+      tx(svg, 519, 54, 'sale en rojo = la capa cambia la forma', { size: 11, fill: P.tinta2 });
+
+      var g = el(svg, 'g', {});
+
+      function arista(d) {
+        el(g, 'path', { 'class': 'ar', d: d, fill: 'none', stroke: P.linea, 'stroke-width': 1.2, 'marker-end': 'url(#' + ID + '-punta)' });
+      }
+
+      /* tabla de capa: cabecera (tipo · nombre) y dos filas: entra / sale */
+      function tabla(gg, x, y, o) {
+        var w = o.w || 134, hh = o.hh || 22, rh = o.rh || 18, lw = 40, r = 3;
+        var h = hh + 2 * rh;
+        el(gg, 'rect', { x: x, y: y, width: w, height: h, rx: r, fill: P.celda });
+        el(gg, 'path', {
+          d: 'M' + x + ',' + (y + hh) + ' V' + (y + r) + ' Q' + x + ',' + y + ' ' + (x + r) + ',' + y +
+             ' H' + (x + w - r) + ' Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + ' V' + (y + hh) + ' Z',
+          fill: o.pesos ? P.tinta : P.cabClara
+        });
+        el(gg, 'line', { x1: x, y1: y + hh + rh, x2: x + w, y2: y + hh + rh, stroke: P.regla, 'stroke-width': 0.8 });
+        el(gg, 'line', { x1: x + lw, y1: y + hh, x2: x + lw, y2: y + h, stroke: P.regla, 'stroke-width': 0.8 });
+        if (!o.pesos) el(gg, 'line', { x1: x, y1: y + hh, x2: x + w, y2: y + hh, stroke: P.linea, 'stroke-width': 0.8 });
+        el(gg, 'rect', { 'class': 'nd', x: x, y: y, width: w, height: h, rx: r, fill: 'none', stroke: P.linea, 'stroke-width': 1.1 });
+        var cab = o.pesos ? '#FFFFFF' : P.tinta;
+        var by = y + hh / 2 + 4.2;
+        tx(gg, x + 8, by, o.tipo, { size: 12, weight: 700, fill: cab });
+        if (o.nombre) tx(gg, x + w - 8, by + 0.5, o.nombre, { font: SERIF, size: 14, fill: cab, anchor: 'end' });
+        var y1 = y + hh + rh / 2 + 4, y2 = y1 + rh;
+        tx(gg, x + 7, y1, 'entra', { size: 11, fill: P.tenue });
+        tx(gg, x + 7, y2, 'sale', { size: 11, fill: P.tenue });
+        tx(gg, x + lw + 7, y1, o.entra, { font: MONO, size: 11, fill: P.tinta });
+        tx(gg, x + lw + 7, y2, o.sale, { font: MONO, size: 11, fill: o.cambia ? P.acento : P.tinta, weight: o.cambia ? 700 : null });
+      }
+
+      var c1 = 30, c2 = 204, c3 = 378, c4 = 552, W = 134;
+      var yT = 116, yM = 200, yB = 284, H2 = 29;
+      var xf = 184, xm = c3 + W / 2;
+
+      arista('M' + (c1 + W) + ',' + yM + ' H' + (xf - 8) + ' Q' + xf + ',' + yM + ' ' + xf + ',' + (yM - 8) + ' V' + (yT + 8) + ' Q' + xf + ',' + yT + ' ' + (xf + 8) + ',' + yT + ' H' + (c2 - 1));
+      arista('M' + (c1 + W) + ',' + yM + ' H' + (xf - 8) + ' Q' + xf + ',' + yM + ' ' + xf + ',' + (yM + 8) + ' V' + (yB - 8) + ' Q' + xf + ',' + yB + ' ' + (xf + 8) + ',' + yB + ' H' + (c2 - 1));
+      arista('M' + (c2 + W) + ',' + yT + ' H' + (c3 - 1));
+      arista('M' + xm + ',' + (yT + H2) + ' V' + (yM - H2 - 1));
+      arista('M' + (c2 + W) + ',' + yB + ' H' + (xm - 8) + ' Q' + xm + ',' + yB + ' ' + xm + ',' + (yB - 8) + ' V' + (yM + H2 + 1));
+      arista('M' + (c3 + W) + ',' + yM + ' H' + (c4 - 1));
+      arista('M' + (c4 + W) + ',' + yM + ' H716');
+
+      tx(g, (c3 + W + c4) / 2, yM - 8, 'h', { font: SERIF, size: 14, italic: true, fill: P.tinta, anchor: 'middle' });
+      tx(g, 722, yM + 4.5, 'y', { font: SERIF, size: 14, italic: true, fill: P.tinta });
+
+      var s2 = '[T, 2048]', s8 = '[T, 8192]';
+      tabla(g, c1, yM - H2, { tipo: 'Input', nombre: mv('x'), entra: s2, sale: s2 });
+      tabla(g, c2, yT - H2, { tipo: 'Linear', nombre: mv('W'), entra: s2, sale: s8, cambia: true, pesos: true });
+      tabla(g, c2, yB - H2, { tipo: 'Linear', nombre: mv('V'), entra: s2, sale: s8, cambia: true, pesos: true });
+      tabla(g, c3, yT - H2, { tipo: 'SiLU', entra: s8, sale: s8 });
+      tabla(g, c3, yM - H2, { tipo: 'Multiply', nombre: [{ t: '⊙', font: SANS, size: 14 }], entra: [{ t: '2×' + NB, font: SANS }, { t: s8 }], sale: s8 });
+      tabla(g, c4, yM - H2, { tipo: 'Linear', nombre: mv('W', '2'), entra: s8, sale: s2, cambia: true, pesos: true });
+
+      var m = { w: 134, hh: 18, rh: 16 };
+      tira(svg, P, [
+        { pie: PIES[0], dibuja: function (gg, x, cy) { tabla(gg, x, cy - 25, { w: m.w, hh: m.hh, rh: m.rh, tipo: 'Add', nombre: [{ t: '+', font: SANS, size: 14 }], entra: [{ t: '2×' + NB, font: SANS }, { t: s2 }], sale: s2 }); } },
+        { pie: PIES[1], dibuja: function (gg, x, cy) { tabla(gg, x, cy - 25, { w: m.w, hh: m.hh, rh: m.rh, tipo: 'RMSNorm', entra: s2, sale: s2, pesos: true }); } },
+        { pie: PIES[2], dibuja: function (gg, x, cy) { tabla(gg, x, cy - 25, { w: m.w, hh: m.hh, rh: m.rh, tipo: 'Attention', entra: s2, sale: s2, pesos: true }); } },
+        { pie: PIES[3], dibuja: function (gg, x, cy) { tabla(gg, x, cy - 25, { w: m.w, hh: m.hh, rh: m.rh, tipo: 'Embedding', entra: '[T]', sale: s2, cambia: true, pesos: true }); } }
+      ]);
+    }
+  });
+
+  /* =====================================================================
+   * 7 · Grafo con espacios de nombres (TensorBoard)
+   * ===================================================================== */
+  window.NOTACIONES.push({
+    n: 7,
+    id: 'espacios-nombres',
+    nombre: 'Grafo con espacios de nombres',
+    convencion: 'El visor de grafos de TensorBoard: elipses para operaciones dentro de un espacio de nombres que se puede colapsar.',
+    enfatiza: 'La jerarquía (qué vive dentro de qué módulo) y cuánto se ensancha el tensor: la arista engorda con él.',
+    render: function (svg) {
+      var P = {
+        bg: '#FBFBFC', borde: '#E4E7EC', pelo: '#E1E4E9',
+        tinta: '#1E2632', tinta2: '#3D4756', tenue: '#6F7886',
+        ambito: '#FFF4E3', ambitoLinea: '#EDB368', ambitoTinta: '#A85A12',
+        modulo: '#DDE8F7', moduloLinea: '#5B84C4', moduloTinta: '#1F3A63',
+        op: '#FFFFFF', opLinea: '#6B7684', arista: '#B3BAC5'
+      };
+      lamina(svg, P);
+      el(svg, 'defs', {});
+      cabecera(svg, P);
+
+      var W2 = 2, W8 = 8; /* grosor proporcional: 2048 -> 2, 8192 -> 8 */
+
+      /* arista con grosor y punta propia (las puntas escalan con el grosor) */
+      function arista(gg, o) {
+        var w = o.w, L = 5 + w * 1.1, hw = 2.4 + w * 0.72;
+        var ref = o.c ? o.c[1] : o.de, tip = o.a;
+        var dx = tip[0] - ref[0], dy = tip[1] - ref[1], n = Math.sqrt(dx * dx + dy * dy);
+        dx /= n; dy /= n;
+        var fin = [tip[0] - dx * (L - 0.6), tip[1] - dy * (L - 0.6)];
+        var d = o.pre ? o.pre : 'M' + o.de[0] + ',' + o.de[1];
+        if (o.c) d += ' C' + o.c[0][0] + ',' + o.c[0][1] + ' ' + (o.c[1][0] - dx * L) + ',' + (o.c[1][1] - dy * L) + ' ' + fin[0] + ',' + fin[1];
+        else d += ' L' + fin[0] + ',' + fin[1];
+        el(gg, 'path', { 'class': 'ar', d: d, fill: 'none', stroke: o.color || P.arista, 'stroke-width': w });
+        var bx = tip[0] - dx * L, by = tip[1] - dy * L;
+        el(gg, 'path', {
+          d: 'M' + tip[0] + ',' + tip[1] + ' L' + (bx - dy * hw) + ',' + (by + dx * hw) + ' L' + (bx + dy * hw) + ',' + (by - dx * hw) + ' Z',
+          fill: o.color || P.arista
+        });
+      }
+      function forma(gg, x, y, s, anchor) {
+        tx(gg, x, y, s, { font: MONO, size: 11, fill: P.tinta2, anchor: anchor || 'middle' });
+      }
+      function operacion(gg, cx, cy, rx, ry, etiqueta) {
+        el(gg, 'ellipse', { 'class': 'nd', cx: cx, cy: cy, rx: rx, ry: ry, fill: P.op, stroke: P.opLinea, 'stroke-width': 1.2 });
+        tx(gg, cx, cy + 4.2, etiqueta, { size: 12, weight: 600, fill: P.tinta, anchor: 'middle' });
+      }
+      /* módulo con pesos = espacio de nombres colapsado: rectángulo redondeado con el signo de expandir */
+      function modulo(gg, x, cy, w, etiqueta) {
+        var h = 38, y = cy - h / 2;
+        el(gg, 'rect', { 'class': 'nd', x: x, y: y, width: w, height: h, rx: 9, fill: P.modulo, stroke: P.moduloLinea, 'stroke-width': 1.2 });
+        tx(gg, x + (w - 14) / 2 + 1, cy + 4.4, etiqueta, { size: 12, weight: 600, fill: P.moduloTinta, anchor: 'middle' });
+        var px = x + w - 17, py = y + 6;
+        el(gg, 'rect', { x: px, y: py, width: 10, height: 10, rx: 2.5, fill: '#FFFFFF', stroke: P.moduloLinea, 'stroke-width': 0.9 });
+        el(gg, 'path', { d: 'M' + (px + 2.6) + ',' + (py + 5) + ' H' + (px + 7.4) + ' M' + (px + 5) + ',' + (py + 2.6) + ' V' + (py + 7.4), stroke: P.moduloLinea, 'stroke-width': 1.1, fill: 'none' });
+      }
+      function extremo(gg, cx, cy, nombre) {
+        el(gg, 'ellipse', { 'class': 'nd', cx: cx, cy: cy, rx: 18, ry: 14, fill: P.op, stroke: P.opLinea, 'stroke-width': 1.2 });
+        tx(gg, cx, cy + 4.6, nombre, { font: SERIF, size: 15, italic: true, fill: P.tinta, anchor: 'middle' });
+      }
+
+      /* clave de grosor */
+      tx(svg, 730, 34, 'grosor de la arista = ancho del tensor', { size: 11, fill: P.tenue, anchor: 'end' });
+      el(svg, 'line', { x1: 586, y1: 50.5, x2: 614, y2: 50.5, stroke: P.arista, 'stroke-width': W2 });
+      tx(svg, 620, 54.5, '2048', { font: MONO, size: 11, fill: P.tinta2 });
+      el(svg, 'line', { x1: 668, y1: 50.5, x2: 696, y2: 50.5, stroke: P.arista, 'stroke-width': W8 });
+      tx(svg, 702, 54.5, '8192', { font: MONO, size: 11, fill: P.tinta2 });
+
+      var g = el(svg, 'g', {});
+      var yT = 134, yM = 202, yB = 270;
+
+      /* espacio de nombres */
+      el(g, 'rect', { 'class': 'sc', x: 100, y: 72, width: 564, height: 256, rx: 18, fill: P.ambito, stroke: P.ambitoLinea, 'stroke-width': 1.2 });
+      tx(g, 118, 96, 'FFN', { size: 13, weight: 700, fill: P.ambitoTinta, ls: 0.6 });
+      tx(g, 648, 96, 'rectángulo = módulo con pesos · elipse = operación', { size: 11, fill: P.ambitoTinta, anchor: 'end' });
+
+      /* aristas */
+      arista(g, { de: [66, yM], c: [[114, yM], [118, yT]], a: [164, yT], w: W2 });
+      arista(g, { de: [66, yM], c: [[114, yM], [118, yB]], a: [164, yB], w: W2 });
+      arista(g, { de: [256, yT], a: [324, yT], w: W8 });
+      arista(g, { de: [396, yT], c: [[438, yT], [462, yT + 14]], a: [462, yM - 19], w: W8 });
+      arista(g, { pre: 'M256,' + yB + ' H404', de: [404, yB], c: [[440, yB], [462, yB - 12]], a: [462, yM + 19], w: W8 });
+      arista(g, { de: [492, yM], a: [558, yM], w: W8 });
+      arista(g, { de: [650, yM], a: [694, yM], w: W2 });
+
+      forma(g, 28, yM - 26, '[T, 2048]', 'start');
+      forma(g, 290, yT - 14, '[T, 8192]');
+      forma(g, 405, yT - 14, '[T, 8192]', 'start');
+      forma(g, 330, yB - 14, '[T, 8192]');
+      forma(g, 525, yM - 14, '[T, 8192]');
+      tx(g, 525, yM + 22, 'h', { font: SERIF, size: 14, italic: true, fill: P.tinta, anchor: 'middle' });
+      forma(g, 732, yM - 26, '[T, 2048]', 'end');
+
+      /* nodos */
+      extremo(g, 48, yM, 'x');
+      modulo(g, 164, yT, 92, [{ t: 'Linear' + NB }].concat(mv('W', null, 14)));
+      modulo(g, 164, yB, 92, [{ t: 'Linear' + NB }].concat(mv('V', null, 14)));
+      operacion(g, 360, yT, 36, 19, 'SiLU');
+      operacion(g, 462, yM, 30, 19, 'Mul' + NB + '⊙');
+      modulo(g, 558, yM, 92, [{ t: 'Linear' + NB }].concat(mv('W', '2', 14)));
+      extremo(g, 712, yM, 'y');
+
+      /* tira */
+      tira(svg, P, [
+        { pie: PIES[0], dibuja: function (gg, x, cy) {
+          arista(gg, { de: [x, cy - 6], a: [x + 25.5, cy - 6], w: W2 });
+          arista(gg, { de: [x, cy + 6], a: [x + 25.5, cy + 6], w: W2 });
+          arista(gg, { de: [x + 76, cy], a: [x + 100, cy], w: W2 });
+          operacion(gg, x + 50, cy, 26, 16, 'Add' + NB + '+');
+        } },
+        { pie: PIES[1], dibuja: function (gg, x, cy) {
+          arista(gg, { de: [x, cy], a: [x + 22, cy], w: W2 });
+          arista(gg, { de: [x + 110, cy], a: [x + 134, cy], w: W2 });
+          modulo(gg, x + 22, cy, 88, 'RMSNorm');
+        } },
+        { pie: PIES[2], dibuja: function (gg, x, cy) {
+          arista(gg, { de: [x, cy], a: [x + 22, cy], w: W2 });
+          arista(gg, { de: [x + 110, cy], a: [x + 134, cy], w: W2 });
+          modulo(gg, x + 22, cy, 88, 'Attention');
+        } },
+        { pie: PIES[3], dibuja: function (gg, x, cy) {
+          arista(gg, { de: [x, cy], a: [x + 22, cy], w: 1 });
+          arista(gg, { de: [x + 114, cy], a: [x + 138, cy], w: W2 });
+          modulo(gg, x + 22, cy, 92, 'Embedding');
+        } }
+      ]);
+    }
+  });
+
+  /* =====================================================================
+   * 8 · Autograd (torchviz)
+   * ===================================================================== */
+  window.NOTACIONES.push({
+    n: 8,
+    id: 'autograd',
+    nombre: 'Autograd',
+    convencion: 'El grafo de torchviz (make_dot): hojas con parámetros en azul, nodos grad_fn en gris, salida en verde.',
+    enfatiza: 'El camino del gradiente: a qué parámetros llega y por qué operaciones pasa al volver.',
+    render: function (svg) {
+      var ID = 'autograd';
+      var P = {
+        bg: '#141921', borde: '#262E3A', pelo: '#2A323E',
+        tinta: '#E7EBF1', tinta2: '#C2C9D3', tenue: '#8A94A3',
+        fn: '#252C37', fnLinea: '#566172', fnTinta: '#DCE1E8',
+        hoja: '#16324F', hojaLinea: '#5C9BDC', hojaTinta: '#CFE4FB',
+        salida: '#163A2B', salidaLinea: '#56B585', salidaTinta: '#CFF1DE',
+        atras: '#C7CED8', adelante: '#7C8695'
+      };
+      lamina(svg, P);
+      var defs = el(svg, 'defs', {});
+      punta(defs, ID + '-atras', P.atras, 7.5);
+      punta(defs, ID + '-adelante', P.adelante, 7);
+      cabecera(svg, P);
+
+      /* clave: sentido de las flechas y colores */
+      el(svg, 'path', { d: 'M474,30 H448', stroke: P.atras, 'stroke-width': 1.4, fill: 'none', 'marker-end': 'url(#' + ID + '-atras)' });
+      tx(svg, 481, 34, 'backward · gradiente', { size: 11, fill: P.tinta2 });
+      el(svg, 'path', { d: 'M610,30 H636', stroke: P.adelante, 'stroke-width': 1.2, 'stroke-dasharray': '3 3', fill: 'none', 'marker-end': 'url(#' + ID + '-adelante)' });
+      tx(svg, 643, 34, 'forward · datos', { size: 11, fill: P.tenue });
+      [['parámetro (hoja)', P.hoja, P.hojaLinea, 448], ['grad_fn (operación)', P.fn, P.fnLinea, 562], ['salida', P.salida, P.salidaLinea, 688]].forEach(function (k) {
+        el(svg, 'rect', { x: k[3], y: 45, width: 9, height: 9, rx: 1.5, fill: k[1], stroke: k[2], 'stroke-width': 1 });
+        tx(svg, k[3] + 14, 54, k[0], { size: 11, fill: P.tinta2 });
+      });
+
+      var g = el(svg, 'g', {});
+
+      function atras(gg, d) {
+        el(gg, 'path', { 'class': 'ar', d: d, fill: 'none', stroke: P.atras, 'stroke-width': 1.4, 'marker-end': 'url(#' + ID + '-atras)' });
+      }
+      /* caja: tipo 'fn' | 'hoja' | 'salida' | 'entrada'; una o dos líneas */
+      function caja(gg, cx, cy, w, tipo, l1, l2, o) {
+        o = o || {};
+        var h = l2 ? 40 : 24;
+        var fill = tipo === 'hoja' ? P.hoja : tipo === 'salida' ? P.salida : tipo === 'entrada' ? 'none' : P.fn;
+        var linea = tipo === 'hoja' ? P.hojaLinea : tipo === 'salida' ? P.salidaLinea : tipo === 'entrada' ? P.tenue : P.fnLinea;
+        var tinta = tipo === 'hoja' ? P.hojaTinta : tipo === 'salida' ? P.salidaTinta : tipo === 'entrada' ? P.tinta : P.fnTinta;
+        el(gg, 'rect', { 'class': 'nd', x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 3, fill: fill, stroke: linea, 'stroke-width': 1.1, 'stroke-dasharray': o.punteado ? '4 3' : null });
+        var esFn = tipo === 'fn';
+        if (l2) {
+          tx(gg, cx, cy - 3.5, l1, { font: esFn ? MONO : SERIF, size: esFn ? 11 : 15, italic: !esFn, fill: tinta, anchor: 'middle', weight: esFn ? 600 : null });
+          tx(gg, cx, cy + 12.5, l2, { font: MONO, size: 11, fill: tinta, anchor: 'middle' }).setAttribute('fill-opacity', 0.72);
+        } else {
+          tx(gg, cx, cy + 4, l1, { font: esFn ? MONO : SERIF, size: esFn ? 11 : 14, italic: !esFn, fill: tinta, anchor: 'middle', weight: esFn ? 600 : null });
+        }
+      }
+
+      var k1 = 76, k2 = 231, k3 = 389, k4 = 547, k5 = 694;
+      var yT = 124, yM = 202, yB = 280;
+
+      /* flechas en sentido backward: de la salida hacia las hojas */
+      atras(g, 'M656,' + yM + ' H593');
+      atras(g, 'M' + k4 + ',' + (yM - 20) + ' V' + (yT + 21));
+      atras(g, 'M502,' + yM + ' H438');
+      atras(g, 'M' + k3 + ',' + (yM - 20) + ' V' + (yT + 21));
+      atras(g, 'M' + k3 + ',' + (yM + 20) + ' V' + (yB - 8) + ' Q' + k3 + ',' + yB + ' ' + (k3 - 8) + ',' + yB + ' H277');
+      atras(g, 'M338,' + yT + ' H277');
+      atras(g, 'M186,' + yT + ' H125');
+      atras(g, 'M186,' + yB + ' H125');
+      atras(g, 'M212,' + (yT + 20) + ' C212,' + (yM - 26) + ' 176,' + (yM - 8) + ' 125,' + (yM - 8));
+      atras(g, 'M212,' + (yB - 20) + ' C212,' + (yM + 26) + ' 176,' + (yM + 8) + ' 125,' + (yM + 8));
+
+      /* nodos */
+      var sP = '[2048, 8192]';
+      caja(g, k1, yT, 96, 'hoja', 'W', sP);
+      caja(g, k1, yM, 96, 'entrada', 'x', '[T, 2048]');
+      caja(g, k1, yB, 96, 'hoja', 'V', sP);
+      caja(g, k2, yT, 90, 'fn', 'MmBackward0', '[T, 8192]');
+      caja(g, k2, yB, 90, 'fn', 'MmBackward0', '[T, 8192]');
+      caja(g, k3, yT, 102, 'fn', 'SiluBackward0', '[T, 8192]');
+      caja(g, k3, yM, 96, 'fn', 'MulBackward0', [{ t: 'h', font: SERIF, italic: true, size: 13 }, { t: NB + '[T, 8192]' }]);
+      caja(g, k4, yT, 96, 'hoja', mv('W', '2', 15), '[8192, 2048]');
+      caja(g, k4, yM, 90, 'fn', 'MmBackward0', '[T, 2048]');
+      caja(g, k5, yM, 76, 'salida', 'y', '[T, 2048]');
+
+      /* tira */
+      function mini(gg, x, cy, hojaW, hojaTxt, fnW, fnTxt, punteado) {
+        if (hojaW) {
+          caja(gg, x + hojaW / 2, cy, hojaW, 'hoja', hojaTxt);
+          atras(gg, 'M' + (x + hojaW + 22) + ',' + cy + ' H' + (x + hojaW + 1));
+          caja(gg, x + hojaW + 22 + fnW / 2, cy, fnW, 'fn', fnTxt, null, { punteado: punteado });
+        } else {
+          caja(gg, x + fnW / 2, cy, fnW, 'fn', fnTxt, null, { punteado: punteado });
+        }
+      }
+      tira(svg, P, [
+        { pie: PIES[0], dibuja: function (gg, x, cy) { mini(gg, x, cy, 0, null, 98, 'AddBackward0'); } },
+        { pie: PIES[1], dibuja: function (gg, x, cy) { mini(gg, x, cy, 26, 'γ', 66, 'RMSNorm', true); } },
+        { pie: PIES[2], dibuja: function (gg, x, cy) { mini(gg, x, cy, 52, mv('W', 'qkvo', 14), 78, 'Attention', true); } },
+        { pie: PIES[3], dibuja: function (gg, x, cy) { mini(gg, x, cy, 26, 'E', 132, 'EmbeddingBackward0'); } }
+      ], 'borde punteado = varios grad_fn colapsados', [30, 180, 346, 550]);
+    }
+  });
+})();
+
+} catch (e) { console.error('opciones-d2.js', e); }
+/* opciones-d3.js */
+try {
+/* Notaciones para el grafo computacional: opciones 9 a 12.
+ *
+ * Cada opción dibuja el mismo grafo de referencia, la FFN SwiGLU de Llama 3.2 (1B):
+ *   FFN(x) = ( SiLU(x W) ⊙ (x V) ) W2
+ *   x [T, 2048] -> W, V (2048 -> 8192) -> SiLU solo en la rama W -> ⊙ -> W2 (8192 -> 2048) -> y [T, 2048]
+ * más una tira con el resto del sistema: suma/residual, RMSNorm, atención, embedding.
+ *
+ *    9 · Aristas tipadas     (einops / jaxtyping)
+ *   10 · Red de tensores     (Penrose)
+ *   11 · Alfabeto de glifos  (diagrama de bloques)
+ *   12 · Cintas de tensores  (Sankey)
+ *
+ * Contrato: window.NOTACIONES.push({ n, id, nombre, convencion, enfatiza, render(svg) })
+ * con svg de viewBox "0 0 760 460". Sin librerías ni fuentes externas.
+ */
+(function () {
+  'use strict';
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var SANS = '"Helvetica Neue", Arial, sans-serif';
+  var SERIF = 'Georgia, "Times New Roman", serif';
+  var MONO = '"SF Mono", Menlo, Consolas, monospace';
+  var NB = ' ';
+
+  /* ---------- utilidades compartidas por las cuatro láminas ---------- */
+
+  function el(parent, tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) {
+      if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k]);
+    }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  /* Texto por partes: cada parte puede cambiar fuente, color, cursiva o ser subíndice. */
+  function tx(parent, x, y, content, o) {
+    o = o || {};
+    var t = el(parent, 'text', {
+      x: x, y: y,
+      'font-family': o.font || SANS,
+      'font-size': o.size || 12,
+      fill: o.fill || '#000',
+      'text-anchor': o.anchor,
+      'font-weight': o.weight,
+      'font-style': o.italic ? 'italic' : null,
+      'letter-spacing': o.ls,
+      'class': o.cls
+    });
+    if (typeof content === 'string') { t.textContent = content; return t; }
+    var vuelta = 0;
+    content.forEach(function (p) {
+      if (typeof p === 'string') p = { t: p };
+      var dy = -vuelta;
+      vuelta = 0;
+      var a = {
+        'font-family': p.font, 'font-size': p.size, fill: p.fill, 'font-weight': p.weight,
+        'font-style': p.italic ? 'italic' : (p.roman ? 'normal' : null),
+        'letter-spacing': p.ls
+      };
+      if (p.sub) {
+        dy += 3.5; vuelta = 3.5;
+        a['font-size'] = p.size || 11;
+        a['font-style'] = 'normal';
+      }
+      if (dy) a.dy = dy;
+      el(t, 'tspan', a).textContent = p.t;
+    });
+    return t;
+  }
+
+  function lamina(svg, P) {
+    el(svg, 'rect', { x: 0.5, y: 0.5, width: 759, height: 459, rx: 16, fill: P.bg, stroke: P.borde, 'stroke-width': 1 });
+  }
+
+  function punta(defs, id, color, size) {
+    var m = el(defs, 'marker', {
+      id: id, viewBox: '0 0 10 10', refX: 9.2, refY: 5,
+      markerWidth: size || 7, markerHeight: size || 7,
+      orient: 'auto', markerUnits: 'userSpaceOnUse'
+    });
+    el(m, 'path', { d: 'M0.6,1.2 L9.6,5 L0.6,8.8 Z', fill: color });
+  }
+
+  /* Cabecera común: qué grafo es y su ecuación. */
+  function cabecera(svg, P) {
+    tx(svg, 30, 34, 'LLAMA 3.2 (1B)' + NB + NB + '·' + NB + NB + 'FEED-FORWARD SWIGLU',
+      { size: 11, fill: P.tenue, weight: 600, ls: 1.3 });
+    tx(svg, 30, 57, [
+      { t: 'FFN(' }, { t: 'x', italic: true }, { t: ')' + NB + '=' + NB + '(' + NB + 'SiLU(' },
+      { t: 'xW', italic: true }, { t: ')' + NB + '⊙' + NB }, { t: 'xV', italic: true },
+      { t: NB + ')' + NB }, { t: 'W', italic: true }, { t: '2', sub: true }
+    ], { font: SERIF, size: 15, fill: P.tinta });
+  }
+
+  /* Tira inferior: la raya, su rótulo y una nota opcional a la derecha. */
+  function tira(svg, P, titulo, nota) {
+    el(svg, 'line', { x1: 30, y1: 342.5, x2: 730, y2: 342.5, stroke: P.pelo, 'stroke-width': 1 });
+    tx(svg, 30, 361, titulo || 'EL RESTO DEL SISTEMA, EN ESTA NOTACIÓN', { size: 11, fill: P.tenue, weight: 600, ls: 1.3 });
+    if (nota) tx(svg, 730, 361, nota, { size: 11, fill: P.tenue, anchor: 'end' });
+  }
+
+  /* Rectángulo con radio distinto a cada lado (celdas de una pastilla partida). */
+  function celda(x, y, w, h, rl, rr) {
+    return 'M' + (x + rl) + ',' + y +
+      ' H' + (x + w - rr) + ' A' + rr + ',' + rr + ' 0 0 1 ' + (x + w) + ',' + (y + rr) +
+      ' V' + (y + h - rr) + ' A' + rr + ',' + rr + ' 0 0 1 ' + (x + w - rr) + ',' + (y + h) +
+      ' H' + (x + rl) + ' A' + rl + ',' + rl + ' 0 0 1 ' + x + ',' + (y + h - rl) +
+      ' V' + (y + rl) + ' A' + rl + ',' + rl + ' 0 0 1 ' + (x + rl) + ',' + y + ' Z';
+  }
+
+  window.NOTACIONES = window.NOTACIONES || [];
+
+  /* =====================================================================
+   * 9 · Aristas tipadas (einops / jaxtyping)
+   * El nodo es mínimo; la información viaja en la arista: una pastilla con
+   * la forma del tensor, una celda por dimensión y un color por nombre.
+   * ===================================================================== */
+  window.NOTACIONES.push({
+    n: 9,
+    id: 'aristas-tipadas',
+    nombre: 'Aristas tipadas',
+    convencion: 'Anotaciones de forma al estilo de einops y jaxtyping: cada arista declara su tipo, una celda por dimensión.',
+    enfatiza: 'Dónde cambia la forma del tensor: basta seguir el color de la pastilla para ver 2048 → 8192 → 2048.',
+    render: function (svg) {
+      var ID = 'aristas-tipadas';
+      var P = {
+        bg: '#FBFBF8', borde: '#E5E4DD', pelo: '#DFDED6',
+        tinta: '#1A1D23', tinta2: '#3D444E', tenue: '#69717D', linea: '#868E99',
+        T: '#0A7468', Tbg: '#D5EEE8',
+        d: '#3545B0', dbg: '#E0E4FA',
+        h: '#A9470F', hbg: '#FBE5D0'
+      };
+      var DIM = {
+        T: { t: 'T', c: P.T, bg: P.Tbg, w: 22 },
+        d: { t: '2048', c: P.d, bg: P.dbg, w: 42 },
+        h: { t: '8192', c: P.h, bg: P.hbg, w: 42 }
+      };
+      lamina(svg, P);
+      var defs = el(svg, 'defs', {});
+      punta(defs, ID + '-punta', P.linea, 7);
+      cabecera(svg, P);
+
+      /* Pastilla de tipo: una celda por dimensión, color fijo por nombre. */
+      function pastilla(g, cx, cy, dims, alto) {
+        var H = alto || 20, r = H / 2, sep = 1.5;
+        var W = (dims.length - 1) * sep;
+        dims.forEach(function (k) { W += DIM[k].w; });
+        var x = cx - W / 2;
+        el(g, 'rect', { x: x - 4, y: cy - r - 4, width: W + 8, height: H + 8, rx: r + 4, fill: P.bg });
+        dims.forEach(function (k, i) {
+          var D = DIM[k], pri = i === 0, ult = i === dims.length - 1;
+          el(g, 'path', { d: celda(x, cy - r, D.w, H, pri ? r : 2, ult ? r : 2), fill: D.bg });
+          var cxT = x + D.w / 2 + (dims.length > 1 ? (pri ? 1 : (ult ? -1 : 0)) : 0);
+          tx(g, cxT, cy + 4, D.t, { font: MONO, size: 11.5, weight: 600, fill: D.c, anchor: 'middle', cls: 'sobre' });
+          x += D.w + sep;
+        });
+      }
+
+      /* clave: relleno / hueco y los tres nombres de dimensión */
+      var kc = el(svg, 'g', {});
+      el(kc, 'circle', { cx: 520, cy: 30, r: 5, fill: P.tinta });
+      tx(kc, 531, 34, 'nodo con pesos', { size: 11, fill: P.tenue });
+      el(kc, 'circle', { cx: 636, cy: 30, r: 4.3, fill: P.bg, stroke: P.tinta, 'stroke-width': 1.4 });
+      tx(kc, 647, 34, 'nodo sin pesos', { size: 11, fill: P.tenue });
+      [['T', 432, 'posiciones'], ['d', 541, 'modelo'], ['h', 649, 'oculta']].forEach(function (k) {
+        var D = DIM[k[0]];
+        el(kc, 'path', { d: celda(k[1], 43, D.w, 16, 8, 8), fill: D.bg });
+        tx(kc, k[1] + D.w / 2, 55, D.t, { font: MONO, size: 11, weight: 600, fill: D.c, anchor: 'middle' });
+        tx(kc, k[1] + D.w + 6, 55, k[2], { size: 11, fill: P.tinta2 });
+      });
+
+      var g = el(svg, 'g', {});
+
+      function arista(d, sinPunta) {
+        el(g, 'path', {
+          'class': 'ar', d: d, fill: 'none', stroke: P.linea, 'stroke-width': 1.4,
+          'stroke-linecap': 'round', 'marker-end': sinPunta ? null : 'url(#' + ID + '-punta)'
+        });
+      }
+      /* Nodo con pesos: disco lleno con el nombre del parámetro. */
+      function lleno(cx, cy, r, partes, size) {
+        el(g, 'circle', { 'class': 'nd', cx: cx, cy: cy, r: r, fill: P.tinta });
+        tx(g, cx, cy + (size || 16) * 0.32, partes, { font: SERIF, size: size || 16, italic: true, fill: '#FFFFFF', anchor: 'middle' });
+      }
+      /* Nodo sin pesos: disco hueco con el símbolo de la operación dibujado. */
+      function hueco(cx, cy, r) {
+        el(g, 'circle', { 'class': 'nd', cx: cx, cy: cy, r: r, fill: '#FFFFFF', stroke: P.tinta, 'stroke-width': 1.5 });
+        return el(g, 'g', { transform: 'translate(' + cx + ',' + cy + ')' });
+      }
+      function pie(cx, y, s, anchor) {
+        tx(g, cx, y, s, { size: 11.5, fill: P.tenue, anchor: anchor || 'middle' });
+      }
+
+      var YA = 131, YM = 196, YB = 261, R = 16;
+
+      /* aristas (debajo de nodos y pastillas) */
+      arista('M52,' + YM + ' H148', true);
+      arista('M148,' + YM + ' V' + (YA + 12) + ' Q148,' + YA + ' 160,' + YA + ' H187');
+      arista('M148,' + YM + ' V' + (YB - 12) + ' Q148,' + YB + ' 160,' + YB + ' H187');
+      el(g, 'circle', { cx: 148, cy: YM, r: 2.8, fill: P.linea });
+      arista('M221,' + YA + ' H317');
+      arista('M351,' + YA + ' H453 Q465,' + YA + ' 465,' + (YA + 12) + ' V' + (YM - R - 2));
+      arista('M221,' + YB + ' H453 Q465,' + YB + ' 465,' + (YB - 12) + ' V' + (YM + R + 2));
+      arista('M481,' + YM + ' H577');
+      arista('M611,' + YM + ' H708');
+
+      /* pastillas de tipo, una por arista */
+      pastilla(g, 99, YM, ['T', 'd']);
+      pastilla(g, 269, YA, ['T', 'h']);
+      pastilla(g, 402, YA, ['T', 'h']);
+      pastilla(g, 269, YB, ['T', 'h']);
+      pastilla(g, 529, YM, ['T', 'h']);
+      pastilla(g, 660, YM, ['T', 'd']);
+
+      /* nodos */
+      lleno(205, YA, R, [{ t: 'W' }]);
+      lleno(205, YB, R, [{ t: 'V' }]);
+      lleno(595, YM, R, [{ t: 'W', size: 15 }, { t: '2', sub: true, size: 11 }], 15);
+      var s = hueco(335, YA, R);
+      el(s, 'path', { d: 'M-10.5,3.2 C-6,3.6 -3.2,5.2 0,3 S5.6,-2.6 9.6,-6.6', fill: 'none', stroke: P.tinta, 'stroke-width': 1.6, 'stroke-linecap': 'round' });
+      var m = hueco(465, YM, R);
+      el(m, 'circle', { cx: 0, cy: 0, r: 2.8, fill: P.tinta });
+
+      pie(205, YA + 33, 'Linear');
+      pie(205, YB + 33, 'Linear');
+      pie(335, YA + 33, 'SiLU');
+      pie(595, YM + 33, 'Linear');
+      pie(441, YM + 4, 'producto ⊙', 'end');
+
+      /* tensores con nombre */
+      tx(g, 38, YM + 5, 'x', { font: SERIF, size: 17, italic: true, fill: P.tinta, anchor: 'middle' });
+      tx(g, 721, YM + 5, 'y', { font: SERIF, size: 17, italic: true, fill: P.tinta, anchor: 'middle' });
+      tx(g, 529, YM - 19, 'h', { font: SERIF, size: 15, italic: true, fill: P.tinta2, anchor: 'middle' });
+
+      /* ---- tira: el resto del sistema ---- */
+      tira(svg, P, null, 'el tipo de salida va siempre en la arista');
+      var Y = 398, r = 12;
+      var t = el(svg, 'g', {});
+      function ar2(d) {
+        el(t, 'path', { 'class': 'ar', d: d, fill: 'none', stroke: P.linea, 'stroke-width': 1.4, 'stroke-linecap': 'round', 'marker-end': 'url(#' + ID + '-punta)' });
+      }
+      function disco(cx, lleno_) {
+        el(t, 'circle', { 'class': 'nd', cx: cx, cy: Y, r: r, fill: lleno_ ? P.tinta : '#FFFFFF', stroke: P.tinta, 'stroke-width': 1.5 });
+      }
+      function letra(cx, s2) {
+        tx(t, cx, Y + 4.6, s2, { font: SERIF, size: 14, italic: true, fill: '#FFFFFF', anchor: 'middle' });
+      }
+      var x0;
+
+      /* suma / residual: dos aristas del mismo tipo entran, una sale */
+      x0 = 30;
+      ar2('M' + x0 + ',' + (Y - 13) + ' C' + (x0 + 16) + ',' + (Y - 13) + ' ' + (x0 + 16) + ',' + (Y - 4.5) + ' ' + (x0 + 33.4) + ',' + (Y - 4.5));
+      ar2('M' + x0 + ',' + (Y + 13) + ' C' + (x0 + 16) + ',' + (Y + 13) + ' ' + (x0 + 16) + ',' + (Y + 4.5) + ' ' + (x0 + 33.4) + ',' + (Y + 4.5));
+      ar2('M' + (x0 + 58) + ',' + Y + ' H' + (x0 + 150));
+      pastilla(t, x0 + 103, Y, ['T', 'd']);
+      disco(x0 + 46, false);
+      el(t, 'path', { d: 'M' + (x0 + 40) + ',' + Y + ' H' + (x0 + 52) + ' M' + (x0 + 46) + ',' + (Y - 6) + ' V' + (Y + 6), stroke: P.tinta, 'stroke-width': 1.6, 'stroke-linecap': 'round', fill: 'none' });
+
+      /* RMSNorm: disco lleno (tiene ganancia) con las barras de norma */
+      x0 = 206;
+      ar2('M' + x0 + ',' + Y + ' H' + (x0 + 20));
+      ar2('M' + (x0 + 46) + ',' + Y + ' H' + (x0 + 138));
+      pastilla(t, x0 + 91, Y, ['T', 'd']);
+      disco(x0 + 34, true);
+      el(t, 'path', {
+        d: 'M' + (x0 + 27.2) + ',' + (Y - 5.5) + ' v11 M' + (x0 + 30) + ',' + (Y - 5.5) + ' v11 M' + (x0 + 38) + ',' + (Y - 5.5) + ' v11 M' + (x0 + 40.8) + ',' + (Y - 5.5) + ' v11',
+        stroke: '#FFFFFF', 'stroke-width': 1.3, 'stroke-linecap': 'round', fill: 'none'
+      });
+      el(t, 'circle', { cx: x0 + 34, cy: Y, r: 1.5, fill: '#FFFFFF' });
+
+      /* atención */
+      x0 = 382;
+      ar2('M' + x0 + ',' + Y + ' H' + (x0 + 20));
+      ar2('M' + (x0 + 46) + ',' + Y + ' H' + (x0 + 138));
+      pastilla(t, x0 + 91, Y, ['T', 'd']);
+      disco(x0 + 34, true);
+      letra(x0 + 34, 'A');
+
+      /* embedding: [T] entra, [T, 2048] sale */
+      x0 = 558;
+      pastilla(t, x0 + 11, Y, ['T']);
+      ar2('M' + (x0 + 26) + ',' + Y + ' H' + (x0 + 44));
+      ar2('M' + (x0 + 70) + ',' + Y + ' H' + (x0 + 164));
+      pastilla(t, x0 + 116, Y, ['T', 'd']);
+      disco(x0 + 58, true);
+      letra(x0 + 58, 'E');
+
+      ['suma / residual', 'normalización (RMSNorm)', 'atención', 'embedding: de ids a vectores'].forEach(function (s2, i) {
+        tx(svg, 30 + i * 176, 443, s2, { size: 11.5, fill: P.tinta2 });
+      });
+    }
+  });
+
+  /* =====================================================================
+   * 10 · Red de tensores (Penrose)
+   * Nodo = tensor, pata = índice, patas unidas = contracción. Lo que no es
+   * multilineal (SiLU, norma) se dibuja como una cápsula sobre la pata.
+   * ===================================================================== */
+  window.NOTACIONES.push({
+    n: 10,
+    id: 'red-tensores',
+    nombre: 'Red de tensores',
+    convencion: 'Notación gráfica de Penrose, la de las redes de tensores en física: nodo = tensor, pata = índice, patas unidas = contracción.',
+    enfatiza: 'Qué índices se contraen y cuáles quedan libres: la forma del resultado se lee en las patas sueltas.',
+    render: function (svg) {
+      var P = {
+        bg: '#0F141B', borde: '#232C38', pelo: '#28323F',
+        tinta: '#E9EDF2', tinta2: '#B7C1CD', tenue: '#8A96A5',
+        nodo: '#18212C',
+        t: '#A7B2C0', d: '#4CC9B0', h: '#F0B45B'
+      };
+      lamina(svg, P);
+      cabecera(svg, P);
+
+      /* clave */
+      tx(svg, 730, 34, 'nodo = tensor · pata = índice · patas unidas = contracción', { size: 11, fill: P.tenue, anchor: 'end' });
+      var k = el(svg, 'g', {});
+      el(k, 'circle', { cx: 451, cy: 50, r: 5, fill: P.nodo, stroke: P.tinta, 'stroke-width': 1.4 });
+      tx(k, 461, 54, 'dato', { size: 11, fill: P.tinta2 });
+      el(k, 'rect', { x: 501, y: 45, width: 10, height: 10, rx: 2, fill: P.tinta });
+      tx(k, 517, 54, 'parámetro', { size: 11, fill: P.tinta2 });
+      el(k, 'circle', { cx: 591, cy: 50, r: 3.6, fill: P.tinta });
+      tx(k, 600, 54, 'copia δ', { size: 11, fill: P.tinta2 });
+      el(k, 'rect', { x: 657, y: 45, width: 18, height: 10, rx: 5, fill: 'none', stroke: P.tinta, 'stroke-width': 1.3, 'stroke-dasharray': '3 2' });
+      tx(k, 681, 54, 'no lineal', { size: 11, fill: P.tinta2 });
+
+      var g = el(svg, 'g', {});
+      function pata(d, color, grupo) {
+        el(grupo || g, 'path', { 'class': 'ar', d: d, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linecap': 'round' });
+      }
+      /* rótulo de pata: nombre del índice arriba, tamaño abajo */
+      function rot(x, y, nombre, dim, color) {
+        tx(g, x, y - 9, nombre, { font: SERIF, size: 14, italic: true, fill: color, anchor: 'middle' });
+        if (dim) tx(g, x, y + 19, dim, { font: MONO, size: 11, fill: P.tenue, anchor: 'middle' });
+      }
+      function dato(grupo, cx, cy, r, s, size) {
+        el(grupo, 'circle', { 'class': 'nd', cx: cx, cy: cy, r: r, fill: P.nodo, stroke: P.tinta, 'stroke-width': 1.5 });
+        tx(grupo, cx, cy + (size || 16) * 0.3, s, { font: SERIF, size: size || 16, italic: true, fill: P.tinta, anchor: 'middle' });
+      }
+      function param(grupo, cx, cy, a, partes, size) {
+        el(grupo, 'rect', { 'class': 'nd', x: cx - a, y: cy - a, width: 2 * a, height: 2 * a, rx: a > 14 ? 5 : 3.5, fill: P.tinta });
+        tx(grupo, cx, cy + (size || 16) * 0.32, partes, { font: SERIF, size: size || 16, italic: true, fill: P.bg, anchor: 'middle' });
+      }
+      function copia(grupo, cx, cy, r) {
+        el(grupo, 'circle', { cx: cx, cy: cy, r: r || 5, fill: P.tinta });
+      }
+      function capsula(grupo, cx, cy, w, h, s) {
+        el(grupo, 'rect', { 'class': 'nd', x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: h / 2, fill: P.bg, stroke: P.tinta, 'stroke-width': 1.4, 'stroke-dasharray': '4 3' });
+        tx(grupo, cx, cy + 4, s, { size: 11.5, weight: 600, fill: P.tinta, anchor: 'middle' });
+      }
+
+      var YA = 143, YM = 200, YB = 257, YN = 309;
+
+      /* patas */
+      pata('M44,' + YM + ' H100', P.t);
+      pata('M100,' + YM + ' C132,' + YM + ' 128,' + YA + ' 161,' + YA, P.t);
+      pata('M100,' + YM + ' C132,' + YM + ' 128,' + YB + ' 161,' + YB, P.t);
+      pata('M195,' + YA + ' H268', P.d);
+      pata('M195,' + YB + ' H268', P.d);
+      pata('M302,' + YA + ' H366', P.h);
+      pata('M424,' + YA + ' H444 C478,' + YA + ' 474,' + YM + ' 505,' + YM, P.h);
+      pata('M302,' + YB + ' H444 C478,' + YB + ' 474,' + YM + ' 505,' + YM, P.h);
+      pata('M505,' + YM + ' H573', P.h);
+      pata('M607,' + YM + ' H690', P.d);
+
+      /* rótulos de pata */
+      rot(68, YM, 't', 'T', P.t);
+      rot(231, YA, 'i', '2048', P.d);
+      rot(231, YB, 'i′', '2048', P.d);
+      rot(334, YA, 'j', '8192', P.h);
+      rot(334, YB, 'j', '8192', P.h);
+      rot(545, YM, 'j', '8192', P.h);
+      rot(650, YM, 'k', '2048', P.d);
+
+      /* nodos */
+      copia(g, 100, YM);
+      copia(g, 505, YM);
+      dato(g, 178, YA, 17, 'x');
+      dato(g, 178, YB, 17, 'x');
+      param(g, 285, YA, 17, [{ t: 'W' }]);
+      param(g, 285, YB, 17, [{ t: 'V' }]);
+      param(g, 590, YM, 17, [{ t: 'W', size: 15 }, { t: '2', sub: true, size: 11 }], 15);
+      capsula(g, 395, YA, 58, 26, 'SiLU');
+
+      /* anotaciones */
+      tx(g, 505, YM - 14, '⊙', { font: SERIF, size: 15, fill: P.tinta, anchor: 'middle' });
+      tx(g, 178, YM + 4, 'la misma x', { size: 11, fill: P.tenue, anchor: 'middle', italic: true });
+      tx(g, 395, YA - 31, 'no lineal: va sobre la pata, no es un tensor', { size: 11, fill: P.tenue, anchor: 'middle' });
+
+      /* lo que queda: las patas libres son la forma del resultado */
+      var n = el(svg, 'g', {});
+      pata('M44,' + YN + ' H62', P.t, n);
+      pata('M86,' + YN + ' H104', P.d, n);
+      dato(n, 74, YN, 12, 'y', 14);
+      tx(n, 116, YN + 4, [
+        { t: 'quedan libres ' }, { t: 't', font: SERIF, italic: true, size: 13, fill: P.t }, { t: ' y ' },
+        { t: 'k', font: SERIF, italic: true, size: 13, fill: P.d }, { t: ': la red entera es ' },
+        { t: 'y', font: SERIF, italic: true, size: 13, fill: P.tinta }, { t: ' ' + NB },
+        { t: '[T, 2048]', font: MONO, size: 11, fill: P.tinta }
+      ], { size: 11.5, fill: P.tinta2 });
+
+      /* ---- tira ---- */
+      tira(svg, P, null, 'una pata por índice, siempre');
+      var Y = 400, t = el(svg, 'g', {}), x0;
+      function ix(x, s, color) {
+        tx(t, x, Y - 8, s, { font: SERIF, size: 12.5, italic: true, fill: color, anchor: 'middle' });
+      }
+
+      /* suma: dos redes lado a lado con un + entre ellas */
+      x0 = 30;
+      pata('M' + (x0 + 23) + ',' + Y + ' H' + (x0 + 49), P.d, t);
+      dato(t, x0 + 12, Y, 11, 'a', 13);
+      tx(t, x0 + 66, Y + 5, '+', { font: SERIF, size: 16, fill: P.tinta, anchor: 'middle' });
+      pata('M' + (x0 + 105) + ',' + Y + ' H' + (x0 + 131), P.d, t);
+      dato(t, x0 + 94, Y, 11, 'b', 13);
+
+      /* RMSNorm: otra función no lineal, otra cápsula sobre la pata */
+      x0 = 206;
+      pata('M' + x0 + ',' + Y + ' H' + (x0 + 26), P.d, t);
+      pata('M' + (x0 + 76) + ',' + Y + ' H' + (x0 + 102), P.d, t);
+      capsula(t, x0 + 51, Y, 50, 22, 'RMS');
+
+      /* atención: A tiene dos patas de secuencia; una se contrae con x */
+      x0 = 382;
+      pata('M' + x0 + ',' + Y + ' H' + (x0 + 24), P.t, t);
+      pata('M' + (x0 + 46) + ',' + Y + ' H' + (x0 + 80), P.t, t);
+      pata('M' + (x0 + 102) + ',' + Y + ' H' + (x0 + 128), P.d, t);
+      param(t, x0 + 35, Y, 11, 'A', 13);
+      dato(t, x0 + 91, Y, 11, 'x', 13);
+      ix(x0 + 11, 't', P.t);
+      ix(x0 + 63, 's', P.t);
+      ix(x0 + 116, 'i', P.d);
+
+      /* embedding: un one-hot contraído con E por la pata de vocabulario */
+      x0 = 558;
+      pata('M' + (x0 + 14) + ',' + Y + ' H' + (x0 + 50), P.t, t);
+      pata('M' + (x0 + 72) + ',' + Y + ' H' + (x0 + 100), P.d, t);
+      el(t, 'path', { d: 'M' + x0 + ',' + (Y - 8) + ' L' + (x0 + 14) + ',' + Y + ' L' + x0 + ',' + (Y + 8) + ' Z', fill: P.nodo, stroke: P.tinta, 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+      param(t, x0 + 61, Y, 11, 'E', 13);
+      ix(x0 + 32, 'v', P.t);
+      ix(x0 + 87, 'i', P.d);
+
+      ['suma: dos redes y un +', 'RMSNorm: otra cápsula', 'atención: A con dos patas T', 'embedding: one-hot · E'].forEach(function (s, i) {
+        tx(svg, 30 + i * 176, 443, s, { size: 11.5, fill: P.tinta2 });
+      });
+    }
+  });
+
+  /* =====================================================================
+   * 11 · Alfabeto de glifos (diagrama de bloques)
+   * Una forma fija por tipo de componente y una marca de una letra.
+   * ===================================================================== */
+  window.NOTACIONES.push({
+    n: 11,
+    id: 'alfabeto-glifos',
+    nombre: 'Alfabeto de glifos',
+    convencion: 'Símbolos de diagrama de bloques, como los de un esquema electrónico: una forma fija por tipo de componente.',
+    enfatiza: 'El tipo de cada componente de un vistazo, incluso en miniatura: la forma dice qué es y la letra dice cuál.',
+    render: function (svg) {
+      var ID = 'alfabeto-glifos';
+      var P = {
+        bg: '#F5F1E8', borde: '#E4DCCB', pelo: '#DDD5C3',
+        tinta: '#23211D', tinta2: '#48443C', tenue: '#756F63', linea: '#8B8476',
+        pesos: '#27478A', nolin: '#C2472C', norma: '#2B6E5C', arit: '#34322D'
+      };
+      lamina(svg, P);
+      var defs = el(svg, 'defs', {});
+      punta(defs, ID + '-punta', P.linea, 7);
+      cabecera(svg, P);
+
+      /* clave */
+      tx(svg, 730, 34, 'forma = tipo de componente · letra = cuál', { size: 11, fill: P.tenue, anchor: 'end' });
+      [['pesos', P.pesos, 446], ['no lineal', P.nolin, 510], ['norma', P.norma, 592], ['aritmética', P.arit, 660]].forEach(function (c) {
+        el(svg, 'rect', { x: c[2], y: 45, width: 9, height: 9, rx: 2, fill: c[1] });
+        tx(svg, c[2] + 14, 54, c[0], { size: 11, fill: P.tinta2 });
+      });
+
+      /* ---- el alfabeto: cada glifo se dibuja centrado en (0,0) a escala k ---- */
+      function marca(q, s) {
+        tx(q, 0, 5, s, { size: 14, weight: 700, fill: '#FFFFFF', anchor: 'middle' });
+      }
+      var GLIFO = {
+        linear: function (q) {
+          el(q, 'rect', { 'class': 'nd', x: -17, y: -17, width: 34, height: 34, rx: 4.5, fill: P.pesos });
+          marca(q, 'L');
+        },
+        act: function (q, letra) {
+          el(q, 'circle', { 'class': 'nd', cx: 0, cy: 0, r: 18, fill: P.nolin });
+          marca(q, letra || 'S');
+        },
+        mul: function (q) {
+          el(q, 'path', { 'class': 'nd', d: 'M0,-21 L21,0 L0,21 L-21,0 Z', fill: P.arit, stroke: P.arit, 'stroke-width': 2, 'stroke-linejoin': 'round' });
+          el(q, 'circle', { cx: 0, cy: 0, r: 6.2, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 1.6 });
+          el(q, 'circle', { cx: 0, cy: 0, r: 1.7, fill: '#FFFFFF' });
+        },
+        suma: function (q) {
+          el(q, 'path', { 'class': 'nd', d: 'M0,-21 L21,0 L0,21 L-21,0 Z', fill: P.arit, stroke: P.arit, 'stroke-width': 2, 'stroke-linejoin': 'round' });
+          el(q, 'path', { d: 'M-7,0 H7 M0,-7 V7', stroke: '#FFFFFF', 'stroke-width': 1.9, 'stroke-linecap': 'round', fill: 'none' });
+        },
+        norma: function (q) {
+          el(q, 'path', { 'class': 'nd', d: 'M-21,0 L-10.5,-18 L10.5,-18 L21,0 L10.5,18 L-10.5,18 Z', fill: P.norma, stroke: P.norma, 'stroke-width': 2, 'stroke-linejoin': 'round' });
+          marca(q, 'N');
+        },
+        atencion: function (q) {
+          el(q, 'path', { 'class': 'nd', d: 'M-27,0 Q0,-25 27,0 Q0,25 -27,0 Z', fill: P.pesos, stroke: P.pesos, 'stroke-width': 2, 'stroke-linejoin': 'round' });
+          marca(q, 'A');
+        },
+        embedding: function (q) {
+          el(q, 'rect', { 'class': 'nd', x: -26, y: -15, width: 52, height: 30, rx: 15, fill: P.pesos });
+          marca(q, 'E');
+        }
+      };
+      function glifo(padre, tipo, cx, cy, k, extra) {
+        var q = el(padre, 'g', { transform: 'translate(' + cx + ',' + cy + ')' + (k && k !== 1 ? ' scale(' + k + ')' : '') });
+        GLIFO[tipo](q, extra);
+        return q;
+      }
+
+      var g = el(svg, 'g', {});
+      function arista(d, sinPunta) {
+        el(g, 'path', {
+          'class': 'ar', d: d, fill: 'none', stroke: P.linea, 'stroke-width': 1.4,
+          'stroke-linecap': 'round', 'marker-end': sinPunta ? null : 'url(#' + ID + '-punta)'
+        });
+      }
+      function forma(cx, y, s) {
+        tx(g, cx, y, s, { font: MONO, size: 11, fill: P.tenue, anchor: 'middle' });
+      }
+      function nombre(cx, y, partes) {
+        tx(g, cx, y, partes, { font: SERIF, size: 15, italic: true, fill: P.tinta, anchor: 'middle' });
+      }
+
+      var YA = 147, YM = 212, YB = 277;
+      var XF = 132, XL = 216, XS = 346, XM = 456, XW = 576;
+
+      arista('M52,' + YM + ' H' + XF, true);
+      arista('M' + XF + ',' + YM + ' V' + (YA + 12) + ' Q' + XF + ',' + YA + ' ' + (XF + 12) + ',' + YA + ' H' + (XL - 19));
+      arista('M' + XF + ',' + YM + ' V' + (YB - 12) + ' Q' + XF + ',' + YB + ' ' + (XF + 12) + ',' + YB + ' H' + (XL - 19));
+      el(g, 'circle', { cx: XF, cy: YM, r: 2.8, fill: P.linea });
+      arista('M' + (XL + 17) + ',' + YA + ' H' + (XS - 20));
+      arista('M' + (XS + 18) + ',' + YA + ' H' + (XM - 12) + ' Q' + XM + ',' + YA + ' ' + XM + ',' + (YA + 12) + ' V' + (YM - 24));
+      arista('M' + (XL + 17) + ',' + YB + ' H' + (XM - 12) + ' Q' + XM + ',' + YB + ' ' + XM + ',' + (YB - 12) + ' V' + (YM + 24));
+      arista('M' + (XM + 22) + ',' + YM + ' H' + (XW - 19));
+      arista('M' + (XW + 17) + ',' + YM + ' H704');
+
+      glifo(g, 'linear', XL, YA);
+      glifo(g, 'linear', XL, YB);
+      glifo(g, 'act', XS, YA);
+      glifo(g, 'mul', XM, YM);
+      glifo(g, 'linear', XW, YM);
+
+      /* nombres de parámetros y de funciones */
+      nombre(XL, YA - 26, [{ t: 'W' }]);
+      nombre(XL, YB - 26, [{ t: 'V' }]);
+      nombre(XW, YM - 26, [{ t: 'W' }, { t: '2', sub: true }]);
+      tx(g, XS, YA + 35, 'SiLU', { size: 11.5, fill: P.tinta2, anchor: 'middle', weight: 600 });
+
+      /* tensores: aristas con su forma */
+      tx(g, 38, YM + 5, 'x', { font: SERIF, size: 17, italic: true, fill: P.tinta, anchor: 'middle' });
+      tx(g, 718, YM + 5, 'y', { font: SERIF, size: 17, italic: true, fill: P.tinta, anchor: 'middle' });
+      forma(91, YM - 9, '[T, 2048]');
+      forma((XL + 17 + XS - 20) / 2, YA - 9, '[T, 8192]');
+      forma(403, YA - 9, '[T, 8192]');
+      forma((XL + 17 + XS - 20) / 2, YB - 9, '[T, 8192]');
+      forma(517, YM - 9, '[T, 8192]');
+      tx(g, 517, YM + 20, 'h', { font: SERIF, size: 15, italic: true, fill: P.tinta2, anchor: 'middle' });
+      forma(649, YM - 9, '[T, 2048]');
+
+      /* ---- tira: el alfabeto completo ---- */
+      el(svg, 'line', { x1: 30, y1: 342.5, x2: 730, y2: 342.5, stroke: P.pelo, 'stroke-width': 1 });
+      tx(svg, 30, 361, 'EL ALFABETO: EN ESTE GRAFO', { size: 11, fill: P.tenue, weight: 600, ls: 1.3 });
+      tx(svg, 330, 361, 'EL RESTO DEL SISTEMA', { size: 11, fill: P.tenue, weight: 600, ls: 1.3 });
+      el(svg, 'line', { x1: 310.5, y1: 352, x2: 310.5, y2: 446, stroke: P.pelo, 'stroke-width': 1 });
+      var t = el(svg, 'g', {});
+      [
+        ['linear', 56, 'Linear'], ['act', 152, 'activación (SiLU)'], ['mul', 252, 'producto ⊙'],
+        ['suma', 374, 'suma / residual'], ['norma', 478, 'RMSNorm'], ['atencion', 580, 'atención'], ['embedding', 682, 'embedding']
+      ].forEach(function (c) {
+        glifo(t, c[0], c[1], 400, 0.82);
+        tx(t, c[1], 443, c[2], { size: 11.5, fill: P.tinta2, anchor: 'middle' });
+      });
+    }
+  });
+
+  /* =====================================================================
+   * 12 · Cintas de tensores (Sankey)
+   * El ancho de la cinta es la última dimensión del tensor, a escala
+   * (2048 = 14 px, 8192 = 56 px). Las operaciones son puertas delgadas.
+   * ===================================================================== */
+  window.NOTACIONES.push({
+    n: 12,
+    id: 'cintas-tensores',
+    nombre: 'Cintas de tensores',
+    convencion: 'Diagramas de Sankey y los bloques de ancho proporcional de las figuras de U-Net: el grosor es la magnitud que fluye.',
+    enfatiza: 'Cuánto se ensancha y se estrecha la representación: la expansión 4× del FFN se ve sin leer un solo número.',
+    render: function (svg) {
+      var P = {
+        bg: '#EEF1F3', borde: '#DAE0E5', pelo: '#D2D9DF',
+        tinta: '#17212B', tinta2: '#394651', tenue: '#63717F',
+        cinta: '#2A7483', acento: '#D9731F'
+      };
+      var A = 14, B = 56; /* 2048 y 8192, a la misma escala */
+      lamina(svg, P);
+      cabecera(svg, P);
+
+      /* clave: la escala */
+      tx(svg, 730, 34, 'ancho de la cinta = dimensión, a escala · puerta = operación', { size: 11, fill: P.tenue, anchor: 'end' });
+      var k = el(svg, 'g', {});
+      tx(k, 541, 54, '2048', { font: MONO, size: 11, fill: P.tinta2 });
+      el(k, 'rect', { x: 575, y: 47, width: A, height: 6, fill: P.cinta });
+      tx(k, 617, 54, '8192', { font: MONO, size: 11, fill: P.tinta2 });
+      el(k, 'rect', { x: 651, y: 47, width: B, height: 6, fill: P.cinta });
+      tx(k, 730, 54, '4×', { size: 11, fill: P.tenue, anchor: 'end' });
+
+      var g = el(svg, 'g', {});
+      /* cinta = trazo grueso; el halo del color del fondo separa las cintas apiladas */
+      function cinta(grupo, d, w, halo) {
+        if (halo) el(grupo, 'path', { d: d, fill: 'none', stroke: P.bg, 'stroke-width': w + 3 });
+        el(grupo, 'path', { d: d, fill: 'none', stroke: P.cinta, 'stroke-width': w });
+      }
+      /* puerta = barra delgada que cruza la cinta */
+      function puerta(grupo, x, y0, y1, estilo) {
+        var a = { x: x - 2.5, y: y0, width: 5, height: y1 - y0, rx: 2.5 };
+        if (estilo === 'acento') a.fill = P.acento;
+        else if (estilo === 'hueca') { a.x = x - 3; a.width = 6; a.rx = 3; a.fill = P.bg; a.stroke = P.tinta; a['stroke-width'] = 1.5; }
+        else a.fill = P.tinta;
+        el(grupo, 'rect', a);
+      }
+      function insignia(grupo, cx, cy, r) {
+        el(grupo, 'circle', { cx: cx, cy: cy, r: r, fill: '#FFFFFF', stroke: P.tinta, 'stroke-width': 1.5 });
+      }
+      function rotulo(x, y, tipo, partes, color) {
+        var c = [{ t: tipo, weight: 600, fill: color || P.tinta }];
+        if (partes) c = c.concat([{ t: NB + NB }], partes);
+        tx(g, x, y, c, { size: 11.5, fill: P.tinta, anchor: 'middle' });
+      }
+
+      var YM = 200, YA = 135, YB = 265;
+      var XW = 230, XS = 345, XP = 500, XO = 610;
+
+      /* cintas */
+      cinta(g, 'M58,' + YM + ' H150 C190,' + YM + ' 186,' + YB + ' ' + (XW - 1) + ',' + YB, A);
+      cinta(g, 'M58,' + YM + ' H150 C190,' + YM + ' 186,' + YA + ' ' + (XW - 1) + ',' + YA, A);
+      cinta(g, 'M' + XW + ',' + YB + ' H400 C452,' + YB + ' 446,' + (YM + B / 2) + ' ' + XP + ',' + (YM + B / 2), B);
+      cinta(g, 'M' + XW + ',' + YA + ' H400 C452,' + YA + ' 446,' + (YM - B / 2) + ' ' + XP + ',' + (YM - B / 2), B, true);
+      cinta(g, 'M' + XP + ',' + YM + ' H' + XO, B);
+      cinta(g, 'M' + XO + ',' + YM + ' H704', A);
+
+      /* puertas */
+      puerta(g, XW, YA - B / 2 - 7, YA + B / 2 + 7);
+      puerta(g, XW, YB - B / 2 - 7, YB + B / 2 + 7);
+      puerta(g, XS, YA - B / 2 - 7, YA + B / 2 + 7, 'acento');
+      puerta(g, XP, YM - B - 7, YM + B + 7);
+      puerta(g, XO, YM - B / 2 - 7, YM + B / 2 + 7);
+      insignia(g, XP, YM, 11);
+      el(g, 'circle', { cx: XP, cy: YM, r: 5.6, fill: 'none', stroke: P.tinta, 'stroke-width': 1.4 });
+      el(g, 'circle', { cx: XP, cy: YM, r: 1.6, fill: P.tinta });
+
+      /* rótulos de puerta */
+      var vW = [{ t: 'W', font: SERIF, italic: true, size: 15 }];
+      var vV = [{ t: 'V', font: SERIF, italic: true, size: 15 }];
+      var vW2 = [{ t: 'W', font: SERIF, italic: true, size: 15 }, { t: '2', sub: true, font: SERIF }];
+      rotulo(XW, YA - B / 2 - 17, 'Linear', vW);
+      rotulo(XS, YA - B / 2 - 17, 'SiLU', null, '#A9540F');
+      rotulo(XW, YB + B / 2 + 24, 'Linear', vV);
+      rotulo(XO, YM - B / 2 - 17, 'Linear', vW2);
+
+      /* formas: sobre la cinta fina, dentro de la ancha */
+      function fuera(x, y, s) { tx(g, x, y, s, { font: MONO, size: 11, fill: P.tinta2, anchor: 'middle' }); }
+      function dentro(x, y, s) { tx(g, x, y, s, { font: MONO, size: 11.5, weight: 600, fill: '#FFFFFF', anchor: 'middle' }); }
+      fuera(103, YM - 14, '[T, 2048]');
+      dentro((XW + XS) / 2, YA + 4, '[T, 8192]');
+      dentro((XW + XS) / 2, YB + 4, '[T, 8192]');
+      tx(g, 522, YM + 5, 'h', { font: SERIF, size: 15, italic: true, fill: '#FFFFFF', anchor: 'middle' });
+      dentro(567, YM + 4, '[T, 8192]');
+      fuera(658, YM - 14, '[T, 2048]');
+      tx(g, 42, YM + 5, 'x', { font: SERIF, size: 17, italic: true, fill: P.tinta, anchor: 'middle' });
+      tx(g, 719, YM + 5, 'y', { font: SERIF, size: 17, italic: true, fill: P.tinta, anchor: 'middle' });
+      /* en un Sankey la bifurcación reparte; aquí cada rama recibe x entera */
+      tx(g, 252, YM + 4, 'la bifurcación copia, no reparte', { size: 11, fill: P.tenue, italic: true });
+
+      /* ---- tira ---- */
+      tira(svg, P, null, 'la puerta marca dónde cambia el ancho');
+      var Y = 400, t = el(svg, 'g', {}), x0;
+
+      /* suma / residual: la cinta del atajo se apila en la puerta + y sale una sola */
+      x0 = 30;
+      cinta(t, 'M' + x0 + ',' + (Y + 7) + ' H' + (x0 + 96), A);
+      cinta(t, 'M' + x0 + ',' + (Y + 7) + ' H' + (x0 + 8) + ' C' + (x0 + 26) + ',' + (Y + 7) + ' ' + (x0 + 20) + ',' + (Y - 17) + ' ' + (x0 + 40) + ',' + (Y - 17) +
+        ' H' + (x0 + 58) + ' C' + (x0 + 80) + ',' + (Y - 17) + ' ' + (x0 + 74) + ',' + (Y - 7) + ' ' + (x0 + 96) + ',' + (Y - 7), A, true);
+      cinta(t, 'M' + (x0 + 96) + ',' + Y + ' H' + (x0 + 140), A);
+      el(t, 'rect', { x: x0 + 47.5, y: Y - 5, width: 5, height: 24, rx: 2.5, fill: P.tenue });
+      puerta(t, x0 + 96, Y - 20, Y + 20);
+      insignia(t, x0 + 96, Y, 8.5);
+      el(t, 'path', { d: 'M' + (x0 + 91.5) + ',' + Y + ' h9 M' + (x0 + 96) + ',' + (Y - 4.5) + ' v9', stroke: P.tinta, 'stroke-width': 1.5, 'stroke-linecap': 'round', fill: 'none' });
+
+      /* RMSNorm: puerta hueca, el ancho no cambia */
+      x0 = 206;
+      cinta(t, 'M' + x0 + ',' + Y + ' H' + (x0 + 110), A);
+      puerta(t, x0 + 55, Y - 14, Y + 14, 'hueca');
+
+      /* atención: entre dos puertas, cada posición mira a las demás */
+      x0 = 382;
+      cinta(t, 'M' + x0 + ',' + Y + ' H' + (x0 + 38), A);
+      cinta(t, 'M' + (x0 + 78) + ',' + Y + ' H' + (x0 + 116), A);
+      [-12, 0, 12].forEach(function (a) {
+        [-12, 0, 12].forEach(function (b) {
+          el(t, 'line', { x1: x0 + 40, y1: Y + a, x2: x0 + 76, y2: Y + b, stroke: P.cinta, 'stroke-width': 1.1 });
+        });
+      });
+      puerta(t, x0 + 38, Y - 19, Y + 19);
+      puerta(t, x0 + 78, Y - 19, Y + 19);
+
+      /* embedding: un id por posición (hilo) se convierte en una cinta de 2048 */
+      x0 = 558;
+      el(t, 'line', { x1: x0, y1: Y, x2: x0 + 50, y2: Y, stroke: P.cinta, 'stroke-width': 1.6 });
+      cinta(t, 'M' + (x0 + 50) + ',' + Y + ' H' + (x0 + 116), A);
+      puerta(t, x0 + 50, Y - 14, Y + 14);
+      tx(t, x0 + 23, Y - 8, '[T]', { font: MONO, size: 11, fill: P.tinta2, anchor: 'middle' });
+
+      ['suma / residual', 'normalización (RMSNorm)', 'atención', 'embedding: de ids a vectores'].forEach(function (s, i) {
+        tx(svg, 30 + i * 176, 443, s, { size: 11.5, fill: P.tinta2 });
+      });
+    }
+  });
+})();
+
+} catch (e) { console.error('opciones-d3.js', e); }
+</script>
+<script>
+(function () {
+  "use strict";
+  var ELEGIDAS = [1, 2, 3, 4, 5, 7, 8, 9, 11, 12];
+  var RECOMENDADA = 3;
+  var NS = "http://www.w3.org/2000/svg";
+  var KEY = "notacion-elegida";
+  var todas = window.NOTACIONES || [];
+  var ops = ELEGIDAS.map(function (n) { return todas.filter(function (o) { return o.n === n; })[0]; }).filter(Boolean);
+  var lista = document.getElementById("lista"), indice = document.getElementById("indice");
+
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function leer() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function guardar(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* sin almacenamiento: la elección vale mientras la página esté abierta */ } }
+
+  var cards = [];
+
+  function alternar(card, ev) {
+    if (card.classList.contains("sin-zoom")) return;
+    var lam = card.querySelector(".lamina"), svg = lam.querySelector("svg"), btn = card.querySelector(".zoom");
+    var amp = !lam.classList.contains("amp");
+    var fx = 0, px = 0;
+    if (ev && typeof ev.clientX === "number" && ev.currentTarget === lam) {
+      var r = svg.getBoundingClientRect();
+      fx = (ev.clientX - r.left) / r.width;
+      px = ev.clientX - lam.getBoundingClientRect().left;
+    }
+    lam.classList.toggle("amp", amp);
+    btn.textContent = amp ? "Ver entera" : "Ampliar";
+    btn.setAttribute("aria-pressed", amp ? "true" : "false");
+    card.querySelector(".pista").textContent = amp ? "Deslizá hacia los lados para recorrerla." : "Tocá la lámina para ampliarla.";
+    lam.scrollLeft = amp ? Math.max(0, fx * svg.getBoundingClientRect().width - px) : 0;
+  }
+
+  function elegir(id) {
+    guardar(id);
+    cards.forEach(function (c) {
+      var on = c.id === id;
+      c.card.classList.toggle("elegida", on);
+      c.chip.classList.toggle("elegida", on);
+      c.resp.hidden = !on;
+      c.btn.textContent = on ? "Elegida" : "Elegir la " + c.i;
+      c.btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  ops.forEach(function (o, k) {
+    var i = k + 1;
+    var card = h("article", "op"); card.id = "n" + i; card.setAttribute("data-id", o.id);
+
+    var head = h("header");
+    head.appendChild(h("span", "num", String(i)));
+    head.appendChild(h("h2", null, o.nombre));
+    if (o.n === RECOMENDADA) head.appendChild(h("span", "tag", "Recomendada"));
+    card.appendChild(head);
+
+    var deja = h("p", "dato");
+    deja.appendChild(h("span", "k", "Deja ver"));
+    deja.appendChild(document.createTextNode(o.enfatiza));
+    card.appendChild(deja);
+
+    var lam = h("div", "lamina");
+    lam.setAttribute("tabindex", "0"); lam.setAttribute("role", "button");
+    lam.setAttribute("aria-label", "Ampliar la lámina " + i + ", " + o.nombre);
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 760 460"); svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "FFN SwiGLU dibujada con la notación " + o.nombre);
+    lam.appendChild(svg);
+    try { o.render(svg); } catch (e) { lam.textContent = "No se pudo dibujar esta lámina."; }
+    card.appendChild(lam);
+    card.appendChild(h("p", "pista", "Tocá la lámina para ampliarla."));
+
+    var acc = h("div", "acciones");
+    var zoom = h("button", "zoom", "Ampliar"); zoom.type = "button"; zoom.id = "zoom-" + i; zoom.setAttribute("aria-pressed", "false");
+    var btn = h("button", "elegir", "Elegir la " + i); btn.type = "button"; btn.id = "elegir-" + i; btn.setAttribute("aria-pressed", "false");
+    acc.appendChild(zoom); acc.appendChild(btn);
+    card.appendChild(acc);
+
+    var resp = h("p", "resp"); resp.hidden = true;
+    var frase = "Me quedo con la notación " + i + " (" + o.nombre + ").";
+    resp.appendChild(h("span", null, "Respondeme en el chat: «la " + i + "»."));
+    var copiar = h("button", null, "Copiar la respuesta"); copiar.type = "button"; copiar.id = "copiar-" + i;
+    resp.appendChild(copiar);
+    card.appendChild(resp);
+
+    var origen = h("p", "dato origen");
+    origen.appendChild(h("span", "k", "Convención"));
+    origen.appendChild(document.createTextNode(o.convencion));
+    card.appendChild(origen);
+
+    lista.appendChild(card);
+
+    var chip = h("a", null, String(i)); chip.href = "#n" + i; chip.setAttribute("aria-label", "Notación " + i + ", " + o.nombre);
+    indice.appendChild(chip);
+
+    lam.addEventListener("click", function (ev) { alternar(card, ev); });
+    lam.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); alternar(card, null); } });
+    zoom.addEventListener("click", function () { alternar(card, null); });
+    btn.addEventListener("click", function () { elegir(o.id); });
+    copiar.addEventListener("click", function () {
+      var ok = function () { copiar.textContent = "Copiada"; setTimeout(function () { copiar.textContent = "Copiar la respuesta"; }, 1600); };
+      var falla = function () { copiar.textContent = frase; };
+      try { navigator.clipboard.writeText(frase).then(ok, falla); } catch (e) { falla(); }
+    });
+
+    cards.push({ id: o.id, i: i, card: card, chip: chip, resp: resp, btn: btn });
+  });
+
+  // Donde la lámina ya entra a tamaño real no hace falta ampliar.
+  function medir() {
+    var alguna = false;
+    cards.forEach(function (c) {
+      var lam = c.card.querySelector(".lamina");
+      var sobra = c.card.clientWidth - 30 >= 720;
+      if (sobra && lam.classList.contains("amp")) alternar(c.card, null);
+      c.card.classList.toggle("sin-zoom", sobra);
+      if (!sobra) alguna = true;
+    });
+    document.getElementById("uso").textContent = alguna
+      ? "Tocá una lámina para ampliarla y deslizala hacia los lados. Con el teléfono acostado entra entera. Elegí una y respondeme con su número."
+      : "Elegí una y respondeme con su número.";
+  }
+  medir();
+  window.addEventListener("resize", medir);
+
+  var previa = leer();
+  if (previa && cards.some(function (c) { return c.id === previa; })) elegir(previa);
+})();
+</script>

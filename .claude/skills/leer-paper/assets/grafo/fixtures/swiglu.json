@@ -1,0 +1,32 @@
+{
+  "id": "swiglu",
+  "titulo": "Feed forward SwiGLU",
+  "fuente": "Shazeer (2020), «GLU Variants Improve Transformer», arXiv 2002.05202: FFN_SwiGLU(x, W, V, W_2) = (Swish_1(xW) ⊗ xV) W_2. Dimensiones de Llama 3.2 (1B) según la LLM Architecture Gallery (las mismas de blueprints/componentes/swiglu-ffn.json).",
+  "direccion": "abajo-arriba",
+  "fases": [
+    { "id": "base", "titulo": "Entrada y salida" },
+    { "id": "ramas", "titulo": "Dos proyecciones" },
+    { "id": "compuerta", "titulo": "Compuerta" }
+  ],
+  "grupos": [
+    { "id": "ffn", "titulo": "Feed forward SwiGLU" }
+  ],
+  "nodos": [
+    { "id": "x", "tipo": "entrada", "label": "x", "fase": "base" },
+    { "id": "W", "tipo": "lineal", "label": "Lineal W", "forma": "2,048 → 8,192", "grupo": "ffn", "fase": "ramas", "nota": "Sin sesgo. Es la rama que pasa por la activación." },
+    { "id": "V", "tipo": "lineal", "label": "Lineal V", "forma": "2,048 → 8,192", "grupo": "ffn", "fase": "ramas", "nota": "Sin sesgo. Es la rama que se deja lineal." },
+    { "id": "silu", "tipo": "activacion", "label": "SiLU", "grupo": "ffn", "fase": "compuerta", "nota": "SiLU(a) = a · σ(a); el paper la llama Swish_1." },
+    { "id": "mul", "tipo": "elemento", "label": "⊙", "grupo": "ffn", "fase": "compuerta", "nuevo": "azul", "nota": "La rama activada hace de compuerta de la otra." },
+    { "id": "W2", "tipo": "lineal", "label": "Lineal W_2", "forma": "8,192 → 2,048", "grupo": "ffn", "fase": "compuerta" },
+    { "id": "y", "tipo": "salida", "label": "FFN(x)", "fase": "base" }
+  ],
+  "aristas": [
+    { "de": "x", "a": "W", "forma": "2,048" },
+    { "de": "x", "a": "V" },
+    { "de": "W", "a": "silu" },
+    { "de": "silu", "a": "mul" },
+    { "de": "V", "a": "mul" },
+    { "de": "mul", "a": "W2", "forma": "8,192" },
+    { "de": "W2", "a": "y", "forma": "2,048" }
+  ]
+}

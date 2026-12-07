@@ -1,0 +1,138 @@
+/* Módulo d-repaso (prefijo md-): mejoras 28 a 35. Medidas en rem; en px solo los bordes de 1 px. Colores: tokens del núcleo. */
+:root { --md-blue-soft: color-mix(in srgb, var(--blue) 14%, var(--surface)); }
+
+/* ---------- piezas comunes ---------- */
+.md-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; }
+.md-head > div:first-child { display: grid; gap: .125rem; min-width: 0; flex: 1 1 14rem; }
+.md-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.md-tag { display: inline-block; font: 700 .625rem/1.5 var(--sans); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; color: var(--blue); border: 1px solid var(--blue); border-radius: .25rem; padding: 0 .3125rem; vertical-align: .0625rem; }
+.md-sub { color: var(--muted); font-size: .875rem; }
+.md-barra { display: flex; height: .5rem; border-radius: 99rem; background: var(--line); overflow: hidden; }
+.md-barra > span { display: block; flex: none; width: 0; height: 100%; transition: width .25s; }
+.md-b-se { background: var(--blue); }
+.md-b-rep { background: var(--accent); }
+
+/* ---------- 28. Tres niveles ---------- */
+.md-nivel { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; max-width: 80ch; font-size: 1.0625rem; line-height: 1.6; }
+.md-nivel > p { min-width: 0; }
+.md-nivel:focus-visible { outline: .125rem solid var(--accent); outline-offset: .25rem; border-radius: .25rem; }
+.md-tex { font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
+.md-tex.md-ok { font-family: inherit; font-size: inherit; white-space: nowrap; }
+.md-tex-bloque { display: block; margin: .625rem 0; padding: .75rem; background: var(--bg); border-radius: .5rem; overflow-x: auto; text-align: center; }
+.md-tex-bloque svg { display: inline-block; vertical-align: middle; }
+
+/* ---------- final del Repaso: tres tarjetas ---------- */
+.md-extra { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.125rem; min-width: 0; }
+.md-extra > * { flex: 1 1 26rem; min-width: 0; }
+.md-extra > .md-confusiones { flex-basis: 100%; }
+
+/* ---------- 30. Confusiones comunes ---------- */
+table.md-conf td { vertical-align: top; }
+table.md-conf .md-cree { width: 38%; color: var(--muted); }
+table.md-conf .md-dice { font-weight: 600; }
+table.md-conf .md-donde { width: 1%; white-space: nowrap; }
+table.md-conf tbody tr:last-child td { border-bottom: 0; }
+
+/* ---------- 29. Para discutir ---------- */
+.md-preguntas { list-style: none; margin: 0; padding: 0; display: grid; }
+.md-preguntas li { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; align-items: start; gap: .25rem .75rem; padding: .625rem 0; border-top: 1px solid var(--line); }
+.md-preguntas li:first-child { border-top: 0; padding-top: .125rem; }
+.md-preguntas li:last-child { padding-bottom: 0; }
+.md-p-n { display: inline-grid; place-items: center; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.md-p-txt { padding-top: .0625rem; }
+.md-copiar { padding: .25rem .625rem; font-size: .8125rem; }
+.md-preguntas li > .bpx-copia { grid-column: 1 / -1; }
+
+/* ---------- 34. Para dibujar ---------- */
+.md-cuenta { color: var(--muted); font-size: .9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.md-cuenta b { color: var(--ink); font-size: 1.25rem; }
+.card ul.md-checks { list-style: none; padding: 0; gap: 0; }
+.md-checks li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .625rem; padding: .5rem 0; border-top: 1px solid var(--line); }
+.md-checks li:first-child { border-top: 0; padding-top: .125rem; }
+.md-checks input { width: 1.125rem; height: 1.125rem; margin: .1875rem 0 0; accent-color: var(--accent); cursor: pointer; }
+.md-checks input:focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; }
+.md-checks label { cursor: pointer; }
+.md-checks input:checked + label { color: var(--muted); }
+
+/* ---------- 31 y 32. Autoevaluación y enlace al componente ---------- */
+.md-q-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem .875rem; margin-top: .5rem; font-weight: 400; }
+.md-auto { display: inline-flex; gap: .25rem; }
+.md-marca { display: inline-flex; align-items: center; gap: .3125rem; font: inherit; font-size: .78125rem; font-weight: 600; line-height: 1.3; white-space: nowrap; min-height: 1.75rem; border: 1px solid var(--line); border-radius: 99rem; background: var(--surface); color: var(--muted); padding: .1875rem .625rem; cursor: pointer; }
+/* La marca no cambia el ancho del botón: un punto hueco que se llena al elegirlo. */
+.md-marca::before { content: ""; flex: none; width: .5rem; height: .5rem; border: 1px solid currentColor; border-radius: 50%; }
+.md-marca:hover { border-color: var(--accent); color: var(--ink); }
+.md-marca:focus-visible, .md-ver:focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; }
+.md-marca[aria-pressed="true"]::before { background: currentColor; }
+.md-marca[data-marca="se"][aria-pressed="true"] { background: var(--md-blue-soft); border-color: var(--blue); color: var(--blue); }
+.md-marca[data-marca="repasar"][aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.md-ver { font: inherit; font-size: .8125rem; font-weight: 600; line-height: 1.3; text-align: left; border: 0; border-radius: .25rem; background: none; color: var(--accent); padding: .25rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+.md-ver-nom { font-weight: 400; }
+.cornell.md-solo-rep .cn-q:not([data-estado="repasar"]), .cornell.md-solo-rep .cn-q:not([data-estado="repasar"]) + .cn-a { display: none; }
+/* Opción múltiple: con «Solo para repasar», la pregunta que se está respondiendo (md-fija) sigue a la vista. */
+.cornell.md-solo-rep .qz-q:not([data-estado="repasar"]):not(.md-fija) { display: none; }
+.cornell .md-vacio { margin: 0; padding: .625rem 1rem; }
+
+.md-av { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem 2rem; align-items: start; }
+.md-av-total { display: grid; gap: .4375rem; min-width: 0; }
+.md-av-num { color: var(--muted); font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.md-av-num b { color: var(--ink); font-size: 1.75rem; line-height: 1.1; }
+.card ul.md-leyenda { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1.125rem; color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+.md-leyenda li { display: inline-flex; align-items: center; gap: .375rem; }
+.md-leyenda li::before { content: ""; width: .625rem; height: .625rem; border-radius: .1875rem; background: var(--line); }
+.md-leyenda .md-l-se::before { background: var(--blue); }
+.md-leyenda .md-l-rep::before { background: var(--accent); }
+.md-leyenda b { color: var(--ink); }
+.card ul.md-av-bloques { list-style: none; padding: 0; display: grid; gap: .5rem; min-width: 0; }
+.md-av-bloques li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: .25rem .75rem; font-size: .9375rem; }
+.md-av-nom { font-weight: 600; }
+.md-av-cta { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.md-av-cta b { color: var(--ink); }
+.md-barra-ch { grid-column: 1 / -1; height: .3125rem; }
+@media (min-width: 900px) { .md-av { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+
+/* ---------- 35. Base contra paper ---------- */
+table.md-comp { table-layout: fixed; max-width: 72rem; }
+table.md-comp th, table.md-comp td { vertical-align: top; padding-block: .625rem; }
+table.md-comp thead th:first-child { width: 9.5rem; }
+table.md-comp thead th { font-size: .8125rem; letter-spacing: .06em; text-transform: uppercase; }
+table.md-comp .md-col-paper { color: var(--blue); }
+table.md-comp tbody th { color: var(--ink); font-size: .9375rem; font-weight: 700; }
+table.md-comp tbody tr:last-child > * { border-bottom: 0; }
+table.md-comp td { display: table-cell; }
+table.md-comp td > * + * { margin-top: .25rem; }
+table.md-comp td p { max-width: 80ch; }
+.card ul.md-items { list-style: none; padding: 0; gap: .3125rem; }
+.md-bloque { color: var(--muted); font-size: .875rem; }
+.md-veces { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.md-sep { color: var(--muted); padding-inline: .1875rem; }
+.md-igual { color: var(--muted); }
+.md-nada { color: var(--muted); }
+.md-pieza { font-weight: 600; }
+.md-pieza::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; margin-right: .375rem; vertical-align: .0625rem; background: var(--muted); }
+.md-pieza.md-c-azul::before { background: var(--blue); }
+.md-pieza.md-c-magenta::before { background: var(--accent); }
+.md-perdida { font-weight: 600; }
+ol.md-pasadas { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; }
+.md-pasadas li { display: inline-flex; align-items: center; gap: .375rem; font-family: var(--mono); font-size: .8125rem; }
+.md-pasadas li::before { content: "→"; color: var(--muted); font-family: var(--sans); }
+.md-pasadas li:first-child::before { content: none; }
+.md-pie .md-tag { margin-right: .25rem; }
+
+/* ---------- celular: las tablas de este módulo se apilan, con el nombre de la columna sobre cada celda ---------- */
+@media (max-width: 600px) {
+  table.md-conf, table.md-conf tbody, table.md-conf tr, table.md-conf td,
+  table.md-comp, table.md-comp tbody, table.md-comp tr, table.md-comp tbody th, table.md-comp td { display: block; width: auto; }
+  table.md-conf thead, table.md-comp thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.md-conf tr, table.md-comp tr { padding: .625rem 0; border-bottom: 1px solid var(--line); }
+  table.md-conf tbody tr:last-child, table.md-comp tbody tr:last-child { border-bottom: 0; padding-bottom: 0; }
+  table.md-conf tbody tr:first-child, table.md-comp tbody tr:first-child { padding-top: 0; }
+  table.md-conf td, table.md-comp td, table.md-comp tbody th { border-bottom: 0; padding: .3125rem 0; }
+  table.md-conf td::before, table.md-comp td::before { margin-bottom: .0625rem; }
+  table.md-conf .md-cree, table.md-conf .md-donde { width: auto; white-space: normal; }
+  table.md-conf td::before, table.md-comp td:not(.md-ambos)::before { content: attr(data-th); display: block; font-size: .6875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  table.md-comp td.md-paper::before { color: var(--blue); }
+  table.md-conf td.md-donde::before { display: none; }
+  table.md-comp tbody th { font-size: 1rem; }
+  .md-preguntas li { grid-template-columns: 1.75rem minmax(0, 1fr); }
+  .md-preguntas li > .md-copiar { grid-column: 2; justify-self: start; }
+}

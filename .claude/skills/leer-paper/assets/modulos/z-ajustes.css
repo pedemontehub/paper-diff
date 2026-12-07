@@ -1,0 +1,34 @@
+/* Ajustes de escala y ancho pedidos por el usuario (mejoras-40.md, F1 a F3). Va último (orden alfabético) para ganarle a los demás.
+   - F1: el portal al 75 % del diseño anterior en escritorio (87.5 % en pantallas chicas); todo el CSS está en rem.
+   - F2: la página usa el ancho completo de la ventana.
+   - F3: la lámina tiene un tamaño fijo en rem, compacto, con el texto del dibujo a la par del texto de la página; así entran a la vez la
+     lámina, el panel de fases y lo que sigue abajo. */
+:root { font-size: 93.75%; }
+@media (min-width: 900px) { :root { font-size: 87.5%; } }   /* equilibrio pedido por el usuario: el texto chico quedaba ilegible al 75 % */
+
+.page { max-width: none; }
+table.md-comp { max-width: none; }
+
+@media (min-width: 1200px) {
+  .recorrido { grid-template-columns: max-content minmax(26rem, 1fr); }
+  .recorrido .lamina { min-width: 0; }
+  .recorrido .plate { overflow: visible; }
+  /* Escala fija del dibujo: 66rem para 1500 unidades (0.044 rem por unidad). Así el texto del diagrama queda a la par del de la
+     página: los rótulos de caja (26 u) ≈ 1.15rem, las notas (22 u) ≈ 0.97rem y las referencias (18 u) ≈ 0.8rem, en cualquier ancho. */
+  #fig { width: 61rem; min-width: 0; max-width: calc(100vw - 34rem); height: auto; }
+  .fases { max-width: 56rem; }
+  .plate svg.zoom-svg { width: 61rem; min-width: 0; max-width: 100%; height: auto; margin-inline: auto; }
+}
+
+/* Los párrafos ocupan el ancho de su caja: sin topes en caracteres (pedido del usuario: «el párrafo también está angosto»). */
+.lede, .fase-text, .mb-nota, .mb-conc, .mb-lectura p, .mb-lectura ul, .mb-resumen, .mb-detalle, .mb-pie16, .mb-top-ctx,
+.mc-detalle-que, .mc-intu-pasos p, .mc-res-lee, .md-nivel, table.md-comp td p { max-width: none; }
+
+/* Piso de legibilidad (pedido del usuario: «el tamaño es pequeñísimo, inaceptable»): ningún rótulo de interfaz baja de ~12 px. */
+.tabbar[data-group="main"] .tab { font-size: 1.0625rem; }
+.tab { font-size: 1rem; }
+.btn, .chip { font-size: .9375rem; }
+.small, p.small { font-size: .9375rem; }
+th { font-size: .875rem; }
+.leer, .pg, .me-progreso-t, .mc-forma, .mc-link, .yb-k, .cnt { font-size: .875rem; }
+.yb-id, .yb-nom { font-size: .9375rem; }

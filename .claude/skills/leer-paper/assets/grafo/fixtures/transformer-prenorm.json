@@ -1,0 +1,44 @@
+{
+  "id": "transformer-prenorm",
+  "titulo": "Decoder pre-norm (Llama 3.2 1B)",
+  "fuente": "LLM Architecture Gallery de S. Raschka, entrada «Llama 3.2 1B» (la misma que usa blueprints/huang2025llmjepa.json): 16 bloques, dimensión 2,048, 32 cabezas, capa oculta 8,192, vocabulario 128k. Pre-norm: la normalización va antes de cada subcapa y el residual la saltea.",
+  "direccion": "abajo-arriba",
+  "fases": [
+    { "id": "base", "titulo": "Entrada y salida" },
+    { "id": "atencion", "titulo": "Subcapa de atención" },
+    { "id": "ffn", "titulo": "Subcapa feed forward" }
+  ],
+  "grupos": [
+    { "id": "modelo", "titulo": "Llama 3.2 (1B)", "fase": "base" },
+    { "id": "bloque", "titulo": "Bloque Transformer", "repite": "× 16", "padre": "modelo", "fase": "atencion" },
+    { "id": "sub1", "titulo": "Subcapa 1", "padre": "bloque", "fase": "atencion" },
+    { "id": "sub2", "titulo": "Subcapa 2", "padre": "bloque", "fase": "ffn" }
+  ],
+  "nodos": [
+    { "id": "tok", "tipo": "entrada", "label": "tokens", "fase": "base" },
+    { "id": "emb", "tipo": "embedding", "label": "Token embedding", "forma": "128k → 2,048", "grupo": "modelo", "fase": "base", "zoom": "token-embedding" },
+    { "id": "n1", "tipo": "norm", "label": "RMSNorm 1", "grupo": "sub1", "zoom": "rmsnorm" },
+    { "id": "att", "tipo": "atencion", "label": ["Masked grouped-query", "attention"], "sub": "32 cabezas", "grupo": "sub1", "zoom": "gqa-causal" },
+    { "id": "s1", "tipo": "elemento", "label": "+", "grupo": "sub1" },
+    { "id": "n2", "tipo": "norm", "label": "RMSNorm 2", "grupo": "sub2" },
+    { "id": "ffn", "tipo": "modulo", "label": "Feed forward", "forma": "2,048 → 8,192 → 2,048", "grupo": "sub2", "zoom": "swiglu" },
+    { "id": "s2", "tipo": "elemento", "label": "+", "grupo": "sub2" },
+    { "id": "nf", "tipo": "norm", "label": "Final RMSNorm", "grupo": "modelo", "fase": "base" },
+    { "id": "out", "tipo": "lineal", "label": "Linear output layer", "forma": "2,048 → 128k", "grupo": "modelo", "fase": "base", "zoom": "linear-output" },
+    { "id": "logits", "tipo": "salida", "label": "logits", "fase": "base" }
+  ],
+  "aristas": [
+    { "de": "tok", "a": "emb", "forma": "B × T" },
+    { "de": "emb", "a": "n1", "forma": "B × T × 2,048" },
+    { "de": "n1", "a": "att" },
+    { "de": "att", "a": "s1" },
+    { "de": "emb", "a": "s1", "estilo": "residual" },
+    { "de": "s1", "a": "n2" },
+    { "de": "n2", "a": "ffn" },
+    { "de": "ffn", "a": "s2" },
+    { "de": "s1", "a": "s2", "estilo": "residual" },
+    { "de": "s2", "a": "nf" },
+    { "de": "nf", "a": "out" },
+    { "de": "out", "a": "logits", "forma": "B × T × 128k" }
+  ]
+}

@@ -1,0 +1,59 @@
+/* Módulo e-navegacion (prefijo me-): mejoras 37 (progreso de lectura), 38 (copiar enlace) y 39 (accesibilidad).
+   Medidas en rem. Sobre el SVG, grosores en unidades de la lámina. */
+
+/* Fichas propias del módulo, una por tema: el texto que va sobre el acento y los dos colores de las ecuaciones.
+   En claro quedan los de la lámina; en oscuro pasan a las fichas de la página, que sí contrastan con el fondo. */
+:root { --me-sobre-acento: #FFFFFF; --me-tex-azul: #1F73B7; --me-tex-magenta: #D11F7A; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --me-sobre-acento: #16161A; --me-tex-azul: var(--blue); --me-tex-magenta: var(--accent); }
+}
+:root[data-theme="dark"] { --me-sobre-acento: #16161A; --me-tex-azul: var(--blue); --me-tex-magenta: var(--accent); }
+
+/* ---------- 37. Progreso de lectura ---------- */
+/* La marca va dentro del relleno derecho de la pestaña: no cambia su ancho, así nada se corre al visitarla. */
+.tab { position: relative; }
+.tab.me-vista::after { content: ""; position: absolute; top: 50%; right: .1875rem; width: .25rem; height: .5rem; margin-top: -.375rem; border: solid currentColor; border-width: 0 .09375rem .09375rem 0; transform: rotate(45deg); opacity: .85; }
+.tab.me-vista[data-visitada="parcial"]::after { width: .375rem; height: .375rem; margin-top: -.1875rem; border-width: .09375rem; border-radius: 50%; transform: none; }
+.tabbar.sub .tab.me-vista::after { right: .28125rem; width: .1875rem; height: .375rem; margin-top: -.28125rem; }
+.tabbar.sub .tab.me-vista[data-visitada="parcial"]::after { right: .21875rem; width: .3125rem; height: .3125rem; margin-top: -.15625rem; }
+.me-progreso { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .875rem; background: var(--surface); border: 1px solid var(--line); border-radius: .875rem; padding: .625rem 1.25rem; font-size: .9375rem; min-width: 0; }
+.me-progreso-t { font-size: .78125rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.me-barra { flex: 1 1 8rem; max-width: 20rem; height: .375rem; border-radius: 99rem; background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
+.me-barra > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .25s; }
+.me-progreso-n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.me-progreso-n b { color: var(--ink); }
+.me-progreso .me-reiniciar { margin-left: auto; }
+@media (max-width: 600px) {
+  .me-progreso { padding: .625rem 1rem; }
+  .me-progreso-t { flex: 1 1 auto; }
+  .me-progreso .me-reiniciar { order: 1; }
+  .me-barra { order: 2; }
+  .me-progreso-n { order: 3; }
+}
+
+/* ---------- 39. Accesibilidad ---------- */
+/* Acceso directo: fuera de la vista hasta que recibe el foco con Tab. */
+.me-skip { position: absolute; top: .5rem; left: max(.5rem, env(safe-area-inset-left, 0px)); z-index: 60; transform: translateY(-250%);
+  background: var(--surface); color: var(--accent); border: .125rem solid var(--accent); border-radius: .5rem; padding: .5rem .875rem;
+  font-size: .9375rem; font-weight: 700; text-decoration: none; box-shadow: 0 .375rem 1.25rem rgba(20, 20, 30, .18); }
+.me-skip:focus { transform: none; outline: .125rem solid var(--accent); outline-offset: .125rem; }
+
+/* Foco visible parejo en todo control que no traiga el suyo (especificidad mínima: cualquier regla de otro módulo gana). */
+:where(#page) :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; }
+
+/* Diagramas: el anillo de foco lo dibuja el módulo dentro del SVG (g.me-anillo); el contorno por defecto de un <g> es un
+   rectángulo sin margen que se corta contra el borde de la caja. */
+svg.me-svg g[data-me-foco]:focus, svg.me-svg .zoom-badge:focus { outline: none; }
+svg.me-svg .zoom-badge:focus-visible circle { stroke: #FFFFFF; stroke-width: 3; }
+svg.me-svg .me-anillo { pointer-events: none; }
+/* La lámina como destino de «Ir a la lámina»: el contorno va en la placa, que es lo que se ve entero. */
+@supports selector(:has(a)) {
+  .plate > svg.me-svg:focus { outline: none; }
+  .plate:has(> svg.me-svg:focus-visible) { outline: .1875rem solid var(--accent); outline-offset: .125rem; }
+}
+
+/* Contraste en oscuro (ver el informe del módulo): el número de la fase elegida iba en blanco sobre el acento claro, y los dos
+   colores de \textcolor de las ecuaciones son los de la lámina, pensados para fondo blanco. La lámina no se toca. */
+.dot[aria-selected="true"] { color: var(--me-sobre-acento); }
+mjx-container [fill="#1F73B7" i], .tex [fill="#1F73B7" i] { fill: var(--me-tex-azul); stroke: var(--me-tex-azul); }
+mjx-container [fill="#D11F7A" i], .tex [fill="#D11F7A" i] { fill: var(--me-tex-magenta); stroke: var(--me-tex-magenta); }

@@ -1,0 +1,1759 @@
+{
+ "id": "huang2025llmjepa",
+ "titulo": "LLM-JEPA",
+ "subtitulo": "sobre Llama 3.2 (1B)",
+ "cita": {
+  "autores": "Hai Huang, Yann LeCun y Randall Balestriero",
+  "anio": 2025,
+  "venue": "arXiv (preprint)",
+  "arxiv": "2509.14252",
+  "codigo": "https://github.com/rbalestr-lab/llm-jepa",
+  "pesos": "no disponibles",
+  "licencia": "Apache-2.0 (código)",
+  "titulo_paper": "LLM-JEPA: Large Language Models Meet Joint Embedding Predictive Architectures",
+  "version": "v2",
+  "autores_lista": [
+   [
+    "Hai Huang",
+    [
+     1
+    ]
+   ],
+   [
+    "Yann LeCun",
+    [
+     2
+    ]
+   ],
+   [
+    "Randall Balestriero",
+    [
+     3
+    ]
+   ]
+  ],
+  "afiliaciones": [
+   "Atlassian",
+   "NYU",
+   "Brown University"
+  ]
+ },
+ "tipo": "objetivo",
+ "una_linea": "Suma a la pérdida de próximo token una pérdida JEPA: a partir de la representación de una vista de un contenido (Text, por ejemplo una descripción en lenguaje natural), el modelo tiene que predecir la de otra vista del mismo contenido (Code, por ejemplo la expresión regular correspondiente). No agrega capas.",
+ "modelo": {
+  "nombre": "Llama 3.2 (1B)",
+  "galeria": "Llama 3.2 1B",
+  "n": 16,
+  "subcapas": [
+   {
+    "norm": "RMSNorm 1",
+    "op": [
+     "Masked grouped-query",
+     "attention"
+    ],
+    "clase": "atencion"
+   },
+   {
+    "norm": "RMSNorm 2",
+    "op": "Feed forward",
+    "clase": "ffn"
+   }
+  ],
+  "abajo": [
+   "Token embedding layer"
+  ],
+  "arriba": [
+   "Final RMSNorm",
+   "Linear output layer"
+  ],
+  "cifras": [
+   {
+    "donde": "salida",
+    "texto": "Vocabulary size of",
+    "valor": "128k"
+   },
+   {
+    "donde": "ffn",
+    "texto": "Hidden layer dimension of",
+    "valor": "8,192"
+   },
+   {
+    "donde": "atencion",
+    "texto": "Attention heads:",
+    "valor": "32"
+   },
+   {
+    "donde": "embedding",
+    "texto": "Embedding dimension of",
+    "valor": "2,048"
+   }
+  ],
+  "formas": {
+   "entrada": "[T]",
+   "embedding": "[T, 2048]",
+   "bloque": "[T, 2048]",
+   "final": "[T, 2048]",
+   "salida": "[T, 128k]"
+  }
+ },
+ "piezas": [
+  {
+   "id": "pred",
+   "label": "Pred(Enc(Text))",
+   "color": "azul",
+   "desde": "final",
+   "enganche": "último token",
+   "info": {
+    "entra": "El estado oculto de la última capa en la posición del último token [PRED], en la pasada JEPA.",
+    "sale": "La predicción: el vector con el que el modelo, habiendo leído solo Text, intenta acertar el resumen de Code.",
+    "dims": "[2048]: un solo vector por ejemplo, no uno por token"
+   }
+  },
+  {
+   "id": "enc",
+   "label": "Enc(Code)",
+   "color": "magenta",
+   "desde": "final",
+   "info": {
+    "entra": "El estado oculto de la última capa en la posición del último token de Code, en la pasada JEPA.",
+    "sale": "El objetivo: el vector que resume a Code, calculado sin mirar a Text.",
+    "dims": "[2048]: un solo vector por ejemplo, no uno por token"
+   }
+  }
+ ],
+ "perdidas": [
+  {
+   "desde": "salida",
+   "label": "Σ L_LLM",
+   "sub": "pérdida del próximo token"
+  },
+  {
+   "entre": [
+    "pred",
+    "enc"
+   ],
+   "op": "cos",
+   "label": "λ · (1 − cos)",
+   "sub": "pérdida JEPA"
+  }
+ ],
+ "ecuacion": {
+  "tex": "\\mathcal{L}_{\\text{LLM-JEPA}} = \\sum_{\\ell=2}^{L} \\mathcal{L}_{\\text{LLM}}(\\text{Text}_{1:\\ell-1}, \\text{Text}_{\\ell}) + \\lambda \\times d\\big(\\textcolor{azul}{\\mathrm{Pred}(\\mathrm{Enc}(\\text{Text}))},\\ \\textcolor{magenta}{\\mathrm{Enc}(\\text{Code})}\\big)",
+  "ref": "ecuación (2), p. 3",
+  "terminos": [
+   [
+    "\\mathcal{L}_{\\text{LLM}}",
+    "La pérdida de próximo token de siempre: entropía cruzada entre el token predicho y el real.",
+    "ecuación (1), p. 3",
+    "escalar",
+    "Linear output layer"
+   ],
+   [
+    "\\text{Text}_{1:\\ell-1},\\ \\text{Text}_{\\ell}",
+    "Los tokens anteriores a la posición ℓ y el token que hay que predecir; la suma recorre todas las posiciones.",
+    "ecuaciones (1)–(2), p. 3",
+    "ℓ − 1 ids de token y 1 id"
+   ],
+   [
+    "\\lambda",
+    "Peso del término JEPA (λ ≥ 0). Con λ = 0 se vuelve al ajuste fino normal.",
+    "p. 3",
+    "escalar ≥ 0",
+    "λ · (1 − cos)"
+   ],
+   [
+    "\\mathrm{Enc}(\\cdot)",
+    "El encoder: el mismo LLM; la representación es el estado oculto de la última capa en el último token.",
+    "p. 3",
+    "vector de 2,048 en Llama 3.2 (1B)",
+    [
+     "enc",
+     "pred"
+    ]
+   ],
+   [
+    "\\mathrm{Pred}(\\cdot)",
+    "El predictor: otra vez el mismo LLM, con k tokens [PRED] al final de la entrada; con k = 0, Pred(x) = x.",
+    "p. 4",
+    "vector de 2,048 en Llama 3.2 (1B)",
+    "pred"
+   ],
+   [
+    "d(\\cdot,\\cdot)",
+    "Distancia entre los dos vectores. El paper la deja abierta («por ejemplo ℓ2») y elige coseno.",
+    "p. 3",
+    "escalar; de 0 a 2 con 1 − coseno",
+    "λ · (1 − cos)"
+   ],
+   [
+    "\\text{Text},\\ \\text{Code}",
+    "Dos vistas del mismo contenido; en NL-RX, la descripción en inglés y la expresión regular.",
+    "§3.1, p. 3",
+    "dos secuencias de ids de token"
+   ]
+  ],
+  "intuicion": [
+   "Predecir el próximo token obliga al modelo a acertar cada símbolo de la salida, pero no a que el resumen de Text y el de Code se parezcan: con L_LLM sola, la distancia entre Pred(Enc(Text)) y Enc(Code) queda constante durante el ajuste fino (§3.3 y figura 3, pp. 4–5).",
+   "El término JEPA agrega esa exigencia en el espacio de representaciones: desde el vector que resume a Text hay que poder predecir el que resume a Code, y los autores plantean como hipótesis, apoyada por sus mediciones, que eso deja el paso de Enc(Text) a Enc(Code) en un subespacio estrecho y casi lineal (§4.2, p. 7; Tabla 14, p. 19).",
+   "La pérdida de próximo token no se quita porque es la que sostiene la generación (sin ella el modelo solo produce salidas vacías), así que el término JEPA actúa como regularizador; el paper dice que esa estructura casi lineal «puede» explicar la mejora de exactitud, no que esté demostrado (A.3 y Tabla 10, p. 17; §4.2, p. 7)."
+  ],
+  "ejemplo": {
+   "tipo": "coseno",
+   "titulo": "Distancia coseno entre predicción y objetivo",
+   "a": [
+    0.5,
+    1,
+    1
+   ],
+   "b": [
+    2,
+    1,
+    2
+   ],
+   "etiquetas": [
+    "Pred(Enc(Text))",
+    "Enc(Code)"
+   ],
+   "lambda": 1,
+   "nota": "Vectores de juguete de 3 valores (los reales tienen 2,048 en Llama 3.2 1B): si duplicás los tres valores de uno, el resultado no cambia, porque el coseno compara direcciones y no largos."
+  }
+ },
+ "entradas": [
+  {
+   "nombre": "Pasada LLM",
+   "sub": "una secuencia causal",
+   "partes": [
+    {
+     "t": "system",
+     "color": "gris"
+    },
+    {
+     "t": [
+      "lines with words with a vowel and a",
+      "lower-case letter, zero or more times"
+     ],
+     "color": "azul"
+    },
+    {
+     "t": "(\\b([AEIOUaeiou])&([a-z])\\b)*",
+     "color": "magenta",
+     "mono": true
+    }
+   ]
+  },
+  {
+   "nombre": "Pasada JEPA",
+   "sub": "máscara por bloques",
+   "partes": [
+    {
+     "t": [
+      "lines with words with a vowel and a",
+      "lower-case letter, zero or more times"
+     ],
+     "color": "azul"
+    },
+    {
+     "t": "[PRED]",
+     "color": "oscuro",
+     "marca": "último [PRED] → Pred(Enc(Text))"
+    },
+    {
+     "t": "‖"
+    },
+    {
+     "t": "(\\b([AEIOUaeiou])&([a-z])\\b)*",
+     "color": "magenta",
+     "mono": true,
+     "marca": "último token → Enc(Code)"
+    }
+   ]
+  }
+ ],
+ "notas": [
+  {
+   "titulo": "Encoder = el mismo LLM",
+   "texto": "estado oculto de la última capa en el último token (p. 3)",
+   "apunta": "final"
+  },
+  {
+   "titulo": "Predictor = el mismo LLM",
+   "texto": "k tokens [PRED] al final de Text; con k = 0, Pred(x) = x (p. 4)",
+   "apunta": "entrada"
+  }
+ ],
+ "que_cambia": [
+  "Dos vistas del mismo contenido: en NL-RX, Text es la descripción en lenguaje natural y Code es la expresión regular.",
+  "Encoder: el mismo LLM; la representación es el estado oculto de la última capa en el último token.",
+  "Predictor: también el mismo LLM, sin pesos nuevos: procesa k tokens [PRED] agregados al final de Text, y el vector del último [PRED] es la predicción (el paper lo llama tied-weights predictor, p. 4).",
+  "Distancia d: basada en la similitud coseno. λ pondera la pérdida JEPA frente a la de próximo token.",
+  "Para el término JEPA, Text y Code van juntos en una pasada extra, aparte de la de L_LLM, con una máscara causal por bloques para que no se vean entre sí: dos pasadas por ejemplo en vez de tres (p. 4)."
+ ],
+ "costo": "Según los autores, el cuello de botella es el doble de cómputo al entrenar, por la pasada extra (p. 9). Se atenúa omitiendo al azar el término JEPA en una fracción de los lotes (dropout de la pérdida, §5.2, pp. 8–9). Al inferir no cambia nada (p. 3).",
+ "evaluacion": {
+  "baseline": "el mismo ajuste fino solo con L_LLM",
+  "resultado": {
+   "texto": "Llama-3.2-1B-Instruct, NL-RX-SYNTH",
+   "antes": "57.29 ± 5.32",
+   "despues": "71.46 ± 1.34",
+   "unidad": "%",
+   "ref": "Tabla 12, p. 19 (λ = 1, k = 1)"
+  }
+ },
+ "limitaciones": {
+  "autores": [
+   "Agrega dos hiperparámetros (λ, k); el óptimo puede caer en cualquier punto de la grilla y buscarlo es caro (p. 10).",
+   "Entrenar cuesta hasta el doble de cómputo (p. 9).",
+   "Necesita dos vistas por ejemplo: usan datasets donde ya vienen dadas (descripción y regex, texto y SQL) o donde se pueden definir (pregunta y respuesta en NQ-Open, contexto y continuación en HellaSwag). Un mecanismo para crearlas en cualquier dataset, como el aumento de datos en visión, queda pendiente (§1, p. 2; §5.1, p. 8).",
+   "Los resultados de preentrenamiento son preliminares (§6, p. 9).",
+   "La ecuación (2) no tiene un peso propio para L_LLM, así que no permite probar qué pasa si se lo baja a 0. En el apéndice agregan ese peso, γ: con γ = 0 el modelo ajustado solo genera salidas vacías (0.00 ± 0.00 %), así que L_LLM es imprescindible y el término JEPA funciona como regularizador (A.3 y Tabla 10, p. 17)."
+  ],
+  "mias": [
+   "Inferencia: el encoder y el predictor son el mismo modelo que genera, así que el término JEPA también cambia cómo genera. La figura 3 (p. 5) muestra que la pérdida de próximo token queda parecida con y sin JEPA.",
+   "Inferencia: los modelos del ajuste fino van de 1B a 8B parámetros; el paper no muestra si la mejora se mantiene en modelos más grandes.",
+   "Inferencia: no se discute cómo se evita el colapso del término JEPA por sí solo; lo que se ve es que la pérdida de próximo token tiene que seguir presente (A.3, p. 17)."
+  ]
+ },
+ "cornell": [
+  [
+   "¿Qué agrega LLM-JEPA a la pérdida normal de un LLM?",
+   "Un término λ · d(Pred(Enc(Text)), Enc(Code)) que alinea dos vistas del mismo contenido en el espacio de representaciones.",
+   "p. 3"
+  ],
+  [
+   "¿Qué es Enc(·) en el paper?",
+   "El estado oculto de la última capa en el último token de la secuencia.",
+   "p. 3"
+  ],
+  [
+   "¿Cómo es el predictor y qué pasa con k = 0?",
+   "Es el mismo LLM con k tokens [PRED] al final; con k = 0, Pred(x) = x.",
+   "p. 4"
+  ],
+  [
+   "¿Cuánto mejora Llama-3.2-1B-Instruct en NL-RX-SYNTH?",
+   "De 57.29 ± 5.32 % a 71.46 ± 1.34 % (λ = 1, k = 1).",
+   "Tabla 12, p. 19"
+  ],
+  [
+   "¿Minimizar solo la pérdida de próximo token reduce también el término JEPA?",
+   "No: con L_LLM sola, el término JEPA queda constante. Hay que agregarlo explícitamente, y agregarlo no empeora la pérdida de próximo token.",
+   "§3.3 y figura 3, pp. 4–5"
+  ],
+  [
+   "¿Para qué sirve la máscara por bloques?",
+   "Para calcular Enc(Text) y Enc(Code) en una sola pasada extra sin que una vista vea a la otra: dos pasadas en total en vez de tres.",
+   "§3.2, p. 4"
+  ],
+  [
+   "¿Qué pasa si se quita la pérdida de próximo token (γ = 0)?",
+   "El modelo solo genera salidas vacías (0.00 ± 0.00 %): el término JEPA funciona como regularizador, no como reemplazo.",
+   "A.3 y Tabla 10, p. 17"
+  ],
+  [
+   "¿Por qué LLM-JEPA cuesta casi el doble al entrenar y cómo se abarata?",
+   "Por la pasada extra de la vista JEPA. Omitir el término JEPA en una fracción α de los lotes deja el costo por época en 2 − α veces el normal.",
+   "§5.2, p. 9"
+  ]
+ ],
+ "fuentes": [
+  {
+   "texto": "Huang, LeCun y Balestriero (2025), LLM-JEPA: Large Language Models Meet Joint Embedding Predictive Architectures, arXiv 2509.14252 v2",
+   "url": "https://arxiv.org/abs/2509.14252"
+  },
+  {
+   "texto": "Ejemplo de NL-RX-SYNTH: datasets/synth_train.jsonl del repositorio del paper",
+   "url": "https://github.com/rbalestr-lab/llm-jepa"
+  },
+  {
+   "texto": "Cifras de Llama 3.2 (1B): LLM Architecture Gallery, Sebastian Raschka",
+   "url": "https://sebastianraschka.com/llm-architecture-gallery/"
+  }
+ ],
+ "zooms": [
+  {
+   "id": "mascara",
+   "titulo": "Máscara por bloques",
+   "de": "Pred(Enc(Text))",
+   "tipo": "mascara",
+   "pregunta": "¿Cómo obtiene Enc(Text) y Enc(Code) en una sola pasada sin que una vista vea a la otra?",
+   "bloques": [
+    [
+     "T",
+     3,
+     "azul"
+    ],
+    [
+     "P",
+     1,
+     "oscuro"
+    ],
+    [
+     "C",
+     3,
+     "magenta"
+    ]
+   ],
+   "mismo_bloque": [
+    0,
+    0,
+    1
+   ],
+   "causal": true,
+   "texto": [
+    "T1–T3 son tokens de Text, P es un token [PRED] y C1–C3 son tokens de Code. Cada fila es un token que mira; ✓ marca las columnas (tokens) a las que puede mirar.",
+    "Text y sus tokens [PRED] forman un bloque; Code, otro. Cada bloque es causal por dentro y los bloques no se ven entre sí, así que Enc(Code) no depende de Text ni Pred(Enc(Text)) depende de Code (§3.2, p. 4).",
+    "Por eso alcanza con una pasada extra al entrenar, además de la pasada LLM: dos en total en vez de tres (p. 4)."
+   ],
+   "fuente": "§3.2, p. 4"
+  },
+  {
+   "ref": "componentes/token-embedding.json",
+   "de": "Token embedding layer"
+  },
+  {
+   "ref": "componentes/rmsnorm.json",
+   "de": [
+    "RMSNorm 1",
+    "RMSNorm 2",
+    "Final RMSNorm"
+   ]
+  },
+  {
+   "ref": "componentes/gqa-causal.json",
+   "de": "Masked grouped-query attention"
+  },
+  {
+   "ref": "componentes/residual-prenorm.json",
+   "de": "+"
+  },
+  {
+   "ref": "componentes/swiglu-ffn.json",
+   "de": "Feed forward"
+  },
+  {
+   "ref": "componentes/linear-output.json",
+   "de": "Linear output layer"
+  }
+ ],
+ "organizacion": {
+  "secciones": [
+   {
+    "n": "§1",
+    "titulo": "Introducción",
+    "paginas": "1–2",
+    "que": "Métodos generativos contra JEPA; la idea de tratar pares (Text, Code) como dos vistas del mismo contenido; las tres contribuciones.",
+    "leer": "entera"
+   },
+   {
+    "n": "§2",
+    "titulo": "Background",
+    "paginas": "2–3",
+    "que": "Cómo se entrenan los LLM hoy (ecuación 1) y objetivos alternativos en el espacio de embeddings (SimCSE, Sentence-BERT) que no permiten generar.",
+    "leer": "rápido"
+   },
+   {
+    "n": "§3.1",
+    "titulo": "El objetivo LLM-JEPA",
+    "paginas": "3–4",
+    "que": "La ecuación (2): encoder, predictor y métrica.",
+    "leer": "entera"
+   },
+   {
+    "n": "§3.2",
+    "titulo": "Implementación con una máscara de atención a medida",
+    "paginas": "4",
+    "que": "Cómo sacar Enc(Text) y Enc(Code) en una sola pasada extra; relación con trabajos previos.",
+    "leer": "entera"
+   },
+   {
+    "n": "§3.3",
+    "titulo": "Un buen predictor de tokens no es un buen JEPA",
+    "paginas": "4–5",
+    "que": "Muestra que minimizar L_LLM no minimiza el término JEPA (figura 3).",
+    "leer": "rápido"
+   },
+   {
+    "n": "§4.1",
+    "titulo": "Ajuste fino y preentrenamiento",
+    "paginas": "5–7",
+    "que": "Ajuste fino: las cuatro familias en NL-RX-SYNTH (Tabla 12) y Llama-3.2-1B en NL-RX-TURK, GSM8K y Spider (Tabla 13). Preentrenamiento: desde cero en NL-RX-SYNTH (Tabla 2) y sobre paráfrasis, evaluado en Rotten Tomatoes y Yelp (Tabla 9).",
+    "leer": "entera"
+   },
+   {
+    "n": "§4.2",
+    "titulo": "Representaciones estructuradas",
+    "paginas": "7",
+    "que": "Qué forma toman los embeddings tras el ajuste: Enc(Text) − Enc(Code) queda en un subespacio estrecho y la relación entre ambos es casi lineal (t-SNE, valores singulares, regresión).",
+    "leer": "rápido"
+   },
+   {
+    "n": "§4.3",
+    "titulo": "Ablaciones",
+    "paginas": "7–8",
+    "que": "Distancias alternativas al coseno (ℓ2, MSE), InfoNCE, [PRED] al principio y la dirección Code → Text (Tabla 3).",
+    "leer": "rápido"
+   },
+   {
+    "n": "§5.1",
+    "titulo": "Más allá del código: preguntas y respuestas, modelos de razonamiento",
+    "paginas": "8–9",
+    "que": "LLM-JEPA en datasets sin dos vistas naturales (NQ-Open, HellaSwag) y en modelos de razonamiento (Qwen3-1.7B, R1-Distill-Qwen-1.5B) sobre GSM8K.",
+    "leer": "rápido"
+   },
+   {
+    "n": "§5.2",
+    "titulo": "Dropout de la pérdida",
+    "paginas": "8–10",
+    "que": "Omitir al azar el término JEPA en una fracción de los lotes para ahorrar cómputo (figura 5, Tabla 6).",
+    "leer": "rápido"
+   },
+   {
+    "n": "§6",
+    "titulo": "Conclusión y trabajo futuro (con el párrafo «Limitations»)",
+    "paginas": "9–10",
+    "que": "El doble de cómputo al entrenar (p. 9) y el costo de buscar (λ, k) (párrafo Limitations, p. 10).",
+    "leer": "entera"
+   },
+   {
+    "n": "A.1–A.7",
+    "titulo": "Apéndice",
+    "paginas": "15–20",
+    "que": "LoRA, ablación de L_LLM con γ (A.3), ejemplos generados, tamaños de modelo y las tablas detalladas; la Tabla 12 (p. 19) tiene el resultado principal.",
+    "leer": "rápido"
+   }
+  ],
+  "lectura": "§1 → §3.1–3.3 → §4.1 (resultados principales) → §6. Después, §4.3 y §5 para ver qué decisiones de diseño importan y cómo bajar el costo. La Tabla 12 del apéndice (p. 19) tiene el resultado principal por modelo; el resto del apéndice, solo si vas a reproducirlo.",
+  "estado": "cifras verificadas contra arXiv 2509.14252 v2 (7 de octubre de 2025) el 30 de noviembre de 2026",
+  "prerrequisitos": [
+   [
+    "Vista (view); Text y Code",
+    "Dos versiones distintas de la misma información. En el paper, Text es la versión en lenguaje natural (por ejemplo, la descripción de una expresión regular) y Code es la otra (la expresión regular, la consulta SQL, la solución). El paper conserva los nombres Text y Code aunque la segunda vista no sea código, como en NQ-Open (pregunta y respuesta) o HellaSwag (contexto y continuación) (§3.1, p. 3; §5.1, p. 8)."
+   ],
+   [
+    "JEPA (Joint Embedding Predictive Architecture)",
+    "Una forma de aprender representaciones sin reconstruir la entrada (píxeles o tokens): un encoder convierte dos vistas del mismo contenido en vectores, y un predictor intenta adivinar el vector de una vista a partir del de la otra; la pérdida es la distancia entre la predicción y el vector real. El ejemplo del paper son fotos del mismo edificio a distintas horas del día. El riesgo es el colapso: que el encoder mande todo al mismo vector, con lo que la predicción se vuelve trivial (§1, p. 1)."
+   ],
+   [
+    "Espacio de entrada y espacio de embeddings",
+    "El espacio de entrada son los tokens (o los píxeles); el de embeddings son los vectores internos del modelo. La pérdida de próximo token trabaja en el espacio de entrada (reconstruye tokens) y la de JEPA en el de embeddings (compara vectores). El paper también lo llama «espacio latente» o «de representaciones» (pp. 1–4)."
+   ],
+   [
+    "Pérdida de próximo token",
+    "La pérdida con la que se entrena un LLM: entropía cruzada entre el token que predice el modelo y el token real siguiente (ecuación 1, p. 3)."
+   ],
+   [
+    "Estado oculto del último token",
+    "En un decoder causal, el vector de la última capa en la última posición ya vio toda la secuencia, así que sirve de resumen de la entrada. Es el vector que se suele usar para analizar un LLM entrenando un clasificador simple encima (probing) (p. 3)."
+   ],
+   [
+    "Similitud coseno",
+    "Compara la dirección de dos vectores sin importar su largo: vale 1 si apuntan igual, 0 si son ortogonales y −1 si son opuestos. El paper solo dice que usa la similitud coseno como métrica d (p. 3); en el código (finetune.py) la pérdida es 1 − coseno."
+   ],
+   [
+    "Máscara de atención causal",
+    "Hace que cada token mire solo a los anteriores. LLM-JEPA la arma por bloques para que Text y Code no se vean entre sí (§3.2, p. 4)."
+   ],
+   [
+    "Pérdida contrastiva (InfoNCE)",
+    "Acerca los vectores de cada par positivo y los aleja de los de otros ejemplos del lote (negativos). La usa SimCSE; LLM-JEPA, en cambio, solo acerca la predicción a su objetivo, sin negativos, y al cambiar el coseno por InfoNCE la exactitud cae por debajo del baseline (§2, p. 3; §4.3, p. 8)."
+   ]
+  ]
+ },
+ "abstract": {
+  "problema": "En visión, los objetivos en el espacio de embeddings (JEPA) superan a los que reconstruyen la entrada, pero los LLM se siguen entrenando solo con reconstrucción (predecir el próximo token es reconstruir la entrada), en parte porque se los evalúa por el texto que generan (pp. 1–2).",
+  "propuesta": "Sumar a la pérdida de próximo token un término JEPA que hace que la representación de una vista (Text) prediga la de otra vista del mismo contenido (Code), sin perder la capacidad generativa.",
+  "resultado": "En ajuste fino supera al entrenamiento estándar en NL-RX, GSM8K y Spider (las cuatro familias, Llama 3, Gemma 2, OpenELM y OLMo, en NL-RX-SYNTH) y resiste mejor el sobreajuste. Usado solo al preentrenar sobre paráfrasis (cestwc/paraphrase), mejora después la clasificación de sentimiento en Rotten Tomatoes y Yelp.",
+  "afirmaciones": [
+   [
+    "Es el primer objetivo de entrenamiento tipo JEPA para LLM que opera en el espacio de embeddings con vistas distintas.",
+    "§1, p. 2"
+   ],
+   [
+    "Minimizar la pérdida de próximo token no minimiza implícitamente el término JEPA: hay que agregarlo.",
+    "§3.3, pp. 4–5"
+   ],
+   [
+    "Con Llama-3.2-1B-Instruct en NL-RX-SYNTH pasa de 57.29 ± 5.32 % a 71.46 ± 1.34 %.",
+    "Tabla 12, p. 19"
+   ],
+   [
+    "Obtener vistas no triviales es crucial; el grueso de los experimentos usa datasets que ya las traen, y en §5.1 lo extienden a NQ-Open y HellaSwag.",
+    "§1, p. 2; §5.1, p. 8"
+   ]
+  ]
+ },
+ "fases": {
+  "base": "Llama 3.2 (1B) tal como existe (en los experimentos, la versión Instruct): 16 bloques, cada uno con atención de consultas agrupadas (GQA, en la que varias cabezas de consulta comparten claves y valores) y una feed forward, ambas precedidas por RMSNorm. LLM-JEPA no agrega ni cambia ninguna capa. Por eso el mismo método se prueba también sobre gemma-2-2b-it, OpenELM y OLMo (p. 5).",
+  "entradas": "Cada ejemplo trae dos vistas, Text (la descripción en lenguaje natural) y Code (la expresión regular), y entra en dos pasadas hacia adelante (forward passes). En la pasada LLM va la secuencia de siempre (mensaje de sistema, Text y después Code) para aprender a generar Code. En la pasada JEPA van Text seguido de k tokens especiales [PRED] (k es un hiperparámetro entre 0 y 4) y Code, aislados por una máscara por bloques para que no se vean entre sí; el símbolo ‖ marca ese corte y no es un token (sub-pestaña «Máscara por bloques»).",
+  "nuevo": "LLM-JEPA necesita un encoder (Enc), que resume una vista en un vector, y un predictor (Pred), que a partir del resumen de Text intenta adivinar el de Code; los dos son el mismo Llama, sin pesos nuevos (pp. 3–4). Enc(·) es el estado oculto de la última capa en el último token de la vista, así que el último token de Code da Enc(Code). Pred no es una red aparte: es el mismo modelo procesando además k tokens [PRED] después de Text, y el vector del último [PRED] es Pred(Enc(Text)); con k = 0 no hay predictor y se usa directamente el último token de Text.",
+  "perdida": "Se suman dos términos (ecuación 2, p. 3): la pérdida de próximo token de siempre, sobre la pasada LLM, y λ veces la distancia d entre Pred(Enc(Text)) y Enc(Code), basada en la similitud coseno. Ojo con la notación del paper: en el primer término, Text_{1:ℓ−1} es la secuencia de la pasada LLM hasta la posición ℓ − 1 (con Text y Code concatenados, p. 4) y L es su largo, no la cantidad de capas. El primer término mantiene la capacidad de generar; el segundo acerca, en el espacio de embeddings, lo que el modelo predice desde Text a la representación real de Code.",
+  "resultado": "Con Llama-3.2-1B-Instruct en NL-RX-SYNTH, la exactitud (porcentaje de expresiones regulares generadas que coinciden exactamente con la correcta) sube de 57.29 ± 5.32 % a 71.46 ± 1.34 % frente al mismo ajuste fino sin el término JEPA (Tabla 12, p. 19; λ = 1, k = 1). El ± es la desviación estándar sobre 5 corridas con semillas distintas. Cada cifra es la mejor de su búsqueda: el baseline elige el learning rate, y LLM-JEPA usa ese mismo learning rate y además busca (k, λ) en una grilla (§4.1, p. 6)."
+ },
+ "algoritmo": {
+  "entrenamiento": [
+   [
+    "Se toma un ejemplo con sus dos vistas: Text y Code.",
+    "§3.1, p. 3"
+   ],
+   [
+    "Pasada 1: el modelo procesa la secuencia completa y se calcula la pérdida de próximo token.",
+    "ecuación (1), p. 3"
+   ],
+   [
+    "Pasada 2: Text con k tokens [PRED] y Code van juntos, separados por la máscara por bloques.",
+    "§3.2, p. 4"
+   ],
+   [
+    "De esa pasada se toman Pred(Enc(Text)), en el último [PRED], y Enc(Code), en el último token de Code.",
+    "pp. 3–4"
+   ],
+   [
+    "Se suma λ · d entre esos dos vectores a la pérdida de la pasada 1, y se hace backpropagation sobre la suma: hay un solo conjunto de pesos.",
+    "ecuación (2), p. 3"
+   ],
+   [
+    "Opcional: en una fracción α de los lotes se saltea la pasada 2 (dropout de la pérdida JEPA); el costo por época queda en 2 − α veces el normal.",
+    "§5.2, pp. 8–9"
+   ]
+  ],
+  "inferencia": [
+   [
+    "Se usa como cualquier LLM: genera token por token. La pasada JEPA no se ejecuta, así que no hay costo extra.",
+    "§3.1, p. 3"
+   ]
+  ],
+  "pseudocodigo": "# LLM-JEPA en PyTorch: un paso de entrenamiento con --additive_mask\n# Fuente: finetune.py (load_and_prepare_dataset, RepresentationTrainer)\n\n# ---- 0. Datos: tres vistas por ejemplo (load_and_prepare_dataset) ----\n# full      = chat completo: system + user (Text) + assistant (Code)   -> pérdida LLM\n# user      = Text + k tokens <|predictor_i|> al final (--predictors k) -> Pred(Enc(Text))\n#             (--front_pred los pone al principio: la ablación «Prepend»)\n# assistant = solo Code                                                 -> Enc(Code)\n# las labels de user y assistant valen -100: no suman a la pérdida de próximo token\n\ndef last_token_index(ids, attention_mask):          # --last_token: -1 = <|eot_id|>\n    largo = posiciones sin padding de cada fila       # [B]\n    return largo + self.last_token\n\n# ---- 1. Máscara causal por bloques: las dos vistas en una sola fila ----\ndef causal(L):                                        # máscara aditiva [L, L]\n    m = torch.zeros(L, L)\n    m[torch.triu(torch.ones(L, L), diagonal=1) == 1] = -torch.inf\n    return m\n\ndef build_with_additive_mask(inputs):\n    if self.jepa_ratio > 0 and torch.rand(1).item() > self.jepa_ratio:\n        return filas_llm(inputs), True                # dropout de la pérdida JEPA\n    B, T = inputs[\"input_ids\"].shape\n    mask = torch.full((2 * B, 1, T, T), -torch.inf)\n    n  = last_token_index(full) + 1                   # largo de cada vista, [B]\n    nu = last_token_index(user) + 1\n    na = last_token_index(assistant) + 1\n    for i in range(B):\n        user_ids[i, nu[i]:nu[i] + na[i]] = assistant_ids[i, :na[i]]   # Code detrás de Text\n        mask[i, :, :n[i], :n[i]] = causal(n[i])                       # fila LLM: causal\n        mask[B + i, :, :nu[i], :nu[i]] = causal(nu[i])                # bloque Text + [PRED]\n        mask[B + i, :, nu[i]:nu[i] + na[i], nu[i]:nu[i] + na[i]] = causal(na[i])  # Code no ve a Text\n    self.idx_user = nu - 1                            # último [PRED]\n    self.idx_assistant = nu + na - 1                  # último token de Code\n    return {\"input_ids\": torch.cat([full_ids, user_ids]),             # [2B, T]\n            \"labels\": torch.cat([full_labels, user_labels]),\n            \"attention_mask\": mask}, False\n\n# ---- 2. Una sola pasada hacia adelante ----\nllm_inputs, skip_jepa = build_with_additive_mask(inputs)\noutputs = model(**llm_inputs, output_hidden_states=True)\nlm_loss = outputs.loss                                # entropía cruzada de próximo token\n\n# ---- 3. Pérdida JEPA con el estado oculto de la última capa ----\nif skip_jepa:\n    jepa_loss = 0.0\nelse:\n    h = outputs.hidden_states[-1][B:2 * B]            # filas JEPA, [B, T, d]\n    pred = h[range(B), self.idx_user, :]              # Pred(Enc(Text)), [B, d]\n    target = h[range(B), self.idx_assistant, :]       # Enc(Code), [B, d]; sin detach\n    if self.jepa_l2:                                  # ablación ℓ2-norm (Tabla 3)\n        jepa_loss = torch.linalg.norm(pred - target, ord=2, dim=-1).mean()\n    elif self.jepa_mse:                               # ablación MSE (Tabla 3)\n        jepa_loss = torch.mean((pred - target) ** 2)\n    elif self.infonce:                                # ablación InfoNCE, τ = 0.07 (Tabla 3)\n        logits = F.normalize(pred, p=2, dim=1) @ F.normalize(target, p=2, dim=1).T / 0.07\n        jepa_loss = F.cross_entropy(logits, torch.arange(B))\n    else:                                             # por defecto: coseno\n        jepa_loss = 1.0 - torch.mean(F.cosine_similarity(pred, target, dim=-1))\n\n# ---- 4. Pérdida total y paso de optimización ----\ntotal_loss = self.gamma * lm_loss + self.lbd * jepa_loss   # gamma = 1, lbd = λ: ecuación (2)\ntotal_loss.backward()                                 # lo hace el Trainer de Hugging Face\noptimizer.step()\noptimizer.zero_grad()",
+  "pasadas": {
+   "base": [
+    "forward (LLM)",
+    "backward (LLM)"
+   ],
+   "metodo": [
+    "forward (LLM)",
+    "forward (JEPA)",
+    "backward (LLM)",
+    "backward (JEPA)"
+   ],
+   "nota": "LLM y JEPA son las dos filas de entrada de la lámina. El paper cuenta el costo en pasadas hacia adelante: con la máscara por bloques son dos en vez de tres (§3.2, p. 4). Cada una tiene después su pasada hacia atrás, y por eso entrenar cuesta hasta el doble (p. 9). Con dropout de la pérdida (LD = α), la pasada JEPA se saltea en una fracción α de los lotes y el costo por época queda en 2 − α veces el normal (§5.2, p. 9). En el código es una sola llamada al modelo y un solo backward: las dos secuencias van como filas del mismo lote (finetune.py, RepresentationTrainer)."
+  }
+ },
+ "hiperparametros": {
+  "id": "hiper",
+  "titulo": "Hiperparámetros",
+  "tipo": "tabla",
+  "pregunta": "¿Qué hiperparámetros agrega LLM-JEPA y con qué valores sale el resultado principal?",
+  "filas": [
+   [
+    "λ (peso de la pérdida JEPA)",
+    "1 en el resultado principal; cambia según modelo y dataset (por ejemplo, 2 en gemma-2-2b-it, 4 en OpenELM, 1024 en NQ-Open)",
+    "Tabla 12, p. 19; Tabla 4, p. 9"
+   ],
+   [
+    "k (tokens [PRED])",
+    "1 en el resultado principal; de 0 a 4 según el caso",
+    "Tabla 12, p. 19"
+   ],
+   [
+    "learning rate",
+    "2e−5 en el resultado principal; se elige primero para el baseline y LLM-JEPA usa el mismo",
+    "Tabla 12, p. 19; §4.1, p. 6"
+   ],
+   [
+    "grilla de búsqueda de (k, λ)",
+    "{0, 1, 2, 3, 4} × {0.5, 1, 2, 4}",
+    "§4.1, p. 6"
+   ],
+   [
+    "búsqueda de learning rate",
+    "{1e−5, 2e−5, 4e−5, 8e−5}: gana el que da mayor exactitud ajustando solo con L_LLM durante 4 épocas",
+    "§4.1, p. 6"
+   ],
+   [
+    "semillas",
+    "{82, 23, 37, 84, 4}: cada experimento se repite 5 veces",
+    "§4, p. 5"
+   ],
+   [
+    "significancia",
+    "t-test pareado de una cola",
+    "§4, p. 5"
+   ],
+   [
+    "dropout de la pérdida JEPA (LD = α)",
+    "en una fracción α de los lotes, elegidos al azar, se omite el término JEPA y su pasada extra; costo por época 2 − α veces el del ajuste fino normal",
+    "§5.2, pp. 8–9"
+   ]
+  ],
+  "texto": [
+   "Los dos hiperparámetros que agrega el método son λ y k; el óptimo puede caer en cualquier punto de la grilla (p. 10, figura 7). Las variantes suman la tasa de dropout α (§5.2, p. 9) y γ (A.3, p. 17)."
+  ],
+  "fuente": "Huang, LeCun y Balestriero (2025), arXiv 2509.14252 v2"
+ },
+ "implementacion": {
+  "codigo": "https://github.com/rbalestr-lab/llm-jepa",
+  "framework": "PyTorch con Hugging Face transformers (Trainer) y peft para LoRA; setup.sh fija transformers 4.55.2 y peft 0.17.0",
+  "computo": "Se compara en PFLOPs (Tabla 6, p. 10: cada fila está a 4.83 PFLOPs de la siguiente); no reporta GPU-horas",
+  "mapa": [
+   [
+    "Pérdida total γ · L_LLM + λ · L_JEPA",
+    "finetune.py · RepresentationTrainer.compute_loss",
+    "ecuación (2), p. 3; γ en A.3, p. 17"
+   ],
+   [
+    "d = 1 − coseno",
+    "finetune.py · jepa_loss = 1.0 - torch.mean(cosine_similarity)",
+    "p. 3"
+   ],
+   [
+    "Enc(·): estado oculto de la última capa",
+    "finetune.py · outputs.hidden_states[-1]",
+    "p. 3"
+   ],
+   [
+    "Tokens [PRED]",
+    "finetune.py · <|predictor_1|> … <|predictor_10|> (--predictors k)",
+    "p. 4"
+   ],
+   [
+    "Máscara por bloques (una sola pasada)",
+    "finetune.py · build_with_additive_mask (--additive_mask)",
+    "§3.2, p. 4"
+   ],
+   [
+    "Dropout de la pérdida JEPA",
+    "finetune.py · --jepa_ratio = 1 − α",
+    "§5.2, pp. 8–9"
+   ],
+   [
+    "λ, γ",
+    "finetune.py · --lbd, --gamma",
+    "p. 3; A.3, p. 17"
+   ]
+  ],
+  "correr": [
+   [
+    "Leé setup.sh y elegí la combinación de torch, transformers y peft para tu GPU (el README pide no correrlo directo).",
+    "README del repo"
+   ],
+   [
+    "run.sh trae run_regular() para el ajuste fino normal y run_jepa() para LLM-JEPA.",
+    "README del repo"
+   ]
+  ]
+ },
+ "resultados": {
+  "experimentos": [
+   {
+    "id": "modelos",
+    "titulo": "Por modelo",
+    "pregunta": "¿La mejora en NL-RX-SYNTH se repite con otras familias y tamaños de modelo?",
+    "conclusion": "En NL-RX-SYNTH, LLM-JEPA supera al ajuste fino con solo L_LLM en los siete modelos probados (cuatro familias, de 1B a 8B; los siete p-valores del paper son menores que 0.05), con mejoras que van de décimas de punto en OLMo a decenas de puntos en Llama-3.1-8B; no muestra qué pasa en otros datasets ni en modelos de más de 8B.",
+    "lectura": [
+     "Métrica: exactitud, el porcentaje de ejemplos en los que la expresión regular generada coincide exactamente con la de referencia (§4.1, p. 6).",
+     "El ±: desviación estándar de 5 corridas, una por semilla (82, 23, 37, 84 y 4). Dice cuánto cambia el resultado de una corrida a otra; no es un intervalo de confianza (§4, p. 5).",
+     "Selección: en la Tabla 12 cada celda es la mejor configuración de una búsqueda. El baseline elige entre 4 learning rates; LLM-JEPA usa ese mismo learning rate y además elige el mejor de 20 pares (k, λ) (cuenta: 5 valores de k × 4 de λ). El paper no menciona un conjunto de validación aparte para elegir, y la Tabla 15 (3B, 7B y 8B) no describe su búsqueda (§4.1, p. 6; Tabla 12, p. 19; Tabla 15, p. 20).",
+     "La columna p es el p-valor de un t-test pareado de una cola sobre esas 5 corridas (§4, p. 5). Fila de Llama-3.1-8B: el paper la evalúa además con el criterio startswith, porque el modelo no logra terminar las expresiones, y no aclara con cuál de los dos criterios salen las cifras de la Tabla 15 (A.7, p. 19; Tabla 15, p. 20)."
+    ],
+    "benchmark": [
+     "NL-RX-SYNTH, ajuste fino (texto→regex)",
+     "NL-RX-SYNTH por tamaño de modelo (1B, 3B, 7B, 8B)"
+    ],
+    "metrica": "Exactitud",
+    "filas": [
+     [
+      "Llama-3.2-1B-Instruct",
+      "57.29 ± 5.32",
+      "71.46 ± 1.34",
+      "1.0e−3",
+      "Tabla 12, p. 19"
+     ],
+     [
+      "gemma-2-2b-it",
+      "33.65 ± 3.24",
+      "43.12 ± 2.61",
+      "5.5e−3",
+      "Tabla 12, p. 19"
+     ],
+     [
+      "OpenELM 1.1B Instruct",
+      "12.07 ± 1.81",
+      "25.40 ± 2.40",
+      "5.1e−4",
+      "Tabla 12, p. 19"
+     ],
+     [
+      "OLMo-2-0425-1B-Instruct",
+      "87.09 ± 0.36",
+      "87.52 ± 0.29",
+      "2.5e−3",
+      "Tabla 12, p. 19"
+     ],
+     [
+      "Llama-3.2-3B-Instruct",
+      "74.55 ± 3.58",
+      "77.16 ± 3.66",
+      "0.0352",
+      "Tabla 15, p. 20"
+     ],
+     [
+      "Llama-3.1-8B-Instruct",
+      "35.77 ± 6.60",
+      "63.57 ± 16.81",
+      "0.0131",
+      "Tabla 15, p. 20"
+     ],
+     [
+      "OLMo-2-1124-7B-Instruct",
+      "87.26 ± 0.27",
+      "87.75 ± 0.33",
+      "0.0345",
+      "Tabla 15, p. 20"
+     ]
+    ],
+    "texto": [
+     "Exactitud (%) con solo L_LLM → con LLM-JEPA: media ± desviación estándar de 5 corridas; cada celda es la mejor configuración de su búsqueda.",
+     "No hay Llama 3.2 de 8B, así que usan Llama 3.1 8B, que tiene problemas para terminar la expresión regular (A.7, p. 19)."
+    ],
+    "fuente": "Huang, LeCun y Balestriero (2025), arXiv 2509.14252 v2, Tablas 12 y 15",
+    "columnas": [
+     "Modelo",
+     "Solo L_LLM",
+     "LLM-JEPA",
+     "p",
+     "Fuente"
+    ],
+    "unidad": "%",
+    "comparar": [
+     [
+      1,
+      2
+     ]
+    ]
+   },
+   {
+    "id": "datasets",
+    "titulo": "Otros datasets",
+    "pregunta": "¿La mejora se repite fuera de NL-RX-SYNTH?",
+    "conclusion": "Fuera de NL-RX-SYNTH, LLM-JEPA también queda por encima del baseline en los siete casos (cinco datasets con Llama-3.2-1B-Instruct y GSM8K con dos modelos de razonamiento; los siete p-valores son menores que 0.05), con diferencias más chicas que en NL-RX-SYNTH; no muestra que sirva en tareas donde no se puedan definir dos vistas del mismo contenido.",
+    "lectura": [
+     "Métrica: todas las filas dicen exactitud, pero cada dataset define el acierto a su manera: coincidencia exacta de la regex (NL-RX-TURK), del resultado final (GSM8K) o del resultado de ejecutar la consulta (Spider); alguna respuesta de referencia contenida en la salida (NQ-Open); la opción más probable entre A, B, C y D (HellaSwag). Las filas no se comparan entre sí (§4.1, p. 6; §5.1, p. 8).",
+     "El ± es la desviación estándar de 5 corridas, una por semilla, y p es el p-valor de un t-test pareado de una cola (§4, p. 5).",
+     "Selección: en la Tabla 13 cada celda es la mejor configuración de una búsqueda, igual que en la Tabla 12. Las Tablas 4 y 5 dan la configuración usada sin describir la búsqueda; en NQ-Open es λ = 1024, muy fuera de la grilla de §4.1 (Tabla 13, p. 19; Tablas 4 y 5, p. 9)."
+    ],
+    "benchmark": [
+     "NL-RX-TURK, ajuste fino (texto→regex)",
+     "GSM8K, ajuste fino",
+     "Spider, ajuste fino (texto→SQL)",
+     "NQ-Open, ajuste fino (Llama-3.2-1B-Instruct)",
+     "HellaSwag, ajuste fino (Llama-3.2-1B-Instruct)"
+    ],
+    "metrica": "Exactitud",
+    "filas": [
+     [
+      "NL-RX-TURK",
+      "Llama-3.2-1B-Instruct",
+      "22.49 ± 1.91",
+      "30.94 ± 1.13",
+      "2.4e−4",
+      "Tabla 13, p. 19"
+     ],
+     [
+      "GSM8K",
+      "Llama-3.2-1B-Instruct",
+      "32.36 ± 0.58",
+      "36.36 ± 0.20",
+      "9.6e−5",
+      "Tabla 13, p. 19"
+     ],
+     [
+      "Spider",
+      "Llama-3.2-1B-Instruct",
+      "47.52 ± 2.44",
+      "50.55 ± 2.08",
+      "4.0e−3",
+      "Tabla 13, p. 19"
+     ],
+     [
+      "NQ-Open",
+      "Llama-3.2-1B-Instruct",
+      "20.12 ± 0.41",
+      "21.59 ± 0.40",
+      "2.44e−3",
+      "Tabla 4, p. 9"
+     ],
+     [
+      "HellaSwag",
+      "Llama-3.2-1B-Instruct",
+      "69.40 ± 0.99",
+      "70.51 ± 1.20",
+      "0.0136",
+      "Tabla 4, p. 9"
+     ],
+     [
+      "GSM8K",
+      "Qwen3-1.7B",
+      "44.32 ± 0.39",
+      "45.00 ± 0.40",
+      "0.0115",
+      "Tabla 5, p. 9"
+     ],
+     [
+      "GSM8K",
+      "DeepSeek-R1-Distill-Qwen-1.5B",
+      "13.87 ± 1.01",
+      "15.04 ± 0.15",
+      "0.0396",
+      "Tabla 5, p. 9"
+     ]
+    ],
+    "texto": [
+     "Exactitud (%) con solo L_LLM → con LLM-JEPA, 5 corridas por caso.",
+     "En NQ-Open se usó λ = 1024 (Tabla 4, p. 9).",
+     "En NQ-Open las dos vistas son la pregunta y la respuesta; en HellaSwag, el contexto y la continuación (§5.1, p. 8)."
+    ],
+    "fuente": "Huang, LeCun y Balestriero (2025), arXiv 2509.14252 v2, Tablas 4, 5 y 13",
+    "columnas": [
+     "Dataset",
+     "Modelo",
+     "Solo L_LLM",
+     "LLM-JEPA",
+     "p",
+     "Fuente"
+    ],
+    "unidad": "%",
+    "comparar": [
+     [
+      2,
+      3
+     ]
+    ]
+   },
+   {
+    "id": "preentreno",
+    "titulo": "Preentrenamiento",
+    "pregunta": "¿LLM-JEPA sirve también al preentrenar?",
+    "conclusion": "Usado al preentrenar, el término JEPA también da una mejora estadísticamente significativa en los tres casos (los tres p-valores son menores que 0.05), pero son experimentos chicos que los propios autores llaman preliminares: no muestran que el método escale a un preentrenamiento grande.",
+    "lectura": [
+     "Fila de NL-RX-SYNTH: el modelo parte de pesos aleatorios y se entrena solo con ese dataset. Como no aprende a terminar la salida, cuenta como acierto una salida que empieza con la expresión regular de referencia: es un criterio más laxo que la coincidencia exacta del ajuste fino (§4.1, p. 6).",
+     "Filas de sentimiento: se preentrena 4 épocas con grupos de paráfrasis y después se hace 1 época de ajuste fino normal, sin término JEPA. Cuenta como acierto una salida que empieza con la etiqueta correcta (§4.1, pp. 6–7).",
+     "El ±: desviación estándar de 5 corridas en la Tabla 2 y de 25 en la Tabla 9 (cuenta: 5 preentrenamientos × 5 ajustes finos cada uno). p es el p-valor de un t-test pareado de una cola (Tabla 2, p. 6; Tabla 9, p. 16).",
+     "Selección: LLM-JEPA usa los mismos learning rates que el baseline. Para k y λ, la figura 7(f) muestra una grilla recorrida también en el preentrenamiento en NL-RX-SYNTH, así que vale la misma advertencia que en el ajuste fino; para las paráfrasis el paper no describe cómo se eligieron (Tabla 2, p. 6; Tabla 9, p. 16; figura 7, p. 17)."
+    ],
+    "benchmark": [
+     "NL-RX-SYNTH, preentrenamiento desde cero (Llama-3.2-1B-Instruct)",
+     "Rotten Tomatoes, tras preentrenar en cestwc/paraphrase",
+     "Yelp, tras preentrenar en cestwc/paraphrase"
+    ],
+    "metrica": "Exactitud",
+    "filas": [
+     [
+      "Desde pesos aleatorios, en NL-RX-SYNTH",
+      "NL-RX-SYNTH",
+      "54.38 ± 1.70",
+      "60.59 ± 1.01",
+      "2.94e−4",
+      "Tabla 2, p. 6"
+     ],
+     [
+      "Con paráfrasis (cestwc/paraphrase)",
+      "Rotten Tomatoes",
+      "56.57 ± 1.66",
+      "57.76 ± 1.33",
+      "7.38e−4",
+      "Tabla 9, p. 16"
+     ],
+     [
+      "Con paráfrasis (cestwc/paraphrase)",
+      "Yelp",
+      "26.46 ± 0.92",
+      "27.15 ± 0.93",
+      "1.00e−3",
+      "Tabla 9, p. 16"
+     ]
+    ],
+    "texto": [
+     "En NL-RX-SYNTH cuenta como correcta una salida que empieza con la expresión regular correcta, porque el modelo preentrenado no aprende a terminar (p. 6).",
+     "Con paráfrasis (cestwc/paraphrase), la i-ésima versión de una frase predice la siguiente; el término JEPA se usa solo al preentrenar y el ajuste fino posterior es el normal (pp. 6–7)."
+    ],
+    "fuente": "Huang, LeCun y Balestriero (2025), arXiv 2509.14252 v2, Tablas 2 y 9",
+    "columnas": [
+     "Preentrenamiento",
+     "Evaluación",
+     "Solo L_LLM",
+     "LLM-JEPA",
+     "p",
+     "Fuente"
+    ],
+    "unidad": "%",
+    "comparar": [
+     [
+      2,
+      3
+     ]
+    ]
+   }
+  ],
+  "ablaciones": [
+   {
+    "id": "diseno",
+    "titulo": "Decisiones de diseño",
+    "pregunta": "¿Qué pasa si se cambia la distancia, la posición de [PRED] o la dirección de la predicción?",
+    "conclusion": "En NL-RX-SYNTH con Llama-3.2-1B-Instruct, ninguna alternativa supera al diseño original: MSE y [PRED] al principio quedan dentro del ruido del método, invertir la dirección pierde parte de la ganancia, e InfoNCE y ℓ2 terminan por debajo del baseline; es una sola configuración (lr, λ y k fijos) y el paper no explica por qué falla cada variante.",
+    "lectura": [
+     "Cada fila cambia una sola decisión y deja el resto como en el método completo, con lr = 2e−5, λ = 1.0 y k = 1; la métrica es la exactitud por coincidencia exacta de la regex (Tabla 3, p. 8; §4.1, p. 6).",
+     "El ± es la desviación estándar entre corridas (5 semillas, §4, p. 5). El veredicto de cada fila sale de comparar intervalos media ± desvío: si el de la variante se solapa con el del método, la diferencia no se distingue del ruido.",
+     "ℓ2-norm y MSE no son la misma cuenta: en el código, ℓ2 es la norma de la diferencia entre los dos vectores y MSE es el promedio de los cuadrados de esa diferencia; las dos se probaron con el mismo λ = 1.0 que el coseno (finetune.py, RepresentationTrainer; Tabla 3, p. 8)."
+    ],
+    "metrica": "Exactitud",
+    "unidad": "%",
+    "contexto": "NL-RX-SYNTH · Llama-3.2-1B-Instruct",
+    "factores": [
+     {
+      "nombre": "Distancia",
+      "defecto": "coseno"
+     },
+     {
+      "nombre": "Posición de [PRED]",
+      "defecto": "al final"
+     },
+     {
+      "nombre": "Dirección",
+      "defecto": "Text → Code"
+     }
+    ],
+    "referencias": {
+     "metodo": "LLM-JEPA",
+     "baseline": "Baseline"
+    },
+    "baseline_nota": "solo la pérdida de próximo token",
+    "pie": "n = 5 corridas por fila · lr = 2e−5, λ = 1.0, k = 1",
+    "filas": [
+     [
+      "LLM-JEPA",
+      "71.46 ± 1.34",
+      "Tabla 3, p. 8"
+     ],
+     [
+      "MSE",
+      "70.64 ± 2.05",
+      "Tabla 3, p. 8",
+      "Distancia",
+      "MSE"
+     ],
+     [
+      "InfoNCE loss",
+      "34.40 ± 6.10",
+      "Tabla 3, p. 8",
+      "Distancia",
+      "InfoNCE (τ = 0.07)"
+     ],
+     [
+      "ℓ2-norm",
+      "2.22 ± 0.07",
+      "Tabla 3, p. 8",
+      "Distancia",
+      "ℓ2"
+     ],
+     [
+      "Prepend",
+      "68.07 ± 2.57",
+      "Tabla 3, p. 8",
+      "Posición de [PRED]",
+      "al principio"
+     ],
+     [
+      "Code → Text",
+      "65.70 ± 2.63",
+      "Tabla 3, p. 8",
+      "Dirección",
+      "Code → Text"
+     ],
+     [
+      "Baseline",
+      "57.29 ± 5.32",
+      "Tabla 3, p. 8"
+     ]
+    ],
+    "texto": [
+     "Ninguna alternativa supera al diseño original, aunque algunas superan al baseline (§4.3, p. 7)."
+    ],
+    "fuente": "Tabla 3, p. 8"
+   }
+  ]
+ },
+ "papers": [
+  {
+   "cita": "Assran et al., 2023",
+   "que": "I-JEPA: aprendizaje autosupervisado en imágenes con arquitectura predictiva de embeddings conjuntos",
+   "rol": "base del método",
+   "donde": "§1 p.1 (citado como JEPA sin reconstrucción)",
+   "url": "https://arxiv.org/abs/2301.08243"
+  },
+  {
+   "cita": "Baevski et al., 2022",
+   "que": "data2vec: marco autosupervisado para habla, visión y lenguaje; citado entre las JEPAs",
+   "rol": "base del método",
+   "donde": "§1 p.1",
+   "url": "https://arxiv.org/abs/2202.03555"
+  },
+  {
+   "cita": "Bardes et al., 2024",
+   "que": "Predicción de features para representaciones visuales a partir de video; citado entre las JEPAs",
+   "rol": "base del método",
+   "donde": "§1 p.1",
+   "url": "https://arxiv.org/abs/2404.08471"
+  },
+  {
+   "cita": "Littwin et al., 2024",
+   "que": "Sesgo implícito de JEPA que evita features ruidosas; citado por el menor sesgo de las JEPAs",
+   "rol": "contexto",
+   "donde": "§1 p.1",
+   "url": "https://arxiv.org/abs/2407.03475"
+  },
+  {
+   "cita": "Jing et al., 2021",
+   "que": "Colapso dimensional en aprendizaje autosupervisado contrastivo; citado como costo potencial de las JEPAs",
+   "rol": "contexto",
+   "donde": "§1 p.1",
+   "url": "https://arxiv.org/abs/2110.09348"
+  },
+  {
+   "cita": "Kenneweg et al., 2025",
+   "que": "JEPA para aprendizaje por refuerzo; citado junto a Jing por el colapso dimensional",
+   "rol": "contexto",
+   "donde": "§1 p.1",
+   "url": "https://arxiv.org/abs/2504.16591"
+  },
+  {
+   "cita": "Jimenez et al., 2024",
+   "que": "SWE-bench: issues de GitHub; ejemplo de dos vistas (issue en texto ↔ diff de código)",
+   "rol": "contexto",
+   "donde": "§1 p.2 (junto a Fig. 2)",
+   "url": "https://arxiv.org/abs/2310.06770"
+  },
+  {
+   "cita": "Gao et al., 2021",
+   "que": "SimCSE: pérdida contrastiva latente con vistas inducidas por dropout; sin capacidad generativa",
+   "rol": "contexto",
+   "donde": "§2 p.3 (objetivos alternativos)",
+   "url": "https://arxiv.org/abs/2104.08821"
+  },
+  {
+   "cita": "Wang et al., 2022",
+   "que": "Embeddings de texto con preentrenamiento contrastivo débilmente supervisado sobre pares de texto",
+   "rol": "contexto",
+   "donde": "§2 p.3 (objetivos alternativos)",
+   "url": "https://arxiv.org/abs/2212.03533"
+  },
+  {
+   "cita": "Ni et al., 2021",
+   "que": "Sentence-T5: encoders de oraciones a partir de modelos text-to-text preentrenados",
+   "rol": "contexto",
+   "donde": "§2 p.3 (objetivos alternativos)",
+   "url": "https://arxiv.org/abs/2108.08877"
+  },
+  {
+   "cita": "Reimers and Gurevych, 2019",
+   "que": "Sentence-BERT: BERT con pérdida semántica latente; impide evaluación generativa",
+   "rol": "contexto",
+   "donde": "§2 p.3 (objetivos alternativos)",
+   "url": "https://arxiv.org/abs/1908.10084"
+  },
+  {
+   "cita": "Barrault et al., 2024",
+   "que": "Large Concept Models: modelado en espacio de oraciones; fuera del alcance JEPA según el paper",
+   "rol": "contexto",
+   "donde": "§3.2 p.4 (relación con trabajo previo)",
+   "url": "https://arxiv.org/abs/2412.08821"
+  },
+  {
+   "cita": "Wang and Sun, 2025",
+   "que": "Reversal curse como problema de binding; citado como objetivo en espacio de embeddings fuera del alcance JEPA",
+   "rol": "contexto",
+   "donde": "§3.2 p.4 (relación con trabajo previo)",
+   "url": "https://arxiv.org/abs/2504.01928"
+  },
+  {
+   "cita": "Balestriero and LeCun, 2024",
+   "que": "Aprender por reconstrucción da features poco informativas; el paper lo usa como eco de su hallazgo",
+   "rol": "contexto",
+   "donde": "§3.3 p.5",
+   "url": "https://arxiv.org/abs/2402.11337"
+  },
+  {
+   "cita": "van den Oord et al., 2018",
+   "que": "Pérdida InfoNCE (CPC); reemplaza al coseno en la ablación y queda por debajo de la línea base",
+   "rol": "comparación",
+   "donde": "§4.3 p.8; Tabla 3 p.8",
+   "url": "https://arxiv.org/abs/1807.03748"
+  },
+  {
+   "cita": "Chen et al., 2020",
+   "que": "SimCLR; citado como fuente de la temperatura τ = 0.07 usada con InfoNCE",
+   "rol": "contexto",
+   "donde": "§4.3 p.8",
+   "url": "https://arxiv.org/abs/2002.05709"
+  },
+  {
+   "cita": "Radford et al., 2021",
+   "que": "CLIP; citado junto a Chen como fuente de la temperatura τ = 0.07 de InfoNCE",
+   "rol": "contexto",
+   "donde": "§4.3 p.8",
+   "url": "https://arxiv.org/abs/2103.00020"
+  },
+  {
+   "cita": "Grattafiori et al., 2024",
+   "que": "Llama 3; se usan Llama-3.2-1B-Instruct, Llama-3.2-3B-Instruct y Llama-3.1-8B-Instruct",
+   "rol": "modelo usado",
+   "donde": "cita en §4.1 p.5; uso en §3.3 p.5; Tablas 1–2 p.6; Tabla 4 p.9; Tabla 9 p.16; Fig. 7(a,b,f) p.17; Tabla 11 p.18; Tablas 12–13 p.19; Tabla 15 y Fig. 9 p.20",
+   "url": "https://arxiv.org/abs/2407.21783"
+  },
+  {
+   "cita": "Team et al., 2024 (Gemma Team)",
+   "que": "Gemma 2; se usa gemma-2-2b-it",
+   "rol": "modelo usado",
+   "donde": "§4.1 p.5; Fig. 1 izq. p.1; Fig. 7(c) p.17; Tabla 12 p.19",
+   "url": "https://arxiv.org/abs/2408.00118"
+  },
+  {
+   "cita": "Mehta et al., 2024",
+   "que": "OpenELM; se usa OpenELM-1_1B-Instruct",
+   "rol": "modelo usado",
+   "donde": "§4.1 p.5; Fig. 1 izq. p.1; Fig. 7(d) p.17; Tabla 12 p.19",
+   "url": "https://arxiv.org/abs/2404.14619"
+  },
+  {
+   "cita": "OLMo et al., 2024 (Team OLMo)",
+   "que": "OLMo 2; se usan OLMo-2-0425-1B-Instruct y OLMo-2-1124-7B-Instruct",
+   "rol": "modelo usado",
+   "donde": "§4.1 p.5; Fig. 7(e) p.17; Tabla 12 p.19; Tabla 15 p.20",
+   "url": "https://arxiv.org/abs/2501.00656"
+  },
+  {
+   "cita": "Yang et al., 2025",
+   "que": "Qwen3; modelo de razonamiento Qwen3-1.7B evaluado en GSM8K",
+   "rol": "modelo usado",
+   "donde": "§5.1 p.8; Tabla 5 p.9",
+   "url": "https://arxiv.org/abs/2505.09388"
+  },
+  {
+   "cita": "DeepSeek-AI et al., 2025",
+   "que": "DeepSeek-R1; se usa DeepSeek-R1-Distill-Qwen-1.5B evaluado en GSM8K",
+   "rol": "modelo usado",
+   "donde": "§5.1 p.8; Tabla 5 p.9",
+   "url": "https://arxiv.org/abs/2501.12948"
+  },
+  {
+   "cita": "Locascio et al., 2016",
+   "que": "Origen de NL-RX (SYNTH y TURK): lenguaje natural → expresión regular",
+   "rol": "origen de datos",
+   "donde": "§3.2 p.4; §4.1 p.6",
+   "url": "https://arxiv.org/abs/1608.03000"
+  },
+  {
+   "cita": "Cobbe et al., 2021",
+   "que": "Origen de GSM8K: problemas matemáticos en texto",
+   "rol": "origen de datos",
+   "donde": "§3.2 p.4; §4.1 p.6",
+   "url": "https://arxiv.org/abs/2110.14168"
+  },
+  {
+   "cita": "Yu et al., 2018",
+   "que": "Origen de Spider: texto→SQL entre dominios",
+   "rol": "origen de datos",
+   "donde": "§3.2 p.4; §4.1 p.6",
+   "url": "https://arxiv.org/abs/1809.08887"
+  },
+  {
+   "cita": "Lee et al., 2019a / 2019b",
+   "que": "Recuperación latente para QA abierto; fuente de NQ-Open (2019a) y del criterio de subcadena (2019b)",
+   "rol": "origen de datos",
+   "donde": "§5.1 p.8",
+   "url": "https://aclanthology.org/P19-1612/"
+  },
+  {
+   "cita": "Zellers et al., 2019",
+   "que": "Origen de HellaSwag; también citado como práctica estándar de opción múltiple",
+   "rol": "origen de datos",
+   "donde": "§5.1 p.8",
+   "url": "https://arxiv.org/abs/1905.07830"
+  },
+  {
+   "cita": "McCann et al., 2018",
+   "que": "decaNLP; citado como práctica previa de mapear generación libre a etiquetas con coincidencia de prefijo",
+   "rol": "contexto",
+   "donde": "§4.1 p.7",
+   "url": "https://arxiv.org/abs/1806.08730"
+  },
+  {
+   "cita": "Raffel et al., 2020",
+   "que": "T5; citado como práctica previa de clasificación de texto con modelos generativos por prefijo",
+   "rol": "contexto",
+   "donde": "§4.1 p.7",
+   "url": "https://arxiv.org/abs/1910.10683"
+  },
+  {
+   "cita": "Wei et al., 2022",
+   "que": "FLAN; citado como práctica previa de clasificación de texto con modelos generativos por prefijo",
+   "rol": "contexto",
+   "donde": "§4.1 p.7",
+   "url": "https://arxiv.org/abs/2109.01652"
+  },
+  {
+   "cita": "Guu et al., 2020",
+   "que": "REALM; citado como práctica previa del criterio de subcadena en NQ-Open",
+   "rol": "contexto",
+   "donde": "§5.1 p.8",
+   "url": "https://arxiv.org/abs/2002.08909"
+  },
+  {
+   "cita": "Izacard and Grave, 2021",
+   "que": "Recuperación de pasajes con modelos generativos para QA abierto; citado por el criterio de subcadena",
+   "rol": "contexto",
+   "donde": "§5.1 p.8",
+   "url": "https://arxiv.org/abs/2007.01282"
+  },
+  {
+   "cita": "Brown et al., 2020a / 2020b",
+   "que": "GPT-3; citado entre métodos generativos (2020b) y como práctica estándar de opción múltiple (2020a)",
+   "rol": "contexto",
+   "donde": "§1 p.1 (2020b); §5.1 p.8 (2020a)",
+   "url": "https://arxiv.org/abs/2005.14165"
+  },
+  {
+   "cita": "OpenAI, 2023",
+   "que": "Reporte técnico de GPT-4; citado como práctica estándar de evaluación de opción múltiple",
+   "rol": "contexto",
+   "donde": "§5.1 p.8",
+   "url": "https://arxiv.org/abs/2303.08774"
+  }
+ ],
+ "datasets": [
+  {
+   "nombre": "NL-RX-SYNTH",
+   "que": "Pares descripción en lenguaje natural (Text) → expresión regular (Code); también se usa para preentrenar desde cero",
+   "rol": "ajuste fino y evaluación",
+   "tamano": "no reportado",
+   "donde": "Resumen p.1 (como NL-RX); Fig. 1 izq. y der. p.1; Fig. 2 p.2; §3.3 p.4–5 y Fig. 3 der. p.5; §4.1 p.6; Tabla 1 p.6; Tabla 2 p.6 (preentrenamiento desde cero); §4.3 p.7 y Tabla 3 p.8; Tabla 8 p.15; Tabla 10 y Fig. 7(c–f) p.17; §A.4 p.17 y Tabla 11 p.18; Tabla 12 p.19; Tabla 15 p.20",
+   "url": ""
+  },
+  {
+   "nombre": "NL-RX-TURK",
+   "que": "Variante TURK de NL-RX: lenguaje natural → expresión regular",
+   "rol": "ajuste fino y evaluación",
+   "tamano": "no reportado",
+   "donde": "Resumen p.1 (como NL-RX); Fig. 1 izq. y der. p.1; §4.1 p.6; Tabla 13 p.19",
+   "url": ""
+  },
+  {
+   "nombre": "GSM8K",
+   "que": "Problemas matemáticos en texto; se evalúa el resultado final",
+   "rol": "ajuste fino y evaluación",
+   "tamano": "no reportado",
+   "donde": "Resumen p.1; Fig. 1 izq. p.1; §1 p.2; §4.1 p.6; Fig. 7(a) p.17; Tabla 13 p.19; §5.1 p.8 y Tabla 5 p.9 (Qwen3-1.7B, R1-Distill-Qwen-1.5B)",
+   "url": ""
+  },
+  {
+   "nombre": "Spider",
+   "que": "Texto→SQL; Text = ID de la base + descripción de la consulta, Code = consulta SQL",
+   "rol": "ajuste fino y evaluación",
+   "tamano": "no reportado",
+   "donde": "Resumen p.1; Fig. 1 izq. p.1; Fig. 2 p.2; §1 p.2; §4.1 p.6; Fig. 7(b) p.17; Tabla 13 p.19",
+   "url": ""
+  },
+  {
+   "nombre": "cestwc/paraphrase",
+   "que": "Grupos de 5 paráfrasis; en la pérdida JEPA la i-ésima versión predice la (i+1)-ésima",
+   "rol": "preentrenamiento",
+   "tamano": "grupos de 5 paráfrasis; total no reportado",
+   "donde": "§4.1 p.6–7; Tabla 7 p.15; Tabla 9 p.16",
+   "url": "https://huggingface.co/datasets/cestwc/paraphrase"
+  },
+  {
+   "nombre": "Rotten Tomatoes",
+   "que": "Sentimiento con etiquetas Good/Bad generadas como texto (ajuste fino de 1 época sin JEPA)",
+   "rol": "ajuste fino y evaluación",
+   "tamano": "no reportado",
+   "donde": "Resumen p.1; §1 p.2; §4.1 p.7; Tabla 9 p.16",
+   "url": ""
+  },
+  {
+   "nombre": "Yelp",
+   "que": "Sentimiento con 5 etiquetas (Very Good, Good, Mediocre, Bad, Very Bad) generadas como texto",
+   "rol": "ajuste fino y evaluación",
+   "tamano": "no reportado",
+   "donde": "§4.1 p.7; Tabla 9 p.16",
+   "url": ""
+  },
+  {
+   "nombre": "NQ-Open",
+   "que": "Preguntas abiertas; Text = pregunta, Code = tramo de respuesta de pocos tokens",
+   "rol": "ajuste fino y evaluación",
+   "tamano": "no reportado",
+   "donde": "§5.1 p.8; Tabla 4 p.9",
+   "url": ""
+  },
+  {
+   "nombre": "HellaSwag",
+   "que": "Completar contexto, opción múltiple A–D; Text = contexto, Code = continuación correcta",
+   "rol": "ajuste fino y evaluación",
+   "tamano": "no reportado",
+   "donde": "§5.1 p.8; Tabla 4 p.9; Fig. 9 p.20",
+   "url": ""
+  }
+ ],
+ "benchmarks": [
+  {
+   "nombre": "NL-RX-SYNTH, ajuste fino (texto→regex)",
+   "metrica": "Exactitud = coincidencia exacta de la expresión regular generada",
+   "que": "Traducción de lenguaje natural a regex; también base de las ablaciones",
+   "donde": "§4.1 p.6; Fig. 1 izq. p.1; Fig. 3 der. p.5 (51.95% vs 71.10%); §4.3 p.7 y Tabla 3 p.8 (ablación de diseño); §A.1 y Tabla 8 p.15 (LoRA); Fig. 7(c–e) p.17; §A.3 y Tabla 10 p.17 (γ/λ); Tabla 12 p.19 (cuatro familias)"
+  },
+  {
+   "nombre": "NL-RX-TURK, ajuste fino (texto→regex)",
+   "metrica": "Exactitud = coincidencia exacta de la expresión regular generada",
+   "que": "Traducción de lenguaje natural a regex en la variante TURK",
+   "donde": "§4.1 p.6; Fig. 1 izq. y der. p.1; Tabla 13 p.19"
+  },
+  {
+   "nombre": "NL-RX-SYNTH, preentrenamiento desde cero (Llama-3.2-1B-Instruct)",
+   "metrica": "Válida si la salida generada comienza con la secuencia de referencia (el modelo no aprende a terminar)",
+   "que": "Calidad de la representación aprendida al preentrenar con L_LLM vs L_LLM-JEPA",
+   "donde": "§4.1 p.6; Tabla 2 p.6; Fig. 7(f) p.17"
+  },
+  {
+   "nombre": "NL-RX-SYNTH por tamaño de modelo (1B, 3B, 7B, 8B)",
+   "metrica": "Coincidencia exacta; para Llama-3.1-8B-Instruct se evalúa además con criterio startswith (la regex generada empieza con la de referencia)",
+   "que": "Si la mejora se mantiene al escalar el modelo",
+   "donde": "§4.1 p.6; §A.7 p.19; Tabla 15 p.20"
+  },
+  {
+   "nombre": "GSM8K, ajuste fino",
+   "metrica": "Exactitud = coincidencia exacta del resultado final",
+   "que": "Resolución de problemas matemáticos en texto",
+   "donde": "§4.1 p.6; Fig. 1 izq. p.1; Fig. 7(a) p.17; Tabla 13 p.19 (Llama-3.2-1B); §5.1 p.8 y Tabla 5 p.9 (Qwen3-1.7B, R1-Distill-Qwen-1.5B)"
+  },
+  {
+   "nombre": "Spider, ajuste fino (texto→SQL)",
+   "metrica": "Exactitud = coincidencia exacta del resultado de ejecutar la consulta generada",
+   "que": "Generación de consultas SQL a partir de texto",
+   "donde": "§4.1 p.6; Fig. 1 izq. p.1; Fig. 7(b) p.17; Tabla 13 p.19"
+  },
+  {
+   "nombre": "Rotten Tomatoes, tras preentrenar en cestwc/paraphrase",
+   "metrica": "Correcta si la salida generada comienza con la etiqueta de referencia (Good/Bad)",
+   "que": "Efecto del preentrenamiento JEPA en sentimiento; el ajuste fino no usa JEPA",
+   "donde": "§4.1 p.7; Tabla 9 p.16"
+  },
+  {
+   "nombre": "Yelp, tras preentrenar en cestwc/paraphrase",
+   "metrica": "Correcta si la salida generada comienza con la etiqueta de referencia (5 etiquetas)",
+   "que": "Efecto del preentrenamiento JEPA en sentimiento de 5 clases",
+   "donde": "§4.1 p.7; Tabla 9 p.16"
+  },
+  {
+   "nombre": "NQ-Open, ajuste fino (Llama-3.2-1B-Instruct)",
+   "metrica": "Correcta si alguna respuesta de referencia aparece como subcadena de la salida generada",
+   "que": "QA abierto, fuera del esquema canónico Text/Code",
+   "donde": "§5.1 p.8; Tabla 4 p.9"
+  },
+  {
+   "nombre": "HellaSwag, ajuste fino (Llama-3.2-1B-Instruct)",
+   "metrica": "Se calculan probabilidades relativas de A, B, C, D y se elige la de mayor probabilidad",
+   "que": "Completar contexto en opción múltiple; escalado de λ hasta 1024",
+   "donde": "§5.1 p.8; Tabla 4 p.9; Fig. 9 p.20"
+  },
+  {
+   "nombre": "Resistencia al sobreajuste a lo largo de 6 épocas",
+   "metrica": "Exactitud por época (1–6), L_LLM vs L_LLM-JEPA",
+   "que": "Si la exactitud sigue subiendo con más épocas o cae por sobreajuste",
+   "donde": "§4.1 p.6; Fig. 1 der. p.1 (SYNTH y TURK, ajuste completo); §A.5 y Fig. 8 p.18 (LoRA; dataset no reportado)"
+  },
+  {
+   "nombre": "Ejemplos cualitativos de generación",
+   "metrica": "Sin métrica: comparación con la referencia; en regex, código de color wrong / extra / missing",
+   "que": "Errores típicos en regex y si el preentrenamiento JEPA conserva la generación",
+   "donde": "Tabla 1 p.6 y Tabla 11 p.18 (regex, Llama-3.2-1B-Instruct; §A.4 p.17); §4.1 p.7 y Tabla 7 p.15 (cestwc/paraphrase)"
+  },
+  {
+   "nombre": "Protocolo estadístico: cinco semillas y t-test pareado de una cola",
+   "metrica": "Semillas fijas {82, 23, 37, 84, 4}; media ± desviación estándar; p-valor de t-test pareado de una cola",
+   "que": "Estabilidad y significancia de LLM-JEPA frente a la línea base",
+   "donde": "§4 p.5; con p-valor: Tabla 2 p.6, Tablas 4–5 p.9, Tabla 9 p.16 (5 preentrenamientos × 5 ajustes finos), Tablas 12–13 p.19, Tabla 15 p.20; solo media ± desv.: Tabla 3 p.8, Tabla 6 p.10, Tabla 8 p.15, Tabla 10 p.17; Fig. 7 p.17 promedia 5 corridas"
+  },
+  {
+   "nombre": "Protocolo de selección de configuración",
+   "metrica": "lr ∈ {1e−5, 2e−5, 4e−5, 8e−5} elegido por mejor exactitud de L_LLM a 4 épocas; luego grilla (k, λ) ∈ {0,…,4} × {0.5, 1, 2, 4}; se reporta la mejor",
+   "que": "Cómo se elige la configuración en §4.1; Tablas 4 y 15 usan λ fuera de la grilla (1024, 20)",
+   "donde": "§4.1 p.6; Fig. 7 p.17; Tablas 12–13 p.19"
+  },
+  {
+   "nombre": "Eficiencia con JEPA-loss dropout (LD)",
+   "metrica": "Exactitud (%) a igual cómputo en PFLOPs; filas separadas por 4.83 PFLOPs; costo por época 2 − α veces el ajuste fino estándar",
+   "que": "Exactitud vs cómputo al descartar la pérdida JEPA en una fracción de lotes (dataset no reportado)",
+   "donde": "§5.2 p.8–9; Fig. 5 p.9; Tabla 6 p.10"
+  },
+  {
+   "nombre": "Análisis de representaciones Enc(Text) vs Enc(Code)",
+   "metrica": "Top 100 valores singulares de Enc(Text) − Enc(Code); error de mínimos cuadrados min_X ||Enc(Text)·X − Enc(Code)||₂; t-SNE cualitativo",
+   "que": "Si el mapeo Text→Code queda en un subespacio estrecho y casi lineal",
+   "donde": "§4.2 p.7; Fig. 3 izq. p.5; Fig. 4 p.7; §A.2 y Fig. 6 p.16; §A.6 p.18–19; Tabla 14 p.19"
+  },
+  {
+   "nombre": "Pérdidas monitoreadas: NTP vs JEPA (Llama-3.2-1B-Instruct, NL-RX-SYNTH)",
+   "metrica": "Entropía cruzada de próximo token y pérdida de predicción JEPA durante el ajuste fino, más exactitud final",
+   "que": "Si minimizar L_LLM minimiza implícitamente el término JEPA",
+   "donde": "§3.3 p.4–5; Fig. 3 der. p.5"
+  }
+ ],
+ "niveles": {
+  "intuitivo": "Un LLM aprende a escribir la respuesta un token por vez. LLM-JEPA le pide además otra cosa: que el vector con el que el modelo resume la descripción (Text) sirva para predecir el vector con el que el mismo modelo resume la respuesta (Code). Es como estudiar con el enunciado y la solución a la vista: no alcanza con copiar bien la solución, también tenés que poder anticipar de qué va antes de leerla. El modelo es el mismo de siempre y se usa igual; cambia lo que se le exige mientras se entrena (pp. 3–4).",
+  "tecnico": "Al ajuste fino normal, que minimiza la pérdida de próximo token sobre la secuencia con Text y Code, se le suma un término JEPA (ecuación 2, p. 3). En una pasada extra entran Text seguido de k tokens [PRED] y, aparte, Code, aislados por una máscara causal por bloques; de la última capa se leen dos vectores de 2,048 valores en Llama 3.2 (1B): el del último [PRED], que es Pred(Enc(Text)), y el del último token de Code, que es Enc(Code) (pp. 3–4). El término nuevo es λ veces una distancia entre esos dos vectores basada en la similitud coseno, que en el código es 1 − coseno. Encoder y predictor son el mismo LLM, así que no hay capas nuevas: entrenar cuesta hasta el doble y al inferir no cambia nada (pp. 3, 4 y 9).",
+  "matematico": [
+   "La pérdida total suma dos términos (ecuación 2, p. 3): $$\\mathcal{L}_{\\text{LLM-JEPA}} = \\sum_{\\ell=2}^{L} \\mathcal{L}_{\\text{LLM}}(\\text{Text}_{1:\\ell-1}, \\text{Text}_{\\ell}) + \\lambda \\times d\\big(\\textcolor{azul}{\\mathrm{Pred}(\\mathrm{Enc}(\\text{Text}))},\\ \\textcolor{magenta}{\\mathrm{Enc}(\\text{Code})}\\big)$$",
+   "$\\mathrm{Enc}(\\cdot)$ devuelve el estado oculto de la última capa en el último token, un vector de $\\mathbb{R}^{2048}$ en Llama 3.2 (1B); $\\mathrm{Pred}(\\cdot)$ es el mismo modelo leído en el último de $k$ tokens [PRED], y con $k = 0$ queda $\\mathrm{Pred}(x) = x$ (pp. 3–4). El paper deja abierta la distancia $d$ y elige la similitud coseno; en el código es $d(u, v) = 1 - \\dfrac{u \\cdot v}{\\lVert u \\rVert\\,\\lVert v \\rVert}$, que vale 0 cuando los dos vectores apuntan en la misma dirección y no cambia si cualquiera de los dos se multiplica por un número positivo (p. 3; finetune.py). Con $\\lambda = 0$ se recupera el ajuste fino normal; si en cambio se anula el primer término (el peso $\\gamma = 0$ de la ecuación 3), el modelo solo genera salidas vacías (A.3 y Tabla 10, p. 17)."
+  ]
+ },
+ "para_discutir": [
+  "Enc(·) es el estado oculto de la última capa en el último token (p. 3). ¿Qué cambiaría si fuera el promedio de los estados de todos los tokens de la vista? Pensá qué posiciones ya vieron la vista entera en un decoder causal.",
+  "En la Tabla 3 (p. 8), cambiar el coseno por ℓ2-norm baja la exactitud a 2.22 ± 0.07 %, pero con MSE queda en 70.64 ± 2.05 % (coseno: 71.46 ± 1.34 %). Si ℓ2 y MSE miden la diferencia entre los mismos dos vectores, ¿qué las distingue, y por qué el coseno es más fácil de combinar con L_LLM usando un solo λ?",
+  "Con k = 0 no hay tokens [PRED] y Pred(x) = x (p. 4): la pérdida compara directamente Enc(Text) con Enc(Code). ¿Qué les exige eso a las dos representaciones que no les exige k ≥ 1, y por qué aun así k = 0 es la mejor configuración en algunos casos (OLMo-2-0425-1B, Tabla 12, p. 19; NQ-Open, Tabla 4, p. 9)?",
+  "El predictor no es una red aparte: son k tokens [PRED] que procesa el mismo LLM, con los mismos pesos (tied-weights predictor, p. 4). ¿Qué se gana y qué se pierde, si el gradiente del término JEPA termina modificando los mismos pesos que generan el texto?",
+  "Para la pérdida de próximo token ya existe una secuencia con Text y Code concatenados. ¿Por qué no se pueden leer Enc(Text) y Enc(Code) de esa misma pasada, y qué resuelve la máscara causal por bloques (§3.2, p. 4)?",
+  "En la Tabla 10 (p. 17), sin pérdida de próximo token (γ = 0) la exactitud es 0.00 ± 0.00 %: el modelo solo genera salidas vacías. ¿Por qué el término JEPA solo no alcanza para entrenar a un modelo que tiene que generar, y qué quiere decir entonces que funcione como regularizador?",
+  "El coseno es simétrico, pero la arquitectura no: Text lleva los [PRED] y predice a Code. En la Tabla 3 (p. 8), invertir la dirección (Code → Text) da 65.70 ± 2.63 % contra 71.46 ± 1.34 %. ¿Por qué importa quién predice a quién, y qué puede calcular un [PRED] puesto antes de Text en un decoder causal (Prepend: 68.07 ± 2.57 %)?",
+  "La Tabla 14 (p. 19) mide con qué error una transformación lineal lleva Enc(Text) a Enc(Code): 3035.01 tras el ajuste fino normal y 4.47 con LLM-JEPA (k = 1). ¿Qué dice eso sobre la geometría que aprendió el modelo, y por qué los autores solo escriben que esa estructura «puede» estar detrás de la mejora (§4.2, p. 7)?"
+ ],
+ "confusiones": [
+  [
+   "LLM-JEPA agrega un predictor aparte, una red nueva con sus propios pesos.",
+   "No hay red nueva: el predictor es el mismo LLM, con los pesos compartidos (tied weights). Se agregan k tokens especiales [PRED] al final de Text y el vector del último [PRED] es la predicción; con k = 0, Pred(x) = x. En el código, los [PRED] son tokens especiales que se agregan al vocabulario; si el tokenizador no los traía, la matriz de embeddings crece para darles una fila.",
+   "p. 4; finetune.py, setup_model_and_tokenizer"
+  ],
+  [
+   "El término JEPA reemplaza a la pérdida de próximo token.",
+   "Se suma a ella (ecuación 2). Si se anula la pérdida de próximo token (γ = 0), el modelo ajustado solo genera salidas vacías: 0.00 ± 0.00 % de exactitud. Los autores concluyen que el término JEPA funciona sobre todo como regularizador.",
+   "p. 3; A.3 y Tabla 10, p. 17"
+  ],
+  [
+   "En la pasada JEPA, Code puede mirar a Text, como en cualquier secuencia causal.",
+   "No: Text (con sus [PRED]) y Code comparten la ventana de contexto, pero una máscara causal por bloques impide que un bloque atienda al otro. Sin ella, la representación de Code dependería de Text.",
+   "§3.1, p. 3; §3.2, p. 4"
+  ],
+  [
+   "Minimizar la pérdida de próximo token ya acerca, de paso, las representaciones de Text y Code.",
+   "No: con L_LLM sola, la pérdida de predicción JEPA se mantiene constante durante el ajuste fino. Hay que agregarla, y agregarla no empeora la pérdida de próximo token.",
+   "§3.3 y figura 3, pp. 4–5"
+  ],
+  [
+   "La distancia d es la ℓ2, porque es la que nombra el paper al presentar la ecuación (2).",
+   "ℓ2 aparece solo como ejemplo de métrica posible. El método usa la similitud coseno, y al cambiarla por ℓ2-norm la exactitud baja a 2.22 ± 0.07 %, contra 71.46 ± 1.34 % del coseno.",
+   "p. 3; Tabla 3, p. 8"
+  ],
+  [
+   "Como entrenar cuesta el doble, usar el modelo también cuesta más.",
+   "El costo extra es solo de entrenamiento: la pasada JEPA no se ejecuta al inferir. Además se puede saltear en una fracción α de los lotes, y el costo por época queda en 2 − α veces el normal.",
+   "p. 3; §5.2, p. 9"
+  ]
+ ],
+ "dibujar": [
+  "El bloque de Llama 3.2 (1B), que se repite 16 veces: RMSNorm 1, atención, suma residual, RMSNorm 2, feed forward y suma residual; abajo el token embedding, arriba la Final RMSNorm y la capa lineal de salida.",
+  "La forma del tensor en el camino de un token: [T] en la entrada, [T, 2048] desde el embedding hasta la Final RMSNorm y [T, 128k] en los logits.",
+  "Las dos filas de entrada: la pasada LLM (system, Text y Code en una sola secuencia causal) y la pasada JEPA (Text, k tokens [PRED], el corte ‖ y Code).",
+  "La máscara por bloques como matriz: dos triángulos causales, uno para Text con sus [PRED] y otro para Code, y los dos rectángulos cruzados vacíos.",
+  "De qué posición sale cada vector: Pred(Enc(Text)) del último [PRED] y Enc(Code) del último token de Code, los dos en la última capa.",
+  "Las dos ramas de la pérdida: Σ L_LLM desde los logits de la pasada LLM y λ · (1 − cos) entre Pred(Enc(Text)) y Enc(Code), sumadas en una sola pérdida.",
+  "La ecuación (2) entera, señalando qué parte del dibujo corresponde a cada término."
+ ],
+ "quiz": [
+  {
+   "bloque": "basico",
+   "pregunta": "En la atención causal de Llama, \\(\\mathrm{softmax}(QK^{T}/\\sqrt{d_k} + M)\\,V\\) con \\(M_{ij} = -\\infty\\) si \\(j > i\\) (si no, 0). ¿Qué hace exactamente \\(M\\)?",
+   "opciones": [
+    "Pone en 0 los puntajes de las posiciones \\(j > i\\) antes del softmax; así los tokens futuros quedan con peso cero en el promedio de \\(V\\).",
+    "Tras el softmax, los pesos de \\(j > i\\) valen 0 (\\(e^{-\\infty} = 0\\)) y el resto de la fila sigue sumando 1: el token \\(i\\) promedia solo \\(V\\) de \\(j \\le i\\).",
+    "Hace que el token \\(i\\) atienda solo al token \\(i - 1\\), el inmediato anterior, como una cadena de Markov de orden 1 sobre toda la secuencia.",
+    "Pone \\(-\\infty\\) en los puntajes de las posiciones \\(j < i\\), así cada token mira solo a sí mismo y a los tokens que vienen después."
+   ],
+   "correcta": 1,
+   "explicacion": "La máscara se suma a los puntajes antes del softmax; \\(-\\infty\\) se vuelve un peso 0 y el resto de la fila se renormaliza solo, así cada token ve los anteriores y a sí mismo. Poner el puntaje en 0 no alcanza: \\(e^{0} = 1\\), y el token futuro seguiría recibiendo peso.",
+   "fuente": "componentes/gqa-causal.json (ecuación y cornell; Vaswani et al. 2017, §3.2.3, p. 5)",
+   "zoom": "gqa-causal"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "Llama 3.2 (1B) tiene 16 capas, 32 cabezas de consulta y 8 grupos K/V de dimensión 64, en bf16. ¿Cuánto ocupa su caché KV por token y por qué?",
+   "opciones": [
+    "128 KiB: 16 capas × (K + V) × 2,048 valores × 2 bytes, porque cada una de las 32 cabezas de consulta guarda su propia K y su propia V.",
+    "16 KiB: 16 capas × 512 valores × 2 bytes, porque con GQA solo se guarda K y V se recalcula a partir de K en cada paso de generación.",
+    "2 KiB: solo la última capa guarda K y V (2 × 512 × 2 bytes); las otras 15 capas los recalculan en cada paso de generación.",
+    "32 KiB: 16 capas × (K + V) × 512 valores × 2 bytes; las 32 cabezas Q comparten 8 cabezas K/V, y eso achica la caché 4 veces."
+   ],
+   "correcta": 3,
+   "explicacion": "W_K y W_V proyectan de 2,048 a 512 (8 × 64), y cada K y V sirve a 4 consultas; leer la caché en cada paso es el cuello de botella al generar, y GQA la reduce 4 veces (32 / 8). Los 128 KiB serían la caché sin GQA: GQA no reduce las consultas, reduce las claves y valores que se guardan.",
+   "fuente": "componentes/gqa-causal.json (texto y fuente: 32 KiB = 16 × (K + V) × 512 × 2 bytes)",
+   "zoom": "gqa-causal"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "Un token llega con \\(x = (3, 3, 3, 3)\\) (dimensión 4 de juguete), ganancia \\(g = 1\\), sesgo 0 y \\(\\epsilon\\) despreciable. ¿Qué devuelven RMSNorm y LayerNorm?",
+   "opciones": [
+    "RMSNorm da \\((1, 1, 1, 1)\\) y LayerNorm da \\((0, 0, 0, 0)\\): RMSNorm solo divide por el RMS, que vale 3; LayerNorm antes resta la media (3).",
+    "Las dos dan \\((0, 0, 0, 0)\\): ambas restan la media del vector antes de dividir, y aquí la media coincide exactamente con cada uno de los valores.",
+    "RMSNorm da \\((0, 0, 0, 0)\\) y LayerNorm da \\((1, 1, 1, 1)\\): RMSNorm centra el vector y LayerNorm solo lo reescala dividiéndolo por su norma.",
+    "Las dos dan \\((1, 1, 1, 1)\\): ambas dividen por la raíz del promedio de los cuadrados y difieren solo en cómo inicializan y aprenden la ganancia."
+   ],
+   "correcta": 0,
+   "explicacion": "\\(\\mathrm{RMS}(x) = \\sqrt{(9+9+9+9)/4} = 3\\), así que RMSNorm devuelve \\(x/3\\); LayerNorm resta la media y divide por la desviación estándar, y aquí \\(x - \\mu = 0\\). La confusión típica es creer que RMSNorm también centra: no resta la media, y por eso es más barata y rinde parecido.",
+   "fuente": "componentes/rmsnorm.json (ecuación de Zhang y Sennrich 2019, ec. (4), p. 3; cornell sobre LayerNorm)",
+   "zoom": "rmsnorm"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "La FFN de Llama 3.2 (1B) es \\((\\mathrm{SiLU}(xW) \\otimes xV)\\,W_2\\), con \\(\\mathrm{SiLU}(z) = z\\,\\sigma(z)\\). ¿Qué describe bien su mecanismo y su tamaño?",
+   "opciones": [
+    "\\(W\\) y \\(V\\) proyectan \\(x\\) a 8,192 y \\(\\otimes\\) es un producto matricial entre las dos ramas que mezcla información entre tokens: 33,554,432 parámetros por bloque.",
+    "SiLU se aplica a la salida de \\(W_2\\), después de volver a 2,048; las dos proyecciones a 8,192 se suman entre sí, valor por valor, en lugar de multiplicarse.",
+    "\\(W\\) y \\(V\\) llevan \\(x\\) a 8,192; \\(\\mathrm{SiLU}(xW)\\) es una compuerta que multiplica a \\(xV\\) elemento a elemento y \\(W_2\\) vuelve a 2,048: 50,331,648 parámetros.",
+    "Las dos ramas se concatenan en un vector de 16,384 que \\(W_2\\) lleva de vuelta a 2,048; SiLU se aplica una sola vez, sobre toda esa concatenación."
+   ],
+   "correcta": 2,
+   "explicacion": "Son tres capas lineales sin sesgo (3 × 2,048 × 8,192 = 50,331,648) y \\(\\otimes\\) es producto elemento a elemento: la rama con SiLU decide cuánto pasa de la otra. La FFN no mezcla tokens: procesa cada uno por separado con los mismos pesos; mezclar tokens es tarea de la atención.",
+   "fuente": "componentes/swiglu-ffn.json (ecuación de Shazeer 2020; info: dims y parámetros)",
+   "zoom": "swiglu"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "En cada bloque de Llama, \\(h = x + \\mathrm{Atención}(\\mathrm{RMSNorm}_1(x))\\) y \\(y = h + \\mathrm{FFN}(\\mathrm{RMSNorm}_2(h))\\). ¿Qué consecuencia tiene que la normalización vaya dentro de la rama (pre-norm)?",
+   "opciones": [
+    "Cada suma residual queda normalizada, así que el vector que sale del bloque 16 ya tiene RMS ≈ 1 y la Final RMSNorm resulta redundante.",
+    "La atención recibe x sin normalizar y la RMSNorm se aplica recién después de cada suma, igual que en el Transformer original de 2017.",
+    "Permite sumar vectores de distinto tamaño: la rama de la FFN sale con 8,192 valores y la RMSNorm la lleva de vuelta a 2,048.",
+    "El atajo lleva \\(x\\) intacto: la derivada de \\(x + F(x)\\) es la identidad más la de \\(F\\), y por eso la pila de bloques cierra con una Final RMSNorm aparte."
+   ],
+   "correcta": 3,
+   "explicacion": "Con pre-norm solo se normaliza la copia que entra a la subcapa; el atajo no tiene pesos ni normalización, así que el gradiente vuelve por él sin cambios, y por eso la pila cierra con una normalización más. La segunda opción describe post-norm: ahí la normalización está sobre el camino directo.",
+   "fuente": "componentes/residual-prenorm.json (Xiong et al. 2020, Tabla 1, p. 4 y p. 5; He et al. 2016)",
+   "zoom": "residual-prenorm"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "Al entrenar, en cada posición \\(t\\) la pérdida es \\(L_t = -\\log p_t(o_t)\\), con \\(p_t = \\mathrm{softmax}(V h_2^{(t)})\\), y en Llama 3.2 (1B) \\(V = U\\), la matriz del token embedding (128,256 × 2,048). ¿Qué es correcto?",
+   "opciones": [
+    "Compara \\(h_2\\) con la fila del token real usando distancia \\(\\ell_2\\), sin softmax ni logits; la matriz \\(V\\) solo interviene al generar texto nuevo.",
+    "Sube la probabilidad del token real, promediando sobre todas las posiciones; como \\(V = U\\), ese gradiente también mueve los vectores de entrada.",
+    "Se calcula solo en la última posición de la secuencia, como al generar, así que cada secuencia de entrenamiento aporta un único término de pérdida.",
+    "\\(V\\) es una matriz aparte de 262,668,288 pesos inicializada como \\(U\\); el weight tying solo copia \\(U\\) en \\(V\\) una vez, al cargar el modelo."
+   ],
+   "correcta": 1,
+   "explicacion": "La entropía cruzada es \\(-\\log\\) de la probabilidad softmax del token que de verdad seguía, y la ecuación (1) del paper se calcula de una vez sobre todas las posiciones por la máscara causal. Con weight tying, \\(V\\) y \\(U\\) son la misma matriz: no hay 262,668,288 pesos extra ni una copia.",
+   "fuente": "componentes/linear-output.json (Press y Wolf 2017, §1 y §3); componentes/token-embedding.json; ecuación (1), p. 3",
+   "zoom": "linear-output"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En NL-RX-SYNTH, Text es la descripción en lenguaje natural y Code es la expresión regular: dos vistas del mismo contenido. ¿Qué vector usa LLM-JEPA como Enc(Code)?",
+   "opciones": [
+    "El promedio de los estados ocultos de todos los tokens de Code en la última capa (mean pooling), para no depender de un único token.",
+    "La salida de un encoder bidireccional aparte, tipo BERT, que se entrena junto al LLM y se descarta cuando termina el ajuste fino.",
+    "El estado oculto de la última capa en el último token de Code, calculado por el mismo LLM: en Llama 3.2 (1B), un vector de 2,048.",
+    "Los logits del último token de Code, un vector de 128,256 valores, porque son lo que la capa de salida compara con el token real."
+   ],
+   "correcta": 2,
+   "explicacion": "El paper toma «the hidden_state of the last token from the last layer» como representación de la secuencia, como en el probing de LLM; en el código es outputs.hidden_states[-1] indexado en el último token sin padding. No hay encoder aparte: Enc(·) es el mismo modelo que genera.",
+   "fuente": "§3.1, p. 3; finetune.py, RepresentationTrainer.compute_loss y _last_token_index"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "¿Cómo implementa LLM-JEPA el predictor Pred(·)?",
+   "opciones": [
+    "Con el mismo LLM: agrega k tokens [PRED] al final de Text y toma el estado oculto de la última capa en el último [PRED]; con k = 0, Pred(x) = x.",
+    "Con una MLP de dos capas y pesos propios aplicada sobre Enc(Text), que se entrena junto al LLM y se descarta al terminar el ajuste fino.",
+    "Con un segundo Transformer, más chico y con pesos propios, que recibe Enc(Text) y los k tokens [PRED] y devuelve la predicción de Enc(Code).",
+    "Con el mismo LLM: agrega k tokens [PRED] al principio de Text y promedia sus estados ocultos; con k = 0 el término JEPA se desactiva."
+   ],
+   "correcta": 0,
+   "explicacion": "Es un predictor de pesos atados (tied weights): los [PRED] dan más procesamiento no lineal reusando los pesos del LLM, sin red nueva; en el código son los tokens especiales <|predictor_1|> … y, si faltan en el vocabulario, solo crece la matriz de embeddings. Ponerlos al principio es la ablación «Prepend» de la Tabla 3 (68.07 ± 2.57 contra 71.46 ± 1.34), y con k = 0 el término JEPA sigue activo con Pred(x) = x.",
+   "fuente": "§3.1, p. 4; Tabla 3, p. 8; finetune.py, load_and_prepare_dataset y setup_model_and_tokenizer"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En la ecuación (2), \\(\\mathcal{L}_{\\text{LLM-JEPA}} = \\sum_{\\ell} \\mathcal{L}_{\\text{LLM}} + \\lambda \\times d(\\mathrm{Pred}(\\mathrm{Enc}(\\text{Text})), \\mathrm{Enc}(\\text{Code}))\\). ¿Qué controla \\(\\lambda\\) y qué muestra el apéndice A.3 al agregar un peso \\(\\gamma\\) a \\(\\mathcal{L}_{\\text{LLM}}\\)?",
+   "opciones": [
+    "\\(\\lambda\\) pondera la pérdida de próximo token; con \\(\\lambda = 0\\) queda solo el término JEPA, y A.3 muestra que el modelo igual sigue generando bien.",
+    "\\(\\lambda\\) es la temperatura de la similitud coseno; A.3 muestra que con \\(\\gamma = 0\\) el entrenamiento diverge y por eso no se reporta exactitud.",
+    "\\(\\lambda\\) pondera el término JEPA; A.3 muestra que bajar \\(\\gamma\\) por debajo de \\(\\lambda\\) mejora la exactitud, porque JEPA ya entrena la generación.",
+    "\\(\\lambda \\ge 0\\) pondera el término JEPA (\\(\\lambda = 0\\) es el ajuste fino normal); con \\(\\gamma = 0\\), A.3 muestra que el modelo solo genera salidas vacías: 0.00 ± 0.00 %."
+   ],
+   "correcta": 3,
+   "explicacion": "En la Tabla 10 (NL-RX-SYNTH, k = 0), \\(\\gamma = 1, \\lambda = 1\\) da 70.42 ± 2.36 %, \\(\\gamma = 0.1\\) baja a 45.80 ± 5.04 % y \\(\\gamma = 0\\) da 0.00 ± 0.00 %; \\(\\lambda = 0\\) reproduce el baseline, 57.29 ± 5.32 %. Por eso los autores concluyen que el término JEPA funciona como regularizador y no reemplaza a \\(\\mathcal{L}_{\\text{LLM}}\\); en el código es total_loss = gamma · lm_loss + lbd · jepa_loss.",
+   "fuente": "ecuación (2), p. 3; A.3 y Tabla 10, p. 17; finetune.py, RepresentationTrainer.compute_loss"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En RepresentationTrainer.compute_loss, la pérdida JEPA por defecto es 1 − mean(cosine_similarity(user_embedding, assistant_embedding)). ¿Por dónde vuelve el gradiente de ese término?",
+   "opciones": [
+    "Solo por user_embedding: assistant_embedding, que es Enc(Code), se calcula con detach (stop-gradient) para evitar el colapso, como el objetivo de I-JEPA.",
+    "Por los dos vectores: ninguno lleva detach ni EMA, y como salen de la misma pasada del mismo modelo, actualizan un único conjunto de pesos.",
+    "Solo por assistant_embedding: el estado del último [PRED] se toma dentro de torch.no_grad() para que el predictor no cambie durante el ajuste fino.",
+    "Por ninguno: el término JEPA solo se registra para monitorearlo, como en el baseline de la figura 3, y no entra en la pérdida total que se optimiza."
+   ],
+   "correcta": 1,
+   "explicacion": "En finetune.py no aparecen detach, no_grad ni una copia EMA: los dos vectores salen de outputs.hidden_states[-1] de la misma llamada y total_loss = gamma · lm_loss + lbd · jepa_loss se deriva entero, con un solo backward. Monitorear sin gradiente es solo el control de §3.3 (figura 3), no el método; el paper no describe un mecanismo anticolapso propio, y lo que muestra es que L_LLM tiene que seguir presente.",
+   "fuente": "finetune.py, RepresentationTrainer.forward y compute_loss; §3.3, pp. 4–5; A.3, p. 17"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "La ecuación (2) deja \\(d\\) abierta («e.g., the \\(\\ell_2\\) distance») y el método usa \\(d = 1 - \\cos\\). Según la Tabla 3 (NL-RX-SYNTH, lr = 2e−5, λ = 1.0, k = 1), ¿qué pasa al cambiar la métrica?",
+   "opciones": [
+    "\\(\\ell_2\\)-norm y MSE rinden igual que el coseno: las tres miden la misma distancia entre los vectores, así que la elección es solo una costumbre heredada de visión.",
+    "InfoNCE (τ = 0.07) es la mejor variante, porque además de acercar el par positivo aleja a los demás ejemplos del lote, y así evita el colapso.",
+    "\\(\\ell_2\\)-norm se desploma a 2.22 ± 0.07 %, MSE queda cerca (70.64 ± 2.05 % contra 71.46 ± 1.34 %) e InfoNCE baja a 34.40 ± 6.10 %, peor que el baseline.",
+    "\\(\\ell_2\\)-norm es la mejor variante, porque además de la dirección controla la norma de los vectores; el coseno queda segundo, apenas por debajo."
+   ],
+   "correcta": 2,
+   "explicacion": "El coseno compara direcciones y no largos, y el paper lo elige porque es lo habitual en visión; en la Tabla 3 ninguna alternativa lo supera. InfoNCE queda por debajo del baseline (57.29 ± 5.32 %) y con la desviación más alta, así que agregar negativos no ayudó aquí.",
+   "fuente": "§3.1, p. 3; §4.3, p. 7; Tabla 3, p. 8; finetune.py, compute_loss (jepa_l2, jepa_mse, infonce)"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "Con --additive_mask, build_with_additive_mask arma una máscara de forma (2B, 1, T, T): las primeras B filas llevan la conversación completa y las B siguientes, Text + [PRED] seguido de Code. ¿Qué hace la máscara en esas B filas y qué ahorra?",
+   "opciones": [
+    "Arma dos bloques causales aislados: Enc(Code) no depende de Text y ambas vistas salen de una pasada extra, dos en total en vez de tres.",
+    "Aplica una sola máscara causal sobre toda la fila, como en la parte LLM: Code ve a Text, y el término JEPA sale de esa misma pasada, una en total.",
+    "Deja que Text mire a Code pero no al revés, así el predictor aprovecha el objetivo; lo que se ahorra es la pasada hacia atrás del término JEPA.",
+    "Usa atención bidireccional dentro de cada bloque, como un encoder tipo BERT: Enc(Code) ve todo Code y se ahorran dos de cuatro pasadas."
+   ],
+   "correcta": 0,
+   "explicacion": "Cada bloque recibe su propia máscara triangular y el resto queda en −∞, así ninguna vista atiende a la otra y basta una pasada extra: «two forward passes instead of three». Con una sola máscara causal sobre la fila, Code vería a Text y Enc(Code) dejaría de representar solo a Code; sin --additive_mask, el código manda 3B filas, una por vista.",
+   "fuente": "§3.2, p. 4; finetune.py, RepresentationTrainer.build_with_additive_mask y forward",
+   "zoom": "mascara"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "LLM-JEPA hace una pasada hacia adelante extra por lote para el término JEPA. Con dropout de la pérdida (LD = α), ¿cómo queda el costo y qué pasa al inferir?",
+   "opciones": [
+    "Si LD = α, el costo por época es 2 − α veces el del ajuste fino normal, pero al inferir se sigue pagando la pasada JEPA, porque los [PRED] van en cada prompt.",
+    "Si LD = α, se descarta al azar una fracción α de los ejemplos de entrenamiento, así que el costo baja a 1 − α veces el normal; al inferir no hay costo extra.",
+    "LD apaga al azar una fracción α de las neuronas del predictor, como el dropout clásico; el costo por época no cambia, y al inferir tampoco.",
+    "Si LD = α, en una fracción α de los lotes se saltea la pasada JEPA y el costo por época es 2 − α veces el normal; al inferir el modelo genera sin esa pasada."
+   ],
+   "correcta": 3,
+   "explicacion": "El paper lo dice así: «If LD = α, the per-epoch cost becomes 2 − α times that of standard fine-tuning, since each batch saves α forward passes» y el costo extra es «during training, but not during inference»; en el código, --jepa_ratio = 1 − α. LD no quita ejemplos: la pérdida de próximo token se sigue calculando en todos los lotes, y el paper sugiere mantener λ × (1 − α) aproximadamente constante.",
+   "fuente": "§3.1, p. 3; §5.2, pp. 8–9; finetune.py, build_with_additive_mask (--jepa_ratio)"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En la Tabla 12 (NL-RX-SYNTH), Llama-3.2-1B-Instruct pasa de 57.29 ± 5.32 % con solo L_LLM a 71.46 ± 1.34 % con LLM-JEPA (λ = 1, k = 1; p-valor 1.0e−3). ¿Qué hay que tener presente al leer esa mejora?",
+   "opciones": [
+    "El ± es un intervalo de confianza del 95 % calculado sobre cinco semillas; como los dos intervalos no se solapan, el paper no necesita ningún test estadístico.",
+    "Cada celda es la mejor de una búsqueda: el baseline prueba 4 learning rates; LLM-JEPA, con ese lr, además 20 pares (k, λ), y los autores admiten que es caro.",
+    "La exactitud se mide como pérdida de próximo token en el conjunto de evaluación, no generando la expresión regular, así que no refleja la calidad de generación.",
+    "La mejora se explica por tamaño: el predictor de LLM-JEPA agrega parámetros al modelo, y frente a un baseline del mismo tamaño la diferencia desaparece."
+   ],
+   "correcta": 1,
+   "explicacion": "El paper elige el learning rate con L_LLM y después barre (k, λ) ∈ {0, 1, 2, 3, 4} × {0.5, 1, 2, 4} (20 pares: 5 × 4) solo para LLM-JEPA; en Limitations reconoce que el óptimo puede caer en cualquier punto y que eso impone «a significant cost for hyperparameter tuning». El ± es la desviación estándar de cinco corridas y la significancia se evalúa con un t-test pareado de una cola; la exactitud es coincidencia exacta de la regex generada.",
+   "fuente": "Tabla 12, p. 19; §4, p. 5; §4.1, p. 6; Limitations, p. 10"
+  }
+ ]
+}

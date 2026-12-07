@@ -1,0 +1,1477 @@
+<title>__TITULO__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Blueprint de paper: plantilla única. Lámina clara fija (estilo LLM Architecture Gallery) + ficha y secciones en orden fijo.
+   Unidades: todas las medidas van en rem (1rem = 16 px del diseño); en px solo quedan los bordes de 1 px y los anchos de @media.
+   Así la escala de toda la página, núcleo y módulos, se fija en un solo lugar: el font-size de :root. */
+:root {
+  --bg: #F4F4F6;
+  --surface: #FFFFFF;
+  --ink: #16161A;
+  --muted: #5B5B66;
+  --line: #DCDCE2;
+  --accent: #B0125F;
+  --accent-soft: #FBE3EF;
+  --blue: #1F63A0;
+  --fig-bg: #FFFFFF;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111114; --surface: #1A1A20; --ink: #EDEDF2; --muted: #A2A2AE; --line: #2E2E38;
+    --accent: #F06AAE; --accent-soft: #3A1729; --blue: #7DB8EE;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111114; --surface: #1A1A20; --ink: #EDEDF2; --muted: #A2A2AE; --line: #2E2E38;
+  --accent: #F06AAE; --accent-soft: #3A1729; --blue: #7DB8EE;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.55; }
+.page { max-width: 100rem; margin: 0 auto; padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); padding-block: 2.25rem 4.5rem; display: grid; gap: 1.5rem; }
+h1, h2 { margin: 0; text-wrap: balance; line-height: 1.1; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; letter-spacing: -.01em; }
+h1 .t { color: var(--accent); }
+h2 { font-size: 1.375rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: .88em; }
+.eyebrow { font-size: .8125rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.1875rem; max-width: 72ch; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99rem; padding: .1875rem .75rem; font-size: .875rem; }
+.chip b { color: var(--muted); font-weight: 600; margin-right: .25rem; }
+.controls { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; font-size: .9375rem; color: var(--muted); }
+.btn { font: inherit; font-size: .875rem; font-weight: 600; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: .5rem; padding: .375rem .75rem; cursor: pointer; }
+.btn:hover { border-color: var(--accent); }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.btn:focus-visible, a:focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; }
+.plate { background: var(--fig-bg); border: 1px solid var(--line); border-radius: 1rem; padding: .75rem; overflow-x: auto; }
+.plate svg { display: block; width: 100%; min-width: 51.25rem; height: auto; }
+svg g { transition: opacity .2s; }
+.dim { opacity: .12; }
+/* Rejillas con tope de columnas (2 y 3): a ancho completo (F2) no se parten en muchas columnas angostas. */
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(21.25rem, calc(50% - .5625rem))), 1fr)); gap: 1.125rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: .875rem; padding: 1.125rem 1.25rem; display: grid; gap: .625rem; align-content: start; min-width: 0; }
+.card ul { margin: 0; padding-left: 1.25rem; display: grid; gap: .375rem; }
+.card dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .75rem; }
+.card dt { color: var(--muted); font-size: .9375rem; }
+.card dd { margin: 0; }
+.eq { background: var(--bg); border-radius: .5rem; padding: .75rem; overflow-x: auto; color: var(--ink); font-size: 1.125rem; }
+.eq.raw { font-family: var(--mono); font-size: .875rem; white-space: pre-wrap; }
+.eq mjx-container { margin-block: 0 !important; }
+mjx-container { position: relative; }
+mjx-container[display="true"] { display: block; width: max-content; margin-inline: auto; }
+mjx-assistive-mml { position: absolute !important; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); }
+.res b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.tabbar { display: flex; gap: .25rem; overflow-x: auto; border-bottom: .125rem solid var(--line); scrollbar-width: thin; }
+.tab { font: inherit; font-size: .96875rem; font-weight: 600; white-space: nowrap; border: 0; background: none; color: var(--muted); padding: .625rem .875rem; border-bottom: .1875rem solid transparent; margin-bottom: -.125rem; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tab:focus-visible { outline: .125rem solid var(--accent); outline-offset: -.125rem; border-radius: .375rem; }
+.tabbar.sub { border-bottom: 0; gap: .375rem; flex-wrap: wrap; overflow: visible; }
+.tabbar.sub .tab { font-size: .875rem; border: 1px solid var(--line); border-radius: 99rem; padding: .3125rem .75rem; margin: 0; background: var(--surface); }
+.tabbar.sub .tab[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.tabpanel { display: grid; gap: 1.125rem; padding-top: 1.125rem; }
+.tabpanel.sub { padding-top: .75rem; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16.25rem, calc(33.333% - .5834rem))), 1fr)); gap: .875rem; }
+.card.wide { grid-column: 1 / -1; }
+ol.pasos { margin: 0; padding-left: 1.375rem; display: grid; gap: .5rem; }
+.tabpanel .tabpanel.sub { padding-top: .625rem; }
+table.lista td { vertical-align: top; }
+table.lista td:first-child { min-width: 10rem; }
+.rol { display: inline-block; font-size: .78125rem; font-weight: 700; white-space: nowrap; border-radius: 99rem; padding: .125rem .5625rem; background: var(--accent-soft); color: var(--accent); }
+dl.pre { grid-template-columns: minmax(0, 1fr); gap: .125rem; }
+dl.pre dt { color: var(--ink); font-weight: 700; font-size: 1rem; margin-top: .375rem; }
+dl.pre dd { color: var(--muted); font-size: .96875rem; }
+.kicker { font-size: .78125rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+.leer { font-size: .78125rem; font-weight: 700; border-radius: 99rem; padding: .125rem .5625rem; white-space: nowrap; }
+.leer-entera { background: var(--accent-soft); color: var(--accent); }
+.leer-rapido { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+.leer-saltar { color: var(--muted); }
+.recorrido { display: grid; gap: .875rem; }
+.fases { background: var(--surface); border: 1px solid var(--line); border-radius: .875rem; padding: .875rem 1.125rem; display: grid; gap: .625rem; align-content: start;
+  position: sticky; top: calc(env(safe-area-inset-top, 0px) + .5rem); z-index: 4; box-shadow: 0 .375rem 1.25rem rgba(20, 20, 30, .10); order: -1; }
+@media (min-width: 1200px) {
+  .recorrido { grid-template-columns: minmax(0, 1fr) minmax(18.75rem, 22.5rem); align-items: start; }
+  .fases { order: 0; top: calc(env(safe-area-inset-top, 0px) + 1rem); }
+  .fases .fase-text h2 { font-size: 1.5rem; }
+}
+@media (max-width: 1199px) { .fase-text > p { max-height: 8.5em; overflow-y: auto; } }
+.fase-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.dots { display: flex; gap: .375rem; }
+.dot { font: inherit; font-size: .875rem; font-weight: 700; width: 2.125rem; height: 2.125rem; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.dot[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dot:focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; }
+.btn:disabled { opacity: .4; cursor: default; }
+.fase-n { font-size: .8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.fase-text { display: grid; gap: .375rem; max-width: 80ch; }
+.fase-text > p { font-size: 1.09375rem; line-height: 1.55; }
+svg [data-fase] { transition: opacity .25s; }
+.zooms { display: grid; gap: .75rem; scroll-margin-top: 1.25rem; }
+.zoom-head { display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+.zoom-tabs { display: flex; flex-wrap: wrap; gap: .375rem; }
+.zoom-tabs .btn[aria-selected="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.zoom-panel .q { font-weight: 600; }
+.tbl { overflow-x: auto; position: relative; }
+table.d { border-collapse: collapse; width: 100%; font-size: .9375rem; }
+table.d th, table.d td { padding: .4375rem .625rem; border-bottom: 1px solid var(--line); text-align: left; }
+table.d th { color: var(--muted); font-size: .8125rem; }
+table.d td.n { font-family: var(--mono); }
+/* Tablas de resultados (una cifra por celda): números a la derecha, cifras tabulares y el «±» alineado entre filas. */
+table.d.cols th.num, table.d.cols td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.d.cols .pm-a { display: inline-block; text-align: right; }
+table.d.cols .pm-b { display: inline-block; text-align: left; }
+table.d.cols .pm-no { visibility: hidden; }
+table.d.cols tr.grp th { text-align: center; color: var(--ink); border-bottom: 0; position: relative; }
+table.d.cols tr.grp th:not(:empty)::after { content: ""; position: absolute; left: .625rem; right: .625rem; bottom: 0; border-bottom: 1px solid var(--line); }
+table.d.cols tfoot td { color: var(--muted); font-size: .8125rem; border-bottom: 0; }
+table.mask { border-collapse: separate; border-spacing: .125rem; font-family: var(--mono); font-size: .75rem; }
+table.mask th { color: var(--muted); font-weight: 500; padding: .125rem .25rem; }
+table.mask td { width: 1.625rem; height: 1.375rem; border-radius: .25rem; text-align: center; }
+table.mask td.no { background: var(--bg); color: var(--muted); }
+.small { font-size: .875rem; color: var(--muted); }
+.cornell { border: 1px solid var(--line); border-radius: .875rem; overflow: hidden; background: var(--surface); }
+.cn-head { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .625rem 1rem; border-bottom: 1px solid var(--line); }
+.cn-grid { display: grid; grid-template-columns: minmax(0, 32%) minmax(0, 1fr); }
+.cn-q, .cn-a { padding: .625rem 1rem; border-bottom: 1px solid var(--line); font-size: .96875rem; }
+.cn-q { font-weight: 600; border-right: .125rem solid var(--accent); }
+.cn-a .cn-ans { all: unset; display: block; width: 100%; cursor: pointer; }
+.cn-a .cn-ans:focus-visible { outline: .125rem solid var(--accent); outline-offset: .1875rem; }
+.cn-a .cn-ans[aria-expanded="false"] .ans { filter: blur(.375rem); user-select: none; }
+.cn-a .cn-ans[aria-expanded="false"]::after { content: "Tocá para ver"; display: block; font-size: .78125rem; color: var(--accent); }
+/* Repaso de opción múltiple (campo «quiz»). Acierto en azul y error en magenta, como «Lo sé» y «Repasar» del Avance; siempre con ícono y texto. */
+/* Colores del acierto y del error: tokens propios (por defecto, los de «Lo sé» y «Repasar») para que una marca pueda separarlos. */
+:root { --qz-bien: var(--blue); --qz-mal: var(--accent); --qz-bien-soft: color-mix(in srgb, var(--qz-bien) 12%, var(--surface)); --qz-mal-soft: color-mix(in srgb, var(--qz-mal) 12%, var(--surface)); }
+/* Cada pregunta lleva su línea arriba; la lista sube 1 px para que la primera visible (aunque un filtro oculte otras) se monte sobre la del encabezado. */
+.qz-lista { list-style: none; margin: -1px 0 0; padding: 0; }
+.qz-q { display: grid; gap: .75rem; padding: 1rem; border-top: 1px solid var(--line); min-width: 0; }
+.qz-preg { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .625rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.45; }
+.qz-n { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: .8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qz-preg > span:last-child { padding-top: .125rem; min-width: 0; overflow-wrap: anywhere; }
+.qz-ops { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+@media (min-width: 900px) { .qz-ops { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qz-ops[data-n="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.qz-op { font: inherit; font-size: 1rem; line-height: 1.4; color: var(--ink); text-align: left; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .25rem .75rem; min-width: 0; min-height: 3.25rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); cursor: pointer; transition: border-color .15s, background-color .15s; }
+.qz-op:hover:not([aria-disabled="true"]) { border-color: var(--accent); background: var(--bg); }
+.qz-op:focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; }
+.qz-letra { display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1px solid var(--line); border-radius: .375rem; font-size: .8125rem; font-weight: 700; color: var(--muted); background: var(--bg); }
+.qz-txt { padding-top: .1875rem; min-width: 0; overflow-wrap: anywhere; }
+.qz-res { grid-column: 2; display: inline-flex; align-items: center; gap: .3125rem; font-size: .8125rem; font-weight: 700; }
+.qz-res:empty { display: none; }
+.qz-res svg, .qz-veredicto svg { flex: none; width: 1rem; height: 1rem; }
+.qz-op[aria-disabled="true"] { cursor: default; }
+.qz-q[data-resultado] .qz-op:not([data-marca]) { color: var(--muted); }
+.qz-op[data-marca="bien"], .qz-op[data-marca="correcta"] { border-color: var(--qz-bien); background: var(--qz-bien-soft); }
+.qz-op[data-marca="correcta"] { border-style: dashed; }
+.qz-op[data-marca="mal"] { border-color: var(--qz-mal); background: var(--qz-mal-soft); }
+.qz-op[data-marca="bien"] .qz-letra, .qz-op[data-marca="correcta"] .qz-letra { border-color: var(--qz-bien); color: var(--qz-bien); }
+.qz-op[data-marca="mal"] .qz-letra { border-color: var(--qz-mal); color: var(--qz-mal); }
+.qz-op[data-marca="bien"] .qz-res, .qz-op[data-marca="correcta"] .qz-res { color: var(--qz-bien); }
+.qz-op[data-marca="mal"] .qz-res { color: var(--qz-mal); }
+.qz-fb { display: grid; gap: .5rem; padding: .75rem 1rem; border-left: .25rem solid var(--qz-bien); border-radius: .25rem .625rem .625rem .25rem; background: var(--bg); }
+.qz-fb[hidden] { display: none; }
+.qz-q[data-resultado="mal"] .qz-fb { border-left-color: var(--qz-mal); }
+.qz-veredicto { display: flex; align-items: center; gap: .375rem; font-weight: 700; }
+.qz-q[data-resultado="bien"] .qz-veredicto { color: var(--qz-bien); }
+.qz-q[data-resultado="mal"] .qz-veredicto { color: var(--qz-mal); }
+.qz-expl { line-height: 1.55; overflow-wrap: anywhere; }
+.qz-acc { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.qz-ver { font: inherit; font-size: .875rem; font-weight: 600; text-align: left; border: 0; border-radius: .25rem; background: none; color: var(--accent); padding: .25rem 0; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; }
+.qz-ver:focus-visible { outline: .125rem solid var(--accent); outline-offset: .125rem; }
+.qz-tex.qz-ok { white-space: nowrap; }
+.qz-q code { overflow-wrap: anywhere; }
+.qz-tex svg { display: inline-block; vertical-align: middle; max-width: 100%; }
+.pg { font-family: var(--mono); font-size: .75rem; color: var(--muted); }
+footer { color: var(--muted); font-size: .875rem; display: grid; gap: .375rem; }
+footer ol { margin: 0; padding-left: 1.25rem; }
+@media (max-width: 600px) {
+  body { font-size: 1rem; }
+  .cn-grid { grid-template-columns: minmax(0, 1fr); }
+  .cn-q { border-right: 0; border-bottom: 0; padding-bottom: .125rem; }
+}
+/* --- Núcleo + módulos: slots, panel propio, accesos --- */
+.head { display: grid; gap: .75rem; }
+.head-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; }
+.head-row h1 { flex: 1 1 min(100%, 30rem); min-width: 0; }
+.lamina { display: grid; gap: .625rem; min-width: 0; align-content: start; }
+/* Un slot es un contenedor que el núcleo deja vacío para los módulos; vacío no ocupa lugar. */
+[data-slot] { display: grid; gap: 1.125rem; min-width: 0; align-content: start; }
+.card [data-slot] { gap: .625rem; }
+[data-slot="header-tools"], [data-slot="recorrido-toolbar"] { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+[data-slot]:empty { display: none; }
+.zoom-badge:focus { outline: none; }
+.zoom-badge:focus-visible circle { stroke: #111111; stroke-width: 5; }
+.panel-html { display: grid; gap: .5rem; align-content: start; min-width: 0; font-size: 1rem; line-height: 1.5; max-height: min(58vh, 35rem); overflow-y: auto; }
+@media (max-width: 1199px) { .panel-html { max-height: min(38vh, 20rem); } }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.bpx-copia { display: block; width: 100%; max-width: 100%; font: .8125rem/1.4 var(--mono); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: .5rem; padding: .5rem; }
+/*MODULOS_CSS*/
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+</style>
+
+<div class="page" id="page" lang="es"></div>
+
+<script>
+  window.MathJax = { svg: { fontCache: "local" }, startup: { typeset: false } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js" async></script>
+<script>
+(function () {
+  "use strict";
+  /* Núcleo + módulos. El núcleo dibuja la página y deja la API window.BPX; cada módulo de assets/modulos/ (un .js y un .css)
+     usa solo esa API y los slots <div data-slot="…">. build_blueprint.py los inserta en los marcadores de módulos (CSS y JS).
+     La lista completa de BPX está al final de este script. */
+  const BP = /*BLUEPRINT*/null;
+  let CUR = BP;                 // lo que se está dibujando: el blueprint o uno de sus zooms
+  const BOXES = [];             // cajas de la lámina principal (BPX.boxes): { label, x, y, w, h, g, fase, kind } + id, reemplaza, zoom si aplican
+  const PTS = {};               // puntos de enganche de la lámina principal (BPX.pts)
+
+  /* ================= utilidades ================= */
+  const NS = "http://www.w3.org/2000/svg";
+  const C = { ink: "#111111", outer: "#D6D6D6", block: "#D9B0C4", dark: "#5E5E5E", ff: "#D6D6D6", mag: "#D11F7A", blue: "#1F73B7",
+    blueSoft: "#DCEBF7", magSoft: "#F8DDEA", graySoft: "#EDEDED", white: "#FFFFFF", note: "#444444" };
+  const COL = { azul: [C.blue, C.blueSoft], magenta: [C.mag, C.magSoft], gris: [C.ink, C.graySoft], oscuro: [C.dark, C.dark] };
+  const SANS = "Helvetica Neue, Helvetica, Arial, sans-serif", MONO = "SF Mono, Menlo, Consolas, monospace";
+  const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const rich = (s) => esc(s).replace(/_(\{[^}]*\}|[A-Za-z0-9]+)/g, (_, x) => `<sub>${x.replace(/[{}]/g, "")}</sub>`).replace(/\^(\{[^}]*\}|[A-Za-z0-9]+)/g, (_, x) => `<sup>${x.replace(/[{}]/g, "")}</sup>`);
+  const lines = (s) => (Array.isArray(s) ? s : [s]);
+  const label = (s) => lines(s).join(" ");
+  const att = (s) => esc(s).replace(/"/g, "&quot;");                    // para valores de atributos HTML
+  const q = (s) => String(s).replace(/["\\]/g, "\\$&");                  // para valores entre comillas en selectores CSS
+  const slug = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "x";   // tramo del hash: letras, dígitos y guiones sueltos
+  const safe = (fn, arg, quien) => { try { return fn(arg); } catch (e) { console.error(`[BPX] ${quien}:`, e); } };   // un módulo que falla no frena al resto
+  // Quién registró cada callback (el script de módulo que estaba corriendo), para nombrarlo si falla.
+  const QUIEN = new WeakMap();
+  const moduloActual = () => { const sc = document.currentScript; return sc && sc.getAttribute("data-modulo") ? `módulo ${sc.getAttribute("data-modulo")}` : ""; };
+  const deQuien = (cb, def) => QUIEN.get(cb) || def;
+  const suscribir = (list, cb) => {
+    if (typeof cb !== "function") return () => {};
+    const m = moduloActual();
+    if (m) QUIEN.set(cb, `${m} (aviso)`);
+    list.push(cb);
+    return () => { const i = list.indexOf(cb); if (i >= 0) list.splice(i, 1); };
+  };
+
+  function wrap(s, max) {
+    if (Array.isArray(s)) return s;
+    const words = String(s).split(" "), out = [];
+    let cur = "";
+    words.forEach((w) => { if ((cur + " " + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + " " + w).trim(); });
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  /* ================= SVG ================= */
+  let svg;
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    (parent || svg).appendChild(e);
+    return e;
+  }
+  // Texto con _sub, ^sup y tramos de color: segs = [[texto, color], ...]
+  function txt(x, y, s, o = {}, parent) {
+    const t = el("text", { x, y, "font-size": o.size || 24, "font-weight": o.weight || 400, fill: o.fill || C.ink, "text-anchor": o.anchor || "middle", "font-family": o.mono ? MONO : SANS }, parent);
+    if (o.cls) t.setAttribute("class", o.cls);
+    // halo blanco: texto de color sobre el gris de la lámina con contraste suficiente (4.5:1)
+    if (o.halo) { t.setAttribute("stroke", C.white); t.setAttribute("stroke-width", o.halo); t.setAttribute("stroke-linejoin", "round"); t.setAttribute("paint-order", "stroke"); }
+    const segs = Array.isArray(s) && Array.isArray(s[0]) ? s : [[String(s)]];
+    let shift = 0;
+    segs.forEach(([str, color]) => {
+      String(str).split(/([_^](?:\{[^}]*\}|[A-Za-z0-9]+))/).forEach((part) => {
+        if (!part) return;
+        const isSub = part[0] === "_" || part[0] === "^";
+        const ts = el("tspan", color ? { fill: color } : {}, t);
+        if (isSub) {
+          const d = part[0] === "_" ? 6 : -9;
+          ts.setAttribute("dy", d - shift); shift = d;
+          ts.setAttribute("font-size", Math.round((o.size || 24) * 0.68));
+          ts.textContent = part.slice(1).replace(/[{}]/g, "");
+        } else {
+          if (shift) { ts.setAttribute("dy", -shift); shift = 0; }
+          ts.textContent = part;
+        }
+      });
+    });
+    return t;
+  }
+  // BPX.svg: como el() pero sin lámina implícita; sin parent devuelve el elemento suelto. attrs.text pone el texto.
+  function mkSvg(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs || {}) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === "text") e.textContent = v; else e.setAttribute(k, v);
+    }
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const faseDe = (node) => { const p = node.closest("[data-fase]"); return p ? p.getAttribute("data-fase") : null; };
+  // Toda caja lleva <title> con su etiqueta; las de la lámina principal quedan además en el registro BOXES.
+  function box(x, y, w, h, lab, o = {}, parent) {
+    const name = label(lab);
+    const g = el("g", { "data-caja": name }, parent);
+    el("title", {}, g).textContent = name.replace(/[{}]/g, "");
+    if (svg && svg.id === "fig") BOXES.push({ label: name, x, y, w, h, g, fase: faseDe(g), kind: "box", ...(o.meta || {}) });
+    el("rect", { x, y, width: w, height: h, rx: o.rx ?? 14, fill: o.fill || C.white, stroke: o.stroke || C.ink, "stroke-width": o.sw || 3 }, g);
+    const ls = lines(lab), size = (o.size || 24) * 1.08, lh = size * 1.2, y0 = y + h / 2 - ((ls.length - 1) * lh) / 2 + size * 0.36;
+    ls.forEach((l, i) => txt(x + w / 2, y0 + i * lh, l, { size, fill: o.color || C.ink, weight: o.weight || 400, mono: o.mono }, g));
+    return g;
+  }
+  const arrow = (d, o = {}, p) => el("path", { d, fill: "none", stroke: o.color || C.ink, "stroke-width": o.sw || 3, "marker-end": `url(#ah-${o.m || "k"})` }, p);
+  const seg = (d, o = {}, p) => el("path", { d, fill: "none", stroke: o.color || C.ink, "stroke-width": o.sw || 3, "stroke-dasharray": o.dash || "none" }, p);
+  const callout = (d, p) => seg(d, { dash: "3 7" }, p);
+  // El «+» de la suma residual: también es una caja del registro (kind "plus", label "+").
+  function plus(cx, cy, p) {
+    const g = el("g", { "data-caja": "+", "data-kind": "plus" }, p);
+    el("title", {}, g).textContent = "Suma residual";
+    el("circle", { cx, cy, r: 20, fill: C.white, stroke: C.ink, "stroke-width": 3 }, g);
+    seg(`M${cx - 11},${cy} H${cx + 11} M${cx},${cy - 11} V${cy + 11}`, {}, g);
+    if (svg && svg.id === "fig") BOXES.push({ label: "+", x: cx - 20, y: cy - 20, w: 40, h: 40, g, fase: faseDe(g), kind: "plus" });
+    return g;
+  }
+  const textW = (s, size, mono) => label(s).length * size * (mono ? 0.6 : 0.52) + 30;
+
+  /* ---------- reservas en la columna derecha, para que nada se pise ---------- */
+  const busy = [];
+  const free = (y0, y1) => busy.every(([a, b]) => y1 < a || y0 > b);
+  function hueco(want, h, min = 150) {
+    for (let d = 0; d < 900; d += 10) for (const y of [want + d, want - d]) if (y >= min && free(y - 6, y + h + 6)) return y;
+    return want;
+  }
+
+  function drawModel(m, H) {
+    const CX = 700, gb = el("g", { "data-fase": "base" }), gI = el("g", { "data-fase": "entradas" }), gn = el("g", { "data-fase": "nuevo" }),
+      gL = el("g", { "data-fase": "perdida" }), gR = el("g", { "data-fase": "resultado" });
+    const repl = {};
+    (CUR.reemplazos || []).forEach((r) => { repl[label(r.op)] = r; });
+    const pts = svg.id === "fig" ? PTS : {};   // los de la lámina principal quedan en BPX.pts
+
+    // --- arriba (salida) ---
+    const arriba = (m.arriba || []).slice().reverse();
+    arriba.forEach((it, i) => box(CX - 135, 240 + i * 100, 270, 50, it, {}, gb));
+    const lowArribaBottom = 240 + (arriba.length - 1) * 100 + 50;
+    const pinkTop = lowArribaBottom + 40;
+    pts.salida = { x: CX, y: 150 };
+    pts.final = { x: CX, y: arriba.length >= 2 ? 315 : (290 + pinkTop) / 2 };
+
+    // --- bloque repetido ---
+    const subs = (m.subcapas || []).slice().reverse();
+    let y = pinkTop + 40;
+    const S = subs.map((s) => {
+      const r = repl[label(s.op)];
+      const opLab = r ? r.por : s.op;
+      const opH = lines(opLab).length > 1 || s.clase === "atencion" ? 80 : 50;
+      const opW = Math.max(240, Math.min(320, textW(opLab, 23)));
+      const o = { s, r, opLab, opH, opW, plusY: y, opTop: y + 45 };
+      o.normTop = o.opTop + opH + 35; o.normBottom = o.normTop + 50; y = o.normBottom + 55;
+      return o;
+    });
+    const pinkBottom = S.length ? S[S.length - 1].normBottom + 30 : pinkTop + 120;
+    el("rect", { x: 490, y: pinkTop, width: 420, height: pinkBottom - pinkTop, rx: 44, fill: C.block, stroke: C.ink, "stroke-width": 3 }, gb);
+    S.forEach((o) => {
+      plus(CX, o.plusY, gb);
+      const isAtt = o.s.clase === "atencion";
+      const target = o.r ? gn : gb;
+      const opLines = lines(o.opLab).length > 1 ? lines(o.opLab) : wrap(o.opLab, 22);
+      box(CX - o.opW / 2, o.opTop, o.opW, o.opH, opLines, o.r ? { fill: C.blueSoft, stroke: C.blue, weight: 700, size: 22, meta: { reemplaza: label(o.s.op) } } : isAtt ? { fill: C.dark, color: C.white, size: 23 } : { fill: o.s.clase === "ffn" ? C.ff : C.white, size: 23 }, target);
+      box(CX - 120, o.normTop, 240, 50, o.s.norm, {}, gb);
+      arrow(`M${CX},${o.normTop} V${o.opTop + o.opH + 4}`, {}, gb);
+      seg(`M${CX},${o.opTop} V${o.plusY + 20}`, {}, gb);
+      arrow(`M${CX},${o.normBottom + 18} H862 V${o.plusY} H${CX + 24}`, {}, gb);
+      pts[o.s.clase || "op"] = { x: CX + o.opW / 2, y: o.opTop + o.opH / 2, left: CX - o.opW / 2 };
+    });
+    S.forEach((o, i) => {
+      const above = i === 0 ? lowArribaBottom : S[i - 1].normBottom;
+      arrow(`M${CX},${o.plusY - 20} V${above + 4}`, {}, gb);
+    });
+    arriba.forEach((it, i) => { if (i > 0) arrow(`M${CX},${240 + i * 100} V${240 + (i - 1) * 100 + 54}`, {}, gb); });
+    arrow(`M${CX},240 V150`, {}, gb);
+    pts.bloque = { x: 910, y: (pinkTop + pinkBottom) / 2 };
+    txt(396, pinkBottom - 12, `${m.n} ×`, { size: 34, weight: 700, fill: C.mag, anchor: "start", halo: 6 }, gb);
+
+    // --- abajo (entrada) ---
+    const abajo = (m.abajo || []).slice().reverse();
+    abajo.forEach((it, i) => box(CX - 190, pinkBottom + 40 + i * 100, 380, 50, it, {}, gb));
+    const abajoTop = pinkBottom + 40, abajoBottom = pinkBottom + 40 + (abajo.length - 1) * 100 + 50;
+    abajo.forEach((_, i) => { if (i > 0) arrow(`M${CX},${abajoTop + i * 100} V${abajoTop + (i - 1) * 100 + 54}`, {}, gb); });
+    if (S.length) arrow(`M${CX},${abajoTop} V${S[S.length - 1].normBottom + 4}`, {}, gb);
+    const outerBottom = abajoBottom + 40;
+    const outer = el("rect", { x: 380, y: 200, width: 640, height: outerBottom - 200, rx: 48, fill: C.outer, stroke: C.ink, "stroke-width": 3 });
+    svg.insertBefore(outer, gb);
+    pts.embedding = { x: CX + 190, y: abajoTop + 25, left: CX - 190 };
+    pts.entrada = { x: CX, y: outerBottom + 25 };
+    pts.salidaBox = { y: 265, left: CX - 135 };
+
+    // --- cifras del modelo base (columna izquierda, como en la galería) ---
+    let lastY = -1e9;
+    (m.cifras || []).map((c) => {
+      const t = c.donde === "salida" ? pts.salidaBox : c.donde === "atencion" ? pts.atencion : c.donde === "ffn" ? pts.ffn : c.donde === "embedding" ? pts.embedding : null;
+      return t ? { c, t } : null;
+    }).filter(Boolean).sort((a, b) => a.t.y - b.t.y).forEach(({ c, t }) => {
+      const tl = wrap(c.texto, 14);
+      if (tl.length > 1 && tl[tl.length - 1].length <= 3) tl.splice(tl.length - 2, 2, tl[tl.length - 2] + " " + tl[tl.length - 1]);
+      const ty = Math.max(t.y, lastY + 60 + tl.length * 30); lastY = ty;
+      callout(`M${t.left - 6},${t.y} L345,${ty - 8}`, gb);
+      tl.forEach((l, i) => txt(40, ty - 14 - (tl.length - 1 - i) * 30, l, { size: 25, weight: 700, anchor: "start" }, gb));
+      txt(40, ty + 18, [[c.valor, C.mag], [c.sufijo ? " " + c.sufijo : "", C.ink]], { size: 25, weight: 700, anchor: "start" }, gb);
+    });
+
+    // --- ecuación (arriba a la derecha) ---
+    busy.push([30, 125]);
+    if (CUR.ecuacion) drawEquation(gL);
+
+    // --- pérdida de la salida ---
+    (CUR.perdidas || []).filter((p) => p.desde === "salida").forEach((p) => {
+      txt(CX + 16, 160, p.label, { size: 26, weight: 700, anchor: "start" }, gL);
+      if (p.sub) txt(CX + 16, 186, p.sub, { size: 20, anchor: "start" }, gL);
+    });
+
+    // --- piezas nuevas (columna derecha) ---
+    const piezas = CUR.piezas || [];
+    const byAttach = {};
+    piezas.forEach((p) => { (byAttach[p.desde] = byAttach[p.desde] || []).push(p); });
+    const boxes = {};
+    Object.entries(byAttach).forEach(([at, group]) => {
+      const a = pts[at] || pts.final;
+      const n = group.length;
+      let centers = group.map((_, i) => a.y + (i - (n - 1) / 2) * 200);
+      const shift = Math.max(0, 175 - (centers[0] - 25));
+      centers = centers.map((c) => c + shift);
+      const lineColor = (COL[group[0].color] || COL.azul)[0];
+      seg(`M${a.x},${a.y} H1090`, { color: lineColor, sw: 4 }, gn);
+      el("circle", { cx: a.x, cy: a.y, r: 6, fill: lineColor }, gn);
+      const eng = group.find((p) => p.enganche);
+      if (eng) txt((a.x + 1020) / 2 + 20, a.y - 10, eng.enganche, { size: 19, weight: 700, fill: lineColor, halo: 5 }, gn);
+      group.forEach((p, i) => {
+        const [stroke, fill] = COL[p.color] || COL.azul;
+        const w = Math.max(230, Math.min(330, textW(p.label, 22)));
+        const cy = centers[i];
+        arrow(Math.abs(cy - a.y) < 1 ? `M1090,${a.y} H1104` : `M1090,${a.y} V${cy} H1104`, { color: stroke, sw: 4, m: stroke === C.mag ? "m" : "b" }, gn);
+        box(1108, cy - 25, w, 50, p.label, { fill, stroke, size: 22, weight: 700, meta: { id: p.id } }, gn);
+        boxes[p.id] = { x: 1108, w, cy, stroke };
+        busy.push([cy - 30, cy + 30]);
+      });
+    });
+
+    // --- pérdidas entre piezas ---
+    (CUR.perdidas || []).filter((p) => p.entre).forEach((p) => {
+      const [A, B] = p.entre.map((id) => boxes[id]);
+      if (!A || !B) return;
+      const cx = 1108 + Math.min(A.w, B.w) / 2, cy = (A.cy + B.cy) / 2;
+      const top = A.cy < B.cy ? A : B, bot = A.cy < B.cy ? B : A;
+      arrow(`M${cx},${top.cy + 25} V${cy - 34}`, { color: top.stroke, m: top.stroke === C.mag ? "m" : "b" }, gL);
+      arrow(`M${cx},${bot.cy - 25} V${cy + 34}`, { color: bot.stroke, m: bot.stroke === C.mag ? "m" : "b" }, gL);
+      el("circle", { cx, cy, r: 30, fill: C.white, stroke: C.ink, "stroke-width": 3 }, gL);
+      txt(cx, cy + 8, p.op || "d", { size: 22, weight: 700 }, gL);
+      arrow(`M${cx + 30},${cy} H${cx + 67}`, {}, gL);
+      const w = Math.max(170, textW(p.label, 22));
+      box(cx + 71, cy - 25, w, 50, p.label, { size: 22, weight: 700 }, gL);
+      if (p.sub) txt(cx + 71 + w / 2, cy + 52, p.sub, { size: 19 }, gL);
+      busy.push([cy - 35, cy + 60]);
+    });
+    (CUR.perdidas || []).filter((p) => p.desde && p.desde !== "salida" && boxes[p.desde]).forEach((p) => {
+      const A = boxes[p.desde], w = Math.max(150, textW(p.label, 22));
+      arrow(`M${A.x + A.w},${A.cy} H${A.x + A.w + 36}`, {}, gL);
+      box(A.x + A.w + 40, A.cy - 25, w, 50, p.label, { size: 22, weight: 700 }, gL);
+      if (p.sub) txt(A.x + A.w + 40 + w / 2, A.cy + 50, p.sub, { size: 19 }, gL);
+    });
+
+    // --- resultado (abajo a la derecha) ---
+    let bottom = outerBottom;
+    const r = CUR.evaluacion && CUR.evaluacion.resultado;
+    if (r) {
+      const ry = hueco(outerBottom - 90, 84, 150);
+      txt(1070, ry + 20, r.texto, { size: 20, weight: 700, anchor: "start" }, gR);
+      txt(1070, ry + 46, [[r.antes, C.ink], [" → ", C.ink], [r.despues, C.mag], [` ${r.unidad || ""}`, C.ink]], { size: 20, anchor: "start" }, gR);
+      txt(1070, ry + 72, r.ref || "", { size: 18, fill: C.note, anchor: "start" }, gR);
+      busy.push([ry, ry + 80]);
+    }
+
+    // --- notas del paper (columna derecha, en huecos libres) ---
+    (CUR.notas || []).forEach((nt) => {
+      const a = pts[nt.apunta] || null;
+      const body = wrap(nt.texto || "", 30), h = 32 + body.length * 28;
+      const ny = hueco(a ? a.y - 20 : 400, h, 150);
+      busy.push([ny, ny + h]);
+      txt(1070, ny + 22, nt.titulo, { size: 23, weight: 700, anchor: "start" }, gn);
+      body.forEach((l, i) => txt(1070, ny + 52 + i * 28, l, { size: 22, anchor: "start" }, gn));
+      if (a) callout(byAttach[nt.apunta] ? `M1060,${ny + 14} L1040,${a.y + 6}` : `M1060,${ny + 14} L${Math.max(a.x, CX) + 8},${a.y}`, gn);
+    });
+
+    // --- entradas ---
+    const rows = CUR.entradas || [];
+    if (rows.length) {
+      const y0 = outerBottom + 50;
+      arrow(`M${CX},${y0 - 10} V${abajoBottom + 4}`, {}, gI);
+      rows.forEach((row, ri) => {
+        const ry = y0 + ri * 80, g = gI;
+        txt(40, ry + 26, row.nombre, { size: 24, weight: 700, anchor: "start" }, g);
+        if (row.sub) txt(40, ry + 52, row.sub, { size: 19, fill: C.note, anchor: "start" }, g);
+        let x = 250;
+        (row.partes || []).forEach((pt) => {
+          if (pt.t === "‖") { txt(x + 14, ry + 42, "‖", { size: 34, weight: 700 }, g); x += 34; return; }
+          const [stroke, fill] = COL[pt.color] || COL.gris;
+          const ls = lines(pt.t).length > 1 ? lines(pt.t) : wrap(pt.t, pt.mono ? 34 : 40);
+          const w = Math.max(70, Math.min(420, Math.max(...ls.map((l) => textW(l, 17, pt.mono)))));
+          box(x, ry, w, 60, ls, { fill, stroke, size: 17, rx: 10, mono: pt.mono, color: pt.color === "oscuro" ? C.white : C.ink, weight: pt.color === "oscuro" ? 700 : 400 }, g);
+          if (pt.marca) txt(x + w, ry + 92, pt.marca, { size: 18, weight: 700, fill: stroke === C.ink ? C.ink : stroke, anchor: "end" }, g);
+          x += w + 4;
+        });
+      });
+      bottom = y0 + rows.length * 80 + (rows.some((r) => (r.partes || []).some((p) => p.marca)) ? 40 : 0);
+    }
+    return bottom + 30;
+  }
+
+  /* Ecuación en LaTeX: MathJax la convierte a SVG (sin fuentes externas). Si no carga, queda el TeX en texto. */
+  const TEX_COLORS = "\\definecolor{azul}{RGB}{31,115,183}\\definecolor{magenta}{RGB}{209,31,122}";
+  let mathP = null;             // una sola espera compartida; si MathJax no llega, el próximo pedido vuelve a esperar
+  function mathReady() {
+    if (mathP) return mathP;
+    const p = new Promise((res) => {
+      let n = 0;
+      (function wait() {
+        if (window.MathJax && MathJax.startup && MathJax.startup.promise && MathJax.tex2svg) return MathJax.startup.promise.then(() => res(true), () => res(false));
+        if (++n > 80) return res(false);
+        setTimeout(wait, 100);
+      })();
+    });
+    mathP = p;
+    p.then((ok) => { if (!ok && mathP === p) mathP = null; });
+    return p;
+  }
+  function texSvg(tex) {
+    return MathJax.tex2svg(TEX_COLORS + tex, { display: true }).querySelector("svg");
+  }
+  // BPX.tex: Promise<SVGElement | null>. null si MathJax no cargó o el TeX no se pudo convertir.
+  function tex(src, display) {
+    return mathReady().then((ok) => {
+      if (!ok) return null;
+      try { return MathJax.tex2svg(TEX_COLORS + String(src ?? ""), { display: !!display }).querySelector("svg"); } catch (e) { return null; }
+    });
+  }
+  function drawEquation(parent) {
+    const g = el("g", { id: "g-eq" }, parent);
+    el("rect", { x: 760, y: 36, width: 700, height: 82, rx: 14, fill: C.white, stroke: C.ink, "stroke-width": 3, "stroke-dasharray": "3 7" }, g);
+    const tex = CUR.ecuacion.tex || "";
+    const fallback = txt(1110, 76, CUR.ecuacion.texto || tex, { size: 20, weight: 700, mono: !CUR.ecuacion.texto }, g);
+    txt(1110, 108, CUR.ecuacion.ref || "", { size: 17, fill: C.note }, g);
+    if (!tex) return;
+    mathReady().then((ok) => {
+      if (!ok) return;
+      const m = texSvg(tex);
+      const ex = 9.6;                                         // 1ex en unidades de la lámina
+      let w = parseFloat(m.getAttribute("width")) * ex, h = parseFloat(m.getAttribute("height")) * ex;
+      const k = Math.min(1, 660 / w, 56 / h);
+      w *= k; h *= k;
+      m.setAttribute("width", w); m.setAttribute("height", h);
+      m.setAttribute("x", 1110 - w / 2); m.setAttribute("y", 64 - h / 2);
+      m.setAttribute("color", C.ink); m.style.color = C.ink;
+      fallback.remove();
+      g.appendChild(m);
+    });
+  }
+  function eqCard() {
+    const box = document.getElementById("eq-card");
+    if (!box || !(CUR.ecuacion && CUR.ecuacion.tex)) return;
+    mathReady().then((ok) => {
+      if (!ok) return;
+      const c = MathJax.tex2svg(TEX_COLORS + CUR.ecuacion.tex, { display: true });
+      box.classList.remove("raw"); box.textContent = ""; box.appendChild(c);
+      document.querySelectorAll(".tex[data-tex]").forEach((t) => { t.textContent = ""; t.appendChild(MathJax.tex2svg(TEX_COLORS + t.dataset.tex, { display: false })); });
+    });
+  }
+
+  function drawPipeline(tb) {
+    const lanes = Array.isArray(tb) ? [{ nombre: "", etapas: tb }] : tb.carriles || [];
+    const lanesG = lanes.map((_, li) => el("g", { "data-fase": `carril-${li}` }));
+    const gF = el("g", { "data-fase": "flujos" }), gL = el("g", { "data-fase": "perdida" }), gR = el("g", { "data-fase": "resultado" });
+    busy.push([30, 125]);
+    if (CUR.ecuacion) drawEquation(gL);
+    const ncols = Math.max(1, ...lanes.map((ln) => Math.max(0, ...(ln.etapas || []).map((st, si) => (st.col ?? si) + 1))));
+    const W0 = 280, gap = 50, w = Math.min(250, Math.floor((1196 - (ncols - 1) * gap) / ncols)), bh = 100, laneH = 300, pos = {};
+    lanes.forEach((ln, li) => {
+      const y0 = 170 + li * laneH;
+      const gl = lanesG[li];
+      el("rect", { x: 24, y: y0, width: 1452, height: laneH - 40, rx: 22, fill: li % 2 ? "#F6F2F4" : "#F2F5F8", stroke: "#CFCFD6", "stroke-width": 2 }, gl);
+      wrap(ln.nombre || "", 16).forEach((l, i) => txt(44, y0 + 44 + i * 30, l, { size: 24, weight: 700, anchor: "start" }, gl));
+      let prevRight = null;
+      (ln.etapas || []).forEach((st, si) => {
+        const x = W0 + (st.col ?? si) * (w + gap), y = y0 + 40;
+        const [stroke, fill] = COL[st.color] || COL.gris;
+        const target = gl;
+        box(x, y, w, bh, wrap(st.label, Math.max(12, Math.floor(w / 13))), { fill, stroke, size: w < 220 ? 20 : 22, weight: 700, color: st.color === "oscuro" ? C.white : C.ink, meta: { id: st.id } }, target);
+        if (st.nota) wrap(st.nota, Math.max(18, Math.floor(w / 9))).slice(0, 3).forEach((l, k) => txt(x + w / 2, y + bh + 28 + k * 24, l, { size: 18, fill: C.note }, target));
+        if (prevRight !== null && !st.sin_flecha) arrow(`M${prevRight},${y + bh / 2} H${x - 4}`, {}, gl);
+        prevRight = x + w;
+        pos[st.id || `${li}-${si}`] = { x, y, w, h: bh, lane: li, color: stroke };
+      });
+    });
+    (Array.isArray(tb) ? [] : tb.conexiones || []).forEach((cn, i) => {
+      const A = pos[cn.de], B = pos[cn.a];
+      if (!A || !B) return;
+      const col = A.color === C.mag || B.color === C.mag ? C.mag : C.ink;
+      const ax = A.x + A.w / 2 + (i % 2 ? 30 : -30), bx = B.x + B.w / 2 + (i % 2 ? 30 : -30);
+      let d, ly;
+      if (A.lane === B.lane) {
+        const top = A.y - 26 - i * 6;
+        d = `M${ax},${A.y} V${top} H${bx} V${B.y - 4}`; ly = top - 8;
+      } else if (A.lane < B.lane) {
+        const mid = A.y + laneH - 22 + (i % 3) * 8;
+        d = `M${ax},${A.y + A.h} V${mid} H${bx} V${B.y - 4}`; ly = mid - 8;
+      } else {
+        const mid = B.y + laneH - 22 + (i % 3) * 8;
+        d = `M${ax},${A.y} V${mid} H${bx} V${B.y + B.h + 4}`; ly = mid - 8;
+      }
+      arrow(d, { color: col, m: col === C.mag ? "m" : "k", sw: 3 }, gF);
+      if (cn.label) txt((ax + bx) / 2, ly, cn.label, { size: 18, weight: 700, fill: col }, gF);
+    });
+    let H = 170 + lanes.length * laneH;
+    const r = CUR.evaluacion && CUR.evaluacion.resultado;
+    if (r) {
+      txt(44, H + 4, r.texto, { size: 20, weight: 700, anchor: "start" }, gR);
+      txt(44, H + 32, [[r.antes, C.ink], [" → ", C.ink], [r.despues, C.mag], [` ${r.unidad || ""} · ${r.ref || ""}`, C.ink]], { size: 20, anchor: "start" }, gR);
+      H += 60;
+    }
+    return H;
+  }
+
+  function drawFigure(svgEl, D, main) {
+    svg = svgEl; CUR = D;
+    svg.innerHTML = "";
+    busy.length = 0;
+    const defs = el("defs", {});
+    [["k", C.ink], ["b", C.blue], ["m", C.mag]].forEach(([id, col]) => {
+      const mk = el("marker", { id: `ah-${id}`, viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto-start-reverse" }, defs);
+      el("path", { d: "M0,0 L10,5 L0,10 z", fill: col }, mk);
+    });
+    const bg = el("rect", { x: 0, y: 0, width: 1500, height: 2000, fill: C.white });
+    txt(40, main ? 86 : 70, D.titulo, { size: main ? 78 : 50, weight: 700, fill: C.mag, anchor: "start", cls: "fig-titulo" });
+    if (D.subtitulo) txt(44, main ? 130 : 112, D.subtitulo, { size: main ? 32 : 26, weight: 700, anchor: "start", cls: "fig-sub" });
+    const H = D.modelo ? drawModel(D.modelo) : drawPipeline(D.tuberia || []);
+    svg.setAttribute("viewBox", `0 0 1500 ${H}`);
+    bg.setAttribute("height", H);
+    CUR = BP;
+  }
+
+  /* Un «+» sobre cada caja que tiene zoom; lleva a su sub-pestaña.
+     «de» es una etiqueta de caja (o el id de una pieza o etapa), una lista de ellas, o "+" para los círculos de la residual.
+     Una etiqueta marca todas las cajas que se llaman igual; si ninguna se llama así, las que empiezan con ese texto. */
+  function zoomCajas(z) {
+    const out = [];
+    (z.de == null ? [] : Array.isArray(z.de) ? z.de : [z.de]).forEach((d) => {
+      d = String(d);
+      let hit = d === "+" ? BOXES.filter((b) => b.kind === "plus") : BOXES.filter((b) => b.kind === "box" && (b.label === d || (b.id != null && b.id === d)));
+      if (!hit.length && d && d !== "+") hit = BOXES.filter((b) => b.kind === "box" && b.label.startsWith(d));
+      hit.forEach((b) => { if (!out.includes(b)) out.push(b); });
+    });
+    return out;
+  }
+  function zoomBadges() {
+    svg = document.getElementById("fig");
+    (BP.zooms || []).forEach((z) => {
+      const cajas = zoomCajas(z);
+      cajas.forEach((b) => {
+        const n = b.badges || 0;                          // si dos zooms comparten caja, el segundo «+» va al lado
+        b.badges = n + 1;
+        if (!b.zoom) b.zoom = z.id;
+        const esPlus = b.kind === "plus";
+        const cx = (esPlus ? b.x + b.w : b.x + b.w - 2) - n * 34, cy = esPlus ? b.y : b.y + 2, r = esPlus ? 13 : 15, k = esPlus ? 6 : 7;
+        const g = el("g", { class: "zoom-badge", "data-zoom-id": z.id, "data-para": b.label, "data-mejora": "11", "data-fase": b.fase || "base", tabindex: "0", role: "button",
+          "aria-label": `Abrir zoom: ${z.titulo}${cajas.length > 1 && !esPlus ? ` (${b.label.replace(/[{}]/g, "")})` : ""}`, style: "cursor:pointer" });
+        el("title", {}, g).textContent = `Zoom: ${z.titulo}`;
+        el("circle", { cx, cy, r, fill: C.mag, stroke: C.white, "stroke-width": 3 }, g);
+        seg(`M${cx - k},${cy} H${cx + k} M${cx},${cy - k} V${cy + k}`, { color: C.white, sw: 3 }, g);
+        const go = () => zoomOpen(z.id);
+        g.addEventListener("click", go);
+        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      });
+    });
+  }
+
+  /* ================= Fases (nivel 0, paso a paso) ================= */
+  const FASE_TITULO = { base: "Modelo base", entradas: "Entradas", nuevo: "Contribución", perdida: "Función de pérdida", resultado: "Resultado", flujos: "Flujos" };
+  function faseAuto(k) {
+    const m = BP.modelo, r = BP.evaluacion && BP.evaluacion.resultado;
+    if (k === "base" && m) return `${m.nombre}: el bloque se repite ${m.n} veces. Es el modelo tal como existía antes del paper.`;
+    if (k === "entradas") return (BP.entradas || []).map((e) => e.nombre + (e.sub ? ` (${e.sub})` : "")).join("; ") + ".";
+    if (k === "nuevo") return "Lo que agrega el paper: " + (BP.piezas || []).map((p) => p.label).concat((BP.reemplazos || []).map((x) => x.por)).join(", ") + ".";
+    if (k === "perdida") return BP.ecuacion ? `La ecuación arriba a la derecha (${BP.ecuacion.ref || ""}).` : "";
+    if (k === "resultado" && r) return `${r.texto}: ${r.antes} → ${r.despues} ${r.unidad || ""} (${r.ref || ""}).`;
+    return "";
+  }
+  // El estado de las fases vive fuera de setupFases para que los módulos lo lean y lo cambien (BPX.fases).
+  const FASES = [];                                   // [{ k, t, x }]
+  const FST = { cur: 0, all: false, subs: [] };
+  function fasesShow() {
+    const fig = document.getElementById("fig"), n = FASES.length;
+    if (!fig || !n) return;
+    panelClose("fase");                               // cambiar de fase devuelve el panel a su texto
+    const cur = FST.cur, all = FST.all;
+    FASES.forEach((f, i) => fig.querySelectorAll(`[data-fase="${f.k}"]`).forEach((g) => {
+      const on = all || i <= cur;
+      g.style.opacity = all || i === cur ? 1 : i < cur ? 0.32 : 0;
+      g.style.pointerEvents = on ? "" : "none";
+      if (g.classList.contains("zoom-badge")) {       // un «+» que todavía no se ve tampoco recibe el foco
+        g.setAttribute("tabindex", on ? "0" : "-1");
+        if (on) g.removeAttribute("aria-hidden"); else g.setAttribute("aria-hidden", "true");
+      }
+    }));
+    const f = all ? { t: "El blueprint completo", x: BP.una_linea } : FASES[cur];
+    document.getElementById("f-n").textContent = all ? `${n} fases` : `Fase ${cur + 1} de ${n}`;
+    document.getElementById("f-t").innerHTML = rich(f.t);
+    document.getElementById("f-x").innerHTML = rich(f.x);
+    document.querySelectorAll("#f-dots .dot").forEach((d, i) => d.setAttribute("aria-selected", String(!all && i === cur)));
+    document.getElementById("f-all").setAttribute("aria-pressed", String(all));
+    document.getElementById("f-prev").disabled = !all && cur === 0;
+    document.getElementById("f-next").disabled = !all && cur === n - 1;
+    FST.subs.slice().forEach((cb) => safe(cb, { i: cur, all, fase: FASES[cur] }, deQuien(cb, "fases.on")));
+  }
+  function fasesGo(i) {
+    FST.all = false;
+    FST.cur = Math.max(0, Math.min(FASES.length - 1, Math.round(Number(i)) || 0));
+    fasesShow();
+    return FST.cur;
+  }
+  function fasesAll(v) {
+    if (v === undefined) return FST.all;              // sin argumento, solo consulta
+    FST.all = !!v;
+    fasesShow();
+    return FST.all;
+  }
+  function setupFases() {
+    const fig = document.getElementById("fig");
+    const lanes = (!BP.modelo && BP.tuberia && BP.tuberia.carriles) || [];
+    const order = BP.modelo ? ["base", "entradas", "nuevo", "perdida", "resultado"] : lanes.map((_, i) => `carril-${i}`).concat(["flujos", "perdida", "resultado"]);
+    order.filter((k) => [...fig.querySelectorAll(`[data-fase="${k}"]`)].some((g) => g.childNodes.length)).forEach((k) => {
+      const li = k.startsWith("carril-") ? +k.split("-")[1] : -1;
+      FASES.push({
+        k,
+        t: li >= 0 ? lanes[li].nombre : FASE_TITULO[k],
+        x: li >= 0 ? lanes[li].explicacion || "" : (BP.fases && BP.fases[k]) || faseAuto(k),
+      });
+    });
+    const dots = document.getElementById("f-dots");
+    dots.innerHTML = FASES.map((f, i) => `<button type="button" class="dot" role="tab" data-i="${i}" aria-label="Fase ${i + 1}: ${att(f.t)}">${i + 1}</button>`).join("");
+    const last = () => FASES.length - 1;
+    document.getElementById("f-prev").addEventListener("click", () => fasesGo(FST.all ? last() : FST.cur - 1));
+    document.getElementById("f-next").addEventListener("click", () => fasesGo(FST.all ? 0 : FST.cur + 1));
+    document.getElementById("f-all").addEventListener("click", () => fasesAll(!FST.all));
+    dots.addEventListener("click", (e) => { const b = e.target.closest(".dot"); if (b) fasesGo(+b.dataset.i); });
+    const panel = document.querySelector(".fases");
+    panel.addEventListener("keydown", (e) => {
+      if (e.target.closest("input, textarea, select, [contenteditable]")) return;   // controles que un módulo ponga en el panel
+      if (e.key === "ArrowRight") { e.preventDefault(); fasesGo(FST.all ? 0 : FST.cur + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); fasesGo(FST.all ? last() : FST.cur - 1); }
+    });
+    panel.addEventListener("click", (e) => {
+      if (!e.target.closest("#f-volver")) return;
+      panelClose("volver");
+      const d = document.querySelector(FST.all ? "#f-all" : '#f-dots .dot[aria-selected="true"]');
+      if (d) d.focus();
+    });
+    fasesShow();
+  }
+
+  /* Panel lateral con contenido propio de un módulo (BPX.panel). Lleva «Volver a la fase»; también vuelve al cambiar de fase. */
+  const PANEL = { on: false, onClose: null };
+  // motivo que recibe onClose: "volver" (el botón o panel.restore), "fase" (cambió la fase) o "show" (lo reemplazó otro show)
+  function panelClose(motivo) {
+    if (!PANEL.on) return;
+    const cb = PANEL.onClose;
+    PANEL.on = false; PANEL.onClose = null;
+    const propio = document.getElementById("f-custom"), fase = document.getElementById("f-std");
+    if (propio) { propio.hidden = true; propio.innerHTML = ""; }
+    if (fase) fase.hidden = false;
+    if (cb) safe(cb, motivo || "volver", deQuien(cb, "panel.onClose"));
+  }
+  // o = { kicker, titulo, html, onClose }: kicker y titulo son texto; html es HTML (o un nodo). Devuelve el contenedor del html.
+  function panelShow(o) {
+    o = o || {};
+    panelClose("show");
+    const propio = document.getElementById("f-custom"), fase = document.getElementById("f-std");
+    if (!propio || !fase) return null;
+    propio.innerHTML = `${o.kicker ? `<span class="fase-n">${rich(o.kicker)}</span>` : ""}${o.titulo ? `<h2>${rich(o.titulo)}</h2>` : ""}<div class="panel-html"></div><div><button type="button" class="btn" id="f-volver">Volver a la fase</button></div>`;
+    const body = propio.querySelector(".panel-html");
+    if (o.html && o.html.nodeType) body.appendChild(o.html); else body.innerHTML = o.html == null ? "" : String(o.html);
+    fase.hidden = true; propio.hidden = false;
+    PANEL.on = true; PANEL.onClose = typeof o.onClose === "function" ? o.onClose : null;
+    if (PANEL.onClose && moduloActual()) QUIEN.set(PANEL.onClose, `${moduloActual()} (panel.onClose)`);
+    return body;
+  }
+
+  // Cambia kicker y/o título del panel propio sin rehacer su contenido (p. ej. un recorrido paso a paso). Devuelve si había panel.
+  function panelUpdate(o) {
+    const propio = document.getElementById("f-custom");
+    if (!PANEL.on || !propio || !o) return false;
+    const poner = (sel, tag, cls, v) => {
+      if (v == null) return;
+      let n = propio.querySelector(sel);
+      if (!v) { if (n) n.remove(); return; }
+      if (!n) { n = document.createElement(tag); if (cls) n.className = cls; propio.insertBefore(n, tag === "span" ? propio.firstChild : propio.querySelector(".panel-html")); }
+      n.innerHTML = rich(v);
+    };
+    poner(":scope > .fase-n", "span", "fase-n", o.kicker);
+    poner(":scope > h2", "h2", "", o.titulo);
+    return true;
+  }
+
+  /* ================= Zooms (nivel 1): sub-pestañas de Metodología ================= */
+  /* Tablas de resultados con una cifra por celda: «columnas» (un encabezado por celda), «grupos_columnas» opcional
+     ([[título, cantidad de columnas]]) y «unidad» al pie. «57.29 ± 5.32», «1.0e−3», «2.82×» y «—» cuentan como un valor.
+     Cada celda lleva data-col; las numéricas, además, data-v (media) y data-sd (desvío), para que los módulos calculen Δ y dibujen. */
+  function numCelda(s) {
+    const t = String(s ?? "").trim();
+    if (/^[—–-]$/.test(t)) return { vacio: true, a: "—", b: null };
+    const m = t.match(/^([+−-]?\d[\d.,]*(?:e[+−-]?\d+)?[%×]?)(?:\s*±\s*(\d[\d.,]*[%×]?))?$/i);
+    if (!m) return null;
+    const f = (x) => parseFloat(x.replace(/−/g, "-").replace(/,(?=\d{3}(\D|$))/g, ""));
+    return { a: m[1], b: m[2] == null ? null : m[2], v: f(m[1]), sd: m[2] == null ? null : f(m[2]) };
+  }
+  function tablaCols(z) {
+    const cols = z.columnas, rows = z.filas || [];
+    // Una columna es numérica si todas sus celdas son un valor (o «—»); la primera nombra la entidad y siempre es texto.
+    const tipo = cols.map((_, j) => {
+      if (j === 0) return null;
+      const ns = rows.map((r) => numCelda(r[j]));
+      if (!rows.length || !ns.every(Boolean) || ns.every((n) => n.vacio)) return null;
+      return { ns, conPm: ns.some((n) => n.b != null), wa: Math.max(...ns.map((n) => n.a.length)), wb: Math.max(0, ...ns.map((n) => (n.b || "").length)) };
+    });
+    const grupos = (z.grupos_columnas || []).length ? `<tr class="grp">${z.grupos_columnas.map(([t, n]) => `<th colspan="${Math.max(1, Math.round(+n) || 1)}">${rich(t || "")}</th>`).join("")}</tr>` : "";
+    const celda = (r, i, j) => {
+      const t = tipo[j];
+      if (!t) return `<td data-col="${j}"${/^fuente$/i.test(String(cols[j]).trim()) ? ' class="small"' : ""}>${rich(r[j] ?? "")}</td>`;
+      const n = t.ns[i];
+      const datos = n.vacio ? "" : ` data-v="${n.v}"${n.sd != null ? ` data-sd="${n.sd}"` : ""}`;
+      const cuerpo = t.conPm
+        ? `<span class="pm-a" style="min-width:${t.wa}ch">${esc(n.a)}</span><span class="${n.b == null ? "pm-no" : "pm-s"}"> ± </span><span class="pm-b" style="min-width:${t.wb}ch">${esc(n.b || "")}</span>`
+        : esc(n.a);
+      return `<td class="n num" data-col="${j}"${datos}>${cuerpo}</td>`;
+    };
+    const pie = z.unidad ? `<tfoot><tr><td colspan="${cols.length}">Unidad: ${rich(z.unidad)}</td></tr></tfoot>` : "";
+    return `<div class="tbl"><table class="d cols"><thead>${grupos}<tr>${cols.map((h, j) => `<th data-col="${j}"${tipo[j] ? ' class="num"' : ""}>${rich(h)}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr data-i="${i}">${cols.map((_, j) => celda(r, i, j)).join("")}</tr>`).join("")}</tbody>${pie}</table></div>`;
+  }
+  function zoomBody(z) {
+    if (z.tipo === "tabla" && Array.isArray(z.columnas) && z.columnas.length) return tablaCols(z);
+    if (z.tipo === "tabla") {
+      return `<div class="tbl"><table class="d"><tr><th>Parámetro</th><th>Valor</th><th>Fuente</th></tr>${(z.filas || []).map(([k, v, f], i) => `<tr data-i="${i}"><td>${rich(k)}</td><td class="n">${rich(v)}</td><td class="small">${esc(f || "")}</td></tr>`).join("")}</table></div>`;
+    }
+    if (z.tipo === "mascara") {
+      const toks = [];
+      (z.bloques || []).forEach(([nombre, n, color], bi) => { for (let i = 1; i <= n; i++) toks.push({ n: `${nombre}${n > 1 ? i : ""}`, b: z.mismo_bloque ? z.mismo_bloque[bi] ?? bi : bi, c: color }); });
+      const cell = { azul: "#CFE3F5", magenta: "#F5CFE1", oscuro: "#9CA3AB", gris: "#E4E4E8" };
+      return `<div class="tbl"><table class="mask"><tr><th></th>${toks.map((t) => `<th>${esc(t.n)}</th>`).join("")}</tr>${toks.map((ti, i) => `<tr><th>${esc(ti.n)}</th>${toks.map((tj, j) => (ti.b === tj.b && (!z.causal || j <= i)) ? `<td style="background:${cell[ti.c] || cell.gris};color:#16161A">✓</td>` : `<td class="no">·</td>`).join("")}</tr>`).join("")}</table></div>`;
+    }
+    return `<div class="plate"><svg class="zoom-svg" data-zoom-fig="${att(z.id)}" viewBox="0 0 1500 900" role="group" aria-label="Zoom: ${att(z.titulo)}"></svg></div>`;
+  }
+  // medio: HTML que va entre la pregunta y el cuerpo (el slot de un experimento o de una ablación)
+  function zoomPanel(z, medio) {
+    return `${z.pregunta ? `<p class="q">${rich(z.pregunta)}</p>` : ""}
+      ${medio || ""}${zoomBody(z)}
+      ${z.texto ? `<ul>${(Array.isArray(z.texto) ? z.texto : [z.texto]).map((t) => `<li>${rich(t)}</li>`).join("")}</ul>` : ""}
+      ${z.fuente ? `<p class="small">Fuente: ${esc(z.fuente)}${z.componente ? ` · componente reutilizable <code>${esc(z.componente)}</code>` : ""}</p>` : ""}`;
+  }
+
+  /* ================= Pestañas y sub-pestañas ================= */
+  // items: [{id, titulo, html, auto}] → barra + paneles. Sirve para el nivel de arriba y para los sub-niveles.
+  // auto = nombre de un slot: la pestaña no tiene contenido del núcleo y queda oculta hasta que un módulo llene ese slot.
+  function tabsHtml(group, items, sub, attrs) {
+    return `<div class="tabbar${sub ? " sub" : ""}" role="tablist" data-group="${group}"${attrs || ""}>${items.map((t, i) => `<button type="button" role="tab" class="tab" id="tb-${group}-${att(t.id)}" data-group="${group}" data-tab="${att(t.id)}" aria-selected="${i === 0}" aria-controls="tp-${group}-${att(t.id)}" tabindex="${i === 0 ? 0 : -1}"${t.auto ? ` data-auto="${att(t.auto)}" hidden` : ""}>${rich(t.titulo)}</button>`).join("")}</div>
+      ${items.map((t, i) => `<div class="tabpanel${sub ? " sub" : ""}" role="tabpanel" id="tp-${group}-${att(t.id)}" aria-labelledby="tb-${group}-${att(t.id)}" data-group="${group}" data-tab="${att(t.id)}" ${i ? "hidden" : ""}>${t.html}</div>`).join("")}`;
+  }
+  // Grupos: "main" (pestañas), "met" (Metodología), "res" (Resultados), "comp" (Componentes: el id de cada pestaña es el id del zoom).
+  const HIJOS = { main: { metodologia: "met", resultados: "res" }, met: { componentes: "comp" } };   // qué grupo vive dentro de qué pestaña
+  const TABS = { subs: [], last: "", pending: null };
+  const tabBtns = (group) => [...document.querySelectorAll(`.tab[data-group="${q(group)}"]`)];
+  const tabSel = (group) => { const b = tabBtns(group).find((x) => x.getAttribute("aria-selected") === "true" && !x.hidden); return b ? b.dataset.tab : null; };
+  // Un tramo del hash (o un id) → id de la pestaña visible de ese grupo, o null.
+  function tabId(group, seg) {
+    const btns = tabBtns(group).filter((b) => !b.hidden), s = String(seg);
+    const hit = btns.find((b) => b.dataset.tab === s) || btns.find((b) => slug(b.dataset.tab) === slug(s));
+    return hit ? hit.dataset.tab : null;
+  }
+  function openTab(group, id) {
+    const btns = tabBtns(group), target = btns.find((b) => b.dataset.tab === id && !b.hidden);
+    if (!target) return false;
+    btns.forEach((b) => { const on = b === target; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
+    document.querySelectorAll(`.tabpanel[data-group="${q(group)}"]`).forEach((p) => { p.hidden = p.dataset.tab !== id; });
+    return true;
+  }
+  // La vista actual: ["metodologia", "componentes", "rmsnorm"]
+  function tabPath() {
+    const out = [];
+    for (let g = "main"; g;) {
+      const id = tabSel(g);
+      if (id == null) break;
+      out.push(id);
+      g = (HIJOS[g] || {})[id];
+    }
+    return out;
+  }
+  // Enlace profundo: el hash es la vista con «--» entre tramos (el visor de artifacts solo deja pasar letras, dígitos y guiones).
+  const tabHash = () => tabPath().map(slug).join("--");
+  function setHash(h) {
+    if (location.hash.slice(1) === h) return;
+    try { history.replaceState(null, "", "#" + h); } catch (e) { try { location.hash = h; } catch (e2) { /* sin hash */ } }
+  }
+  function tabsChanged(o) {
+    const h = tabHash();
+    if (h === TABS.last) return;
+    TABS.last = h;
+    if (!o || o.hash !== false) setHash(h);
+    const p = tabPath();
+    TABS.subs.slice().forEach((cb) => safe(cb, p.slice(), deQuien(cb, "tabs.on")));
+  }
+  function tabOpen(group, id) {
+    const real = tabId(group, id), ok = real != null && openTab(group, real);
+    TABS.pending = null;
+    tabsChanged();
+    return ok;
+  }
+  // Abre una vista: admite ["metodologia", "componentes", "rmsnorm"], un camino parcial o el texto del hash. Devuelve si lo abrió entero.
+  function tabGo(p, o) {
+    const segs = typeof p === "string" ? p.replace(/^#/, "").split("--") : Array.isArray(p) ? p : [];
+    let g = "main", ok = true;
+    for (const s of segs) {
+      const id = g ? tabId(g, s) : null;
+      if (id == null) { ok = false; break; }
+      openTab(g, id);
+      g = (HIJOS[g] || {})[id];
+    }
+    if (!o || !o.restaurando) TABS.pending = null;
+    tabsChanged(o);
+    return ok;
+  }
+  function fromHash() {
+    let h = location.hash.slice(1);
+    try { h = decodeURIComponent(h); } catch (e) { /* se usa tal cual */ }
+    if (!h) return;
+    // Si un tramo todavía no existe (una sub-pestaña que llena un módulo), queda pendiente y se reintenta cuando aparece.
+    TABS.pending = tabGo(h.split("--"), { hash: false, restaurando: true }) ? null : h;
+  }
+  let HIPER = null;             // el zoom que se muestra en la sub-pestaña Hiperparámetros y no en Componentes
+  const zoomGet = (id) => (BP.zooms || []).find((z) => z.id === id) || null;
+  function zoomOpen(id) {
+    const z = zoomGet(id);
+    if (!z) return false;
+    const ok = tabGo(z === HIPER ? ["metodologia", "hiperparametros"] : ["metodologia", "componentes", z.id]);
+    const bar = document.querySelector('.tabbar[data-group="met"]');
+    if (bar) bar.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    return ok;
+  }
+  // Oculta o vuelve a mostrar una pestaña; si estaba elegida, se abre la primera visible de su grupo.
+  function tabHide(group, id, ocultar) {
+    const b = tabBtns(group).find((x) => x.dataset.tab === String(id));
+    if (!b) return false;
+    ocultar = ocultar !== false;
+    if (b.hidden === ocultar) return true;
+    const eraLaActual = b.getAttribute("aria-selected") === "true";
+    b.hidden = ocultar;
+    if (ocultar && eraLaActual) { const first = tabBtns(group).find((x) => !x.hidden); if (first) openTab(group, first.dataset.tab); }
+    tabsChanged({ hash: !!location.hash });
+    return true;
+  }
+  const zoomHash = (id) => { const z = zoomGet(id); return z ? (z === HIPER ? ["metodologia", "hiperparametros"] : ["metodologia", "componentes", z.id]).map(slug).join("--") : null; };
+  function setupTabs() {
+    const root = document.getElementById("page");
+    const tabDe = (e) => { const b = e.target.closest(".tab[data-group][data-tab]"); return b && root.contains(b) ? b : null; };
+    // Clic y teclado (flechas, Inicio y Fin) en cualquier barra de pestañas, también en las que agregue un módulo con las mismas clases.
+    root.addEventListener("click", (e) => { const b = tabDe(e); if (b) tabOpen(b.dataset.group, b.dataset.tab); });
+    root.addEventListener("keydown", (e) => {
+      const b = tabDe(e);
+      if (!b || !["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) return;
+      const sib = tabBtns(b.dataset.group).filter((x) => !x.hidden), i = sib.indexOf(b);
+      const n = e.key === "Home" ? sib[0] : e.key === "End" ? sib[sib.length - 1] : sib[(i + (e.key === "ArrowRight" ? 1 : sib.length - 1)) % sib.length];
+      if (!n) return;
+      e.preventDefault();
+      n.focus(); n.click();
+    });
+    // Sub-pestañas que solo existen por su slot (Ecuación o Algoritmo sin datos): aparecen cuando un módulo llena el slot.
+    document.querySelectorAll(".tab[data-auto]").forEach((b) => {
+      const sl = getSlot(b.dataset.auto);
+      if (!sl || !window.MutationObserver) return;
+      const sync = () => {
+        const vacia = !sl.childNodes.length;
+        if (b.hidden === vacia) return;
+        const eraLaActual = b.getAttribute("aria-selected") === "true";
+        b.hidden = vacia;
+        if (vacia && eraLaActual) { const first = tabBtns(b.dataset.group).find((x) => !x.hidden); if (first) openTab(b.dataset.group, first.dataset.tab); }
+        if (!vacia && TABS.pending) fromHash();
+        tabsChanged();
+      };
+      new MutationObserver(sync).observe(sl, { childList: true });
+      sync();
+    });
+    TABS.last = tabHash();
+    addEventListener("hashchange", fromHash);
+    fromHash();
+  }
+  const getSlot = (name) => document.querySelector(`[data-slot="${q(name)}"]`);
+
+  /* ================= Repaso de opción múltiple (campo «quiz») ================= */
+  // Elegir una opción es responder: la opción elegida queda como acierto o error (ícono y texto), se marca la correcta y aparecen
+  // la explicación, la fuente, «Ver el componente» (si trae «zoom») y «Reintentar». El núcleo no guarda nada: cada respuesta y cada
+  // «Reintentar» emiten «bpx:quiz» (burbujea desde el li.qz-q, detail = { q, qz, elegida, correcta, ok }) y BPX.quiz.set la repone;
+  // d-repaso la guarda y la cuenta en el Avance.
+  const LETRAS = "ABCDEFGH";
+  const QZ_ICONO = {
+    bien: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.25 3.25L13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    mal: '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  };
+  // Las preguntas que se pueden dibujar: texto, 2 o más opciones y «correcta» dentro del rango (build_blueprint.py avisa lo demás).
+  function quizItems() {
+    return (Array.isArray(BP.quiz) ? BP.quiz : []).map((x, i) => ({ x, i })).filter(({ x }) => x && typeof x === "object"
+      && String(x.pregunta ?? "").trim() && Array.isArray(x.opciones) && x.opciones.length >= 2
+      && Number.isInteger(x.correcta) && x.correcta >= 0 && x.correcta < x.opciones.length)
+      .map(({ x, i }) => ({ ...x, i, bloque: x.bloque === "basico" ? "basico" : "paper" }));
+  }
+  // Texto con _sub, ^sup y TeX en línea entre \( y \): el TeX queda en un span con su texto crudo hasta que MathJax lo dibuja.
+  // El código no pasa por _sub: lo que va entre `…` y los identificadores en snake_case (minúsculas, 2 o más letras antes del
+  // primer «_» y 3 o más después: lm_loss, send_email, torch.no_grad()) van en <code>; x_i, L_LLM o d_model siguen siendo subíndices.
+  const CODIGO = /(?:--)?[A-Za-z][\w.]*(?:\(\)|\[-?\d+\])?/g;
+  const esCodigo = (t) => t.replace(/^--/, "").split(".").some((seg) => /^[a-z][a-z0-9]+_[a-z0-9_]{3,}/.test(seg));
+  const sinCodigo = (s) => s.replace(CODIGO, (t) => {
+    const fin = (t.match(/\.+$/) || [""])[0], cuerpo = fin ? t.slice(0, -fin.length) : t;
+    return cuerpo.includes("_") && esCodigo(cuerpo) ? `\u0000${cuerpo}\u0000${fin}` : t;
+  }).split("\u0000").map((p, k) => (k % 2 ? `<code>${esc(p)}</code>` : rich(p))).join("");
+  const conTex = (s) => String(s ?? "").split(/(\\\([\s\S]+?\\\))/).map((p, k) => (k % 2
+    ? `<span class="qz-tex" data-tex="${att(p.slice(2, -2).trim())}">${esc(p)}</span>`
+    : p.split(/`([^`]+)`/).map((c, j) => (j % 2 ? `<code>${esc(c)}</code>` : sinCodigo(c.replace(/\u0000/g, "")))).join(""))).join("");
+  function quizHtml(x, q, n) {
+    const z = x.zoom != null && x.zoom !== "" ? zoomGet(String(x.zoom)) : null;
+    const ops = x.opciones;
+    return `<li class="qz-q" data-q="${q}" data-qz="${x.i}"${z ? ` data-zoom="${att(z.id)}"` : ""}>
+      <p class="qz-preg" id="qz-p-${q}"><span class="qz-n" aria-hidden="true">${n}</span><span>${conTex(x.pregunta)}</span></p>
+      <div class="qz-ops" role="radiogroup" aria-labelledby="qz-p-${q}" data-n="${ops.length}">${ops.map((o, j) => `<button type="button" class="qz-op" role="radio" aria-checked="false" tabindex="${j ? -1 : 0}" data-op="${j}"><span class="qz-letra" aria-hidden="true">${LETRAS[j] || j + 1}</span><span class="qz-txt"><span class="sr-only">${LETRAS[j] || j + 1}. </span>${conTex(o)}</span><span class="qz-res"></span></button>`).join("")}</div>
+      <div class="qz-fb" hidden>
+        <p class="qz-veredicto"></p>
+        ${String(x.explicacion ?? "").trim() || x.fuente ? `<p class="qz-expl">${conTex(x.explicacion)}${x.fuente ? ` <span class="pg">${esc(x.fuente)}</span>` : ""}</p>` : ""}
+        <div class="qz-acc">${z ? `<button type="button" class="qz-ver" data-mejora="32" data-md-zoom="${att(z.id)}" title="Abre el zoom en Metodología">Ver el componente: ${rich(label(z.titulo || z.id))}</button>` : ""}<button type="button" class="btn qz-otra">Reintentar</button></div>
+      </div>
+    </li>`;
+  }
+  const quizDe = (li) => { const qs = quizItems(); const i = li ? +li.dataset.qz : NaN; return qs.find((x) => x.i === i) || null; };
+  const quizLi = (r) => (r && r.nodeType === 1 ? (r.closest(".qz-q") || null) : document.querySelector(`.qz-q[data-q="${q(String(r))}"]`));
+  // Pone el estado de una pregunta: j = índice de la opción elegida, o null para dejarla sin responder.
+  function quizPone(li, j) {
+    const x = quizDe(li);
+    if (!x) return false;
+    const ops = [...li.querySelectorAll(".qz-op")];
+    const resp = Number.isInteger(j) && j >= 0 && j < ops.length ? j : null;
+    const ok = resp === x.correcta;
+    ops.forEach((b, k) => {
+      const m = resp == null ? "" : k === resp ? (ok ? "bien" : "mal") : k === x.correcta ? "correcta" : "";
+      b.setAttribute("aria-checked", String(k === resp));
+      if (resp == null) b.removeAttribute("aria-disabled"); else b.setAttribute("aria-disabled", "true");
+      if (m) b.dataset.marca = m; else delete b.dataset.marca;
+      b.tabIndex = k === (resp == null ? 0 : resp) ? 0 : -1;
+      b.querySelector(".qz-res").innerHTML = m === "bien" ? `${QZ_ICONO.bien}Tu respuesta: correcta`
+        : m === "mal" ? `${QZ_ICONO.mal}Tu respuesta: incorrecta` : m === "correcta" ? `${QZ_ICONO.bien}Respuesta correcta` : "";
+    });
+    const fb = li.querySelector(".qz-fb");
+    if (resp == null) { delete li.dataset.resultado; delete li.dataset.elegida; fb.hidden = true; return true; }
+    li.dataset.resultado = ok ? "bien" : "mal";
+    li.dataset.elegida = String(resp);
+    li.querySelector(".qz-veredicto").innerHTML = ok ? `${QZ_ICONO.bien}<span>Correcto.</span>`
+      : `${QZ_ICONO.mal}<span>Incorrecto. La correcta es la ${LETRAS[x.correcta] || x.correcta + 1}.</span>`;
+    fb.hidden = false;
+    return true;
+  }
+  function quizAvisa(li, elegida) {
+    const x = quizDe(li);
+    li.dispatchEvent(new CustomEvent("bpx:quiz", { bubbles: true, detail: { q: +li.dataset.q, qz: x ? x.i : null, elegida, correcta: x ? x.correcta : null, ok: x ? elegida === x.correcta : false } }));
+  }
+  function setupQuiz() {
+    document.querySelectorAll(".qz[data-quiz]").forEach((blk) => {
+      blk.addEventListener("click", (e) => {
+        const b = e.target.closest ? e.target.closest("button") : null;
+        const li = b && b.closest(".qz-q");
+        if (!li || !blk.contains(b)) return;
+        if (b.classList.contains("qz-op")) {
+          if (li.dataset.resultado) return;                     // ya respondida: «Reintentar» la vuelve a abrir
+          const j = +b.dataset.op;
+          quizPone(li, j);
+          const x = quizDe(li), live = document.getElementById("bpx-live");
+          if (live && x) live.textContent = j === x.correcta ? "Correcto." : `Incorrecto. La correcta es la ${LETRAS[x.correcta] || x.correcta + 1}.`;
+          b.focus({ preventScroll: true });
+          quizAvisa(li, j);
+        } else if (b.classList.contains("qz-otra")) {
+          quizPone(li, null);
+          const first = li.querySelector(".qz-op");
+          if (first) first.focus({ preventScroll: true });
+          quizAvisa(li, null);
+        } else if (b.classList.contains("qz-ver")) {
+          zoomOpen(b.dataset.mdZoom);
+        }
+      });
+      // Flechas, Inicio y Fin mueven el foco entre las opciones sin elegir; Enter o Espacio eligen (son botones).
+      blk.addEventListener("keydown", (e) => {
+        const b = e.target.closest ? e.target.closest(".qz-op") : null;
+        if (!b) return;
+        const ops = [...b.parentNode.querySelectorAll(".qz-op")], i = ops.indexOf(b);
+        const k = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: ops.length - 1 }[e.key];
+        if (k == null || e.altKey || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        const dest = ops[(k + ops.length) % ops.length];
+        if (!b.closest(".qz-q").dataset.resultado) ops.forEach((o) => { o.tabIndex = o === dest ? 0 : -1; });
+        dest.focus();
+      });
+    });
+    // TeX en línea: si MathJax no carga o el TeX está mal, queda el texto crudo.
+    document.querySelectorAll(".qz-tex[data-tex]").forEach((sp) => {
+      tex(sp.dataset.tex, false).then((svg) => {
+        if (!svg || (svg.querySelector && svg.querySelector("[data-mjx-error]"))) return;
+        sp.textContent = "";
+        sp.setAttribute("role", "img"); sp.setAttribute("aria-label", sp.dataset.tex);
+        sp.appendChild(svg);
+        sp.classList.add("qz-ok");
+      }, () => { /* queda el TeX en texto */ });
+    });
+  }
+
+  /* ================= Página ================= */
+  function page() {
+    const c = BP.cita || {}, ev = BP.evaluacion || {}, li = BP.limitaciones || {}, r = ev.resultado;
+    const org = BP.organizacion || {}, ab = BP.abstract || {};
+    // Listas: una fila por elemento y una columna «Dónde» para no tener que reconstruir el contexto.
+    const ROLES = ["base del método", "comparación", "origen de datos", "modelo usado", "contexto"];
+    const byRol = (a) => (a || []).slice().sort((x, y) => (ROLES.indexOf(x.rol) + 99) % 99 - (ROLES.indexOf(y.rol) + 99) % 99);
+    // filaAttr(r, i): atributos extra de cada fila (data-nombre, data-rol), para que los módulos las encuentren.
+    const tabla = (cols, rows, empty, filaAttr) => (rows && rows.length
+      ? `<div class="tbl"><table class="d lista"><tr>${cols.map(([h]) => `<th>${esc(h)}</th>`).join("")}</tr>${rows.map((r, i) => `<tr data-i="${i}"${filaAttr ? " " + filaAttr(r, i) : ""}>${cols.map(([, f]) => `<td>${f(r)}</td>`).join("")}</tr>`).join("")}</table></div>`
+      : falta(empty));
+    const dato = (k, v) => (v == null || v === "" ? "" : `data-${k}="${att(v)}"`);
+    const rolChip = (r) => `<span class="rol">${esc(r || "")}</span>`;
+    const dondeCell = (d) => `<span class="pg">${esc(d || "")}</span>`;
+    const chip = (k, v) => (v ? `<span class="chip"><b>${esc(k)}</b>${v}</span>` : "");
+    const link = (u, t) => (u ? `<a href="${esc(u)}">${esc(t || u)}</a>` : "");
+    const list = (a) => (a && a.length ? `<ul>${a.map((x) => `<li>${rich(x)}</li>`).join("")}</ul>` : `<p class="small">No reportado.</p>`);
+    const falta = (q) => `<p class="small">Falta completar «${q}» en el blueprint.</p>`;
+    const leerBadge = (l) => `<span class="leer leer-${esc((l || "").replace("á", "a"))}">${esc(l || "")}</span>`;
+    document.title = `${BP.titulo}${BP.subtitulo ? " " + BP.subtitulo : ""}`;
+
+    const tOrg = `
+      <div data-slot="organizacion-top"></div>
+      <div class="chips">
+        ${chip("Tipo", esc(BP.tipo))}
+        ${chip("Modelo base", BP.modelo ? esc(BP.modelo.nombre) : "ninguno")}
+        ${chip("arXiv", c.arxiv ? link(`https://arxiv.org/abs/${c.arxiv}`, c.arxiv) : "")}
+        ${chip("Código", c.codigo ? link(c.codigo, c.codigo.replace(/^https?:\/\/(www\.)?/, "")) : "no publicado")}
+        ${chip("Pesos", esc(c.pesos || "no reportado"))}
+        ${chip("Licencia", esc(c.licencia || "no reportada"))}
+      </div>
+      <div class="grid2">
+        <section class="card wide"><h2>Mapa del paper</h2>
+          ${(org.secciones || []).length ? `<div class="tbl"><table class="d"><tr><th>Sección</th><th>Págs.</th><th>Qué responde</th><th>Leer</th></tr>${org.secciones.map((x) => `<tr><td><b>${esc(x.n || "")}</b> ${rich(x.titulo || "")}</td><td class="n">${esc(x.paginas || "")}</td><td>${rich(x.que || "")}</td><td>${leerBadge(x.leer)}</td></tr>`).join("")}</table></div>` : falta("organizacion.secciones")}
+          ${org.lectura ? `<p><b>Orden sugerido:</b> ${rich(org.lectura)}</p>` : ""}</section>
+        <section class="card"><h2>Prerrequisitos</h2>
+          ${(org.prerrequisitos || []).length ? `<dl class="pre">${org.prerrequisitos.map(([k, v]) => `<dt>${rich(k)}</dt><dd>${rich(v)}</dd>`).join("")}</dl>` : falta("organizacion.prerrequisitos")}</section>
+        <section class="card"><h2>Guía de la página</h2>
+          <ul><li><b>Abstract:</b> el problema, la propuesta y el resultado, en limpio.</li>
+            <li><b>Papers:</b> los trabajos que usa o con los que se compara, con dónde los cita.</li>
+            <li><b>Metodología:</b> la lámina por fases; cada sub-pestaña es un zoom a un componente.</li>
+            <li><b>Datasets y Benchmarks:</b> listas con qué se usó, con qué métrica y dónde aparece.</li>
+            <li><b>Resultados y Límites:</b> los números y lo que el paper no prueba.</li>
+            <li><b>Repaso:</b> preguntas para comprobar que lo entendiste.</li></ul>
+          ${org.estado ? `<p class="small">Verificación: ${esc(org.estado)}</p>` : ""}</section>
+      </div>
+      <div data-slot="organizacion-extra"></div>`;
+
+    const tAbs = `
+      <div class="grid3">
+        <section class="card"><span class="kicker">Problema</span><p>${rich(ab.problema || "")}</p></section>
+        <section class="card"><span class="kicker">Propuesta</span><p>${rich(ab.propuesta || "")}</p></section>
+        <section class="card"><span class="kicker">Resultado</span><p>${rich(ab.resultado || "")}</p></section>
+      </div>
+      ${(ab.afirmaciones || []).length ? `<section class="card"><h2>Afirmaciones</h2><ul>${ab.afirmaciones.map(([x, ref]) => `<li>${rich(x)} <span class="pg">${esc(ref || "")}</span></li>`).join("")}</ul></section>` : ""}
+      ${!ab.problema ? falta("abstract") : ""}`;
+
+    // Las tres listas tienen id fijo (lista-papers, lista-datasets, lista-benchmarks) y sus filas llevan data-nombre o data-rol.
+    const tPapers = `<section class="card" id="lista-papers"><h2>Papers</h2><p class="small">Los trabajos que el paper usa, en los que se basa o contra los que se compara.</p>
+      ${tabla([["Trabajo", (w) => `<b>${w.url ? link(w.url, w.cita) : esc(w.cita)}</b>`], ["Qué es", (w) => rich(w.que || "")], ["Rol", (w) => rolChip(w.rol)], ["Dónde", (w) => dondeCell(w.donde)]], byRol(BP.papers), "papers", (w) => dato("rol", w.rol))}</section>`;
+    const tData = `<section class="card" id="lista-datasets"><h2>Datasets</h2>
+      ${tabla([["Dataset", (d) => `<b>${d.url ? link(d.url, d.nombre) : esc(d.nombre)}</b>`], ["Qué contiene", (d) => rich(d.que || "")], ["Rol", (d) => rolChip(d.rol)], ["Tamaño", (d) => rich(d.tamano || "no reportado")], ["Dónde", (d) => dondeCell(d.donde)]], BP.datasets, "datasets", (d) => `${dato("nombre", d.nombre)} ${dato("rol", d.rol)}`)}</section>`;
+    const tBench = `<section class="card" id="lista-benchmarks"><h2>Benchmarks y métricas</h2><p class="small">Cada evaluación con su métrica tal como la define el paper; la columna «Dónde» dice en qué experimentos aparece.</p>
+      ${tabla([["Benchmark", (b) => `<b>${esc(b.nombre)}</b>`], ["Métrica", (b) => rich(b.metrica || "")], ["Qué mide", (b) => rich(b.que || "")], ["Dónde", (b) => dondeCell(b.donde)]], BP.benchmarks, "benchmarks", (b) => dato("nombre", b.nombre))}</section>`;
+
+    const recorrido = `
+      <div class="recorrido">
+      <div class="lamina"><div data-slot="recorrido-toolbar"></div><div class="plate"><svg id="fig" viewBox="0 0 1500 1300" role="group" aria-label="Diagrama: ${att(BP.titulo)}" data-mejora="12"></svg></div></div>
+      <section class="fases" aria-label="Recorrido por fases">
+        <div class="fase-nav">
+          <button type="button" class="btn" id="f-prev" aria-label="Fase anterior">←</button>
+          <div class="dots" id="f-dots" role="tablist" aria-label="Fases"></div>
+          <button type="button" class="btn" id="f-next" aria-label="Fase siguiente">→</button>
+          <button type="button" class="btn" id="f-all" aria-pressed="false">Ver todo</button>
+        </div>
+        <div class="fase-text" id="f-std" aria-live="polite"><span class="fase-n" id="f-n"></span><h2 id="f-t"></h2><p id="f-x"></p></div>
+        <div class="fase-text" id="f-custom" aria-live="polite" hidden></div>
+      </section>
+      </div>
+      <div data-slot="recorrido-below"></div>
+      <section class="card"><h2>Cambios</h2>${list(BP.que_cambia)}${BP.costo ? `<p><b>Costo:</b> ${rich(BP.costo)}</p>` : ""}</section>`;
+
+    const E = BP.ecuacion;
+    const ecuacionHtml = E ? `<section class="card"><h2>Ecuación</h2><div class="eq raw" id="eq-card">${esc(E.tex || E.texto || "")}</div><p class="small">${esc(E.ref || "")}</p><div data-slot="ecuacion-card"></div></section>
+      ${(E.terminos || []).length ? `<section class="card" id="eq-terminos"><h2>Términos</h2>${tabla([["Símbolo", (t) => `<span class="tex" data-tex="${att(t[0])}">${esc(t[0])}</span>`], ["Qué es", (t) => rich(t[1])], ["Dónde", (t) => dondeCell(t[2])]], E.terminos, "ecuacion.terminos")}</section>` : ""}` : "";
+
+    const zooms = BP.zooms || [];
+    const hiper = BP.hiperparametros || zooms.find((z) => z.tipo === "tabla" && /hiper/i.test(`${z.id} ${z.titulo}`));
+    HIPER = hiper || null;
+    const comps = zooms.filter((z) => z !== hiper);
+    const compHtml = comps.length ? tabsHtml("comp", comps.map((z) => ({ id: String(z.id), titulo: z.titulo, html: `<div class="card">${zoomPanel(z)}</div>` })), true) : "";
+
+    const A = BP.algoritmo || {};
+    const pasos = (t, a) => (a && a.length ? `<section class="card"><h2>${t}</h2><ol class="pasos">${a.map(([x, ref]) => `<li>${rich(x)} <span class="pg">${esc(ref || "")}</span></li>`).join("")}</ol></section>` : "");
+    const algoHtml = (A.entrenamiento || A.inferencia) ? `${pasos("Entrenamiento", A.entrenamiento)}${pasos("Inferencia", A.inferencia)}` : "";
+
+    const hiperHtml = hiper ? `<section class="card">${zoomPanel({ ...hiper, tipo: "tabla" })}</section>` : "";
+
+    const I = BP.implementacion;
+    const implHtml = I ? `<section class="card"><h2>Implementación</h2>
+        <dl><dt>Código</dt><dd>${I.codigo ? link(I.codigo, I.codigo.replace(/^https?:\/\/(www\.)?/, "")) : "no publicado"}</dd>
+            <dt>Framework</dt><dd>${rich(I.framework || "no reportado")}</dd>
+            <dt>Cómputo</dt><dd>${rich(I.computo || "no reportado")}</dd></dl></section>
+      ${(I.mapa || []).length ? `<section class="card"><h2>Mapa paper → código</h2>${tabla([["Pieza del paper", (m) => rich(m[0])], ["En el código", (m) => `<code>${esc(m[1])}</code>`], ["Dónde en el paper", (m) => dondeCell(m[2])]], I.mapa, "implementacion.mapa")}</section>` : ""}
+      ${(I.correr || []).length ? pasos("Ejecución", I.correr) : ""}` : "";
+
+    // Ecuación y Algoritmo existen siempre porque llevan un slot; sin contenido del núcleo quedan ocultas hasta que un módulo lo llene.
+    const tMet = tabsHtml("met", [
+      { id: "recorrido", titulo: "Recorrido", html: recorrido },
+      { id: "ecuacion", titulo: "Ecuación", html: `${ecuacionHtml}<div data-slot="ecuacion-extra"></div>`, auto: ecuacionHtml ? "" : "ecuacion-extra" },
+      { id: "componentes", titulo: "Componentes", html: compHtml },
+      { id: "algoritmo", titulo: "Algoritmo", html: `${algoHtml}<div data-slot="algoritmo-extra"></div>`, auto: algoHtml ? "" : "algoritmo-extra" },
+      { id: "hiperparametros", titulo: "Hiperparámetros", html: hiperHtml },
+      { id: "implementacion", titulo: "Implementación", html: implHtml },
+    ].filter((t) => t.html), true);
+
+    const principal = `<section class="card" data-principal><h2>Resultado principal</h2>
+        <dl><dt>Baseline</dt><dd>${rich(ev.baseline || "no reportado")}</dd></dl>
+        ${r ? `<p class="res">${esc(r.texto)}: <b>${esc(r.antes)}</b> → <b>${esc(r.despues)}</b> ${esc(r.unidad || "")} <span class="small">(${esc(r.ref || "")})</span></p>` : ""}
+        <p class="small">Los datasets y las métricas de cada experimento están en las pestañas Datasets y Benchmarks.</p></section>`;
+    // Cada experimento y cada ablación deja un slot encima de su tabla: exp-<id> y abl-<id>.
+    // El id de la sub-pestaña es el del experimento; si choca con «principal», «ablaciones» u otro experimento, lleva el prefijo «exp-».
+    const idsRes = new Set(["principal", "ablaciones"]);
+    const exps = ((BP.resultados && BP.resultados.experimentos) || []).map((x, i) => {
+      const xid = String(x.id ?? `e${i + 1}`);
+      let id = idsRes.has(xid) ? `exp-${xid}` : xid;
+      while (idsRes.has(id)) id += "-2";
+      idsRes.add(id);
+      return { id, titulo: x.titulo, html: `<div class="card" data-exp="${att(xid)}">${zoomPanel({ ...x, tipo: "tabla" }, `<div data-slot="exp-${att(xid)}"></div>`)}</div>` };
+    });
+    const abl = (BP.resultados && BP.resultados.ablaciones) || [];
+    const ablHtml = abl.map((x, i) => { const xid = String(x.id ?? `a${i + 1}`); return `<section class="card" data-abl="${att(xid)}"><h2>${rich(x.titulo)}</h2>${zoomPanel({ ...x, tipo: "tabla" }, `<div data-slot="abl-${att(xid)}"></div>`)}</section>`; }).join("");
+    const resItems = [{ id: "principal", titulo: "Principal", html: principal }].concat(exps).concat(abl.length ? [{ id: "ablaciones", titulo: "Ablaciones", html: ablHtml }] : []);
+    const tRes = `<div data-slot="resultados-top"></div>${resItems.length > 1 ? tabsHtml("res", resItems, true) : principal}`;
+
+    const tLim = `<div class="grid2"><section class="card"><h2>Limitaciones declaradas</h2>${list(li.autores)}</section><section class="card"><h2>Observaciones</h2>${list(li.mias)}</section></div>`;
+
+    // Repaso: primero los conceptos básicos de la arquitectura (vienen de la biblioteca de componentes), después el paper.
+    // Cada pregunta lleva data-q (índice estable, en orden de página) y, si viene de un componente, data-zoom con el id de su zoom.
+    const basicas = [];
+    const vistos = new Set();
+    const basica = (c, zoom) => { if (!vistos.has(c[0])) { vistos.add(c[0]); basicas.push({ c, zoom }); } };
+    (BP.cornell_basico || []).forEach((c) => basica(c));
+    zooms.forEach((z) => (z.cornell || []).forEach((c) => basica(c, z.id)));
+    let nq = 0;
+    const bloque = (clave, titulo, sub, items) => (items.length ? `<section class="cornell" aria-label="${att(titulo)}" data-bloque="${clave}">
+        <div class="cn-head"><div><h2>${esc(titulo)}</h2><p class="small">${esc(sub)}</p></div><button type="button" class="btn cn-all" aria-pressed="false">Mostrar respuestas</button></div>
+        <div class="cn-grid">${items.map(({ c: [pregunta, a, pg], zoom }) => { const i = nq++; return `<div class="cn-q" data-q="${i}"${zoom != null ? ` data-zoom="${att(zoom)}"` : ""}>${rich(pregunta)}</div><div class="cn-a" data-a="${i}"><button type="button" class="cn-ans" aria-expanded="false"><span class="ans">${rich(a)} <span class="pg">${esc(pg || "")}</span></span></button></div>`; }).join("")}</div>
+      </section>` : "");
+    // Con «quiz», el bloque que tiene preguntas de opción múltiple las muestra en lugar de las tarjetas abiertas; el bloque sin
+    // preguntas de opción múltiple sigue con sus tarjetas. Cada pregunta es un li.qz-q con data-q (el mismo índice de página que las
+    // tarjetas), data-qz (su posición en BP.quiz) y, si trae «zoom», data-zoom.
+    const quiz = quizItems();
+    const quizBloque = (clave, titulo, sub, items) => `<section class="cornell qz" aria-label="${att(titulo)}" data-bloque="${clave}" data-quiz>
+        <div class="cn-head"><div><h2>${esc(titulo)}</h2><p class="small">${esc(sub)} Elegí una opción: la respuesta se corrige en el momento.</p></div></div>
+        <ol class="qz-lista">${items.map((x, n) => quizHtml(x, nq++, n + 1)).join("")}</ol>
+      </section>`;
+    const repBloque = (clave, titulo, sub, items) => {
+      const qs = quiz.filter((x) => x.bloque === clave);
+      return qs.length ? quizBloque(clave, titulo, sub, qs) : bloque(clave, titulo, sub, items);
+    };
+    const tRep = `<div data-slot="repaso-top"></div>${repBloque("basico", "Conceptos básicos", "Las piezas de la arquitectura que el paper da por sabidas.", basicas)}${repBloque("paper", "Paper", "Preguntas sobre este paper.", (BP.cornell || []).map((c) => ({ c })))}<div data-slot="repaso-extra"></div>`;
+
+    document.getElementById("page").innerHTML = `
+      <header class="head">
+        <div class="eyebrow">Blueprint · ${esc(c.autores)} · ${esc(c.anio)}${c.arxiv ? " · arXiv " + esc(c.arxiv) : ""}${c.venue && c.venue !== "arXiv" ? " · " + esc(c.venue) : ""}</div>
+        <div class="head-row"><h1><span class="t">${rich(BP.titulo)}</span>${BP.subtitulo ? " " + rich(BP.subtitulo) : ""}</h1><div data-slot="header-tools"></div></div>
+        <p class="lede">${rich(BP.una_linea)}</p>
+      </header>
+      ${tabsHtml("main", [
+        { id: "organizacion", titulo: "Organización", html: tOrg },
+        { id: "abstract", titulo: "Abstract", html: tAbs },
+        { id: "papers", titulo: "Papers", html: tPapers },
+        { id: "metodologia", titulo: "Metodología", html: tMet },
+        { id: "datasets", titulo: "Datasets", html: tData },
+        { id: "benchmarks", titulo: "Benchmarks", html: tBench },
+        { id: "resultados", titulo: "Resultados", html: tRes },
+        { id: "limites", titulo: "Límites", html: tLim },
+        { id: "repaso", titulo: "Repaso", html: tRep },
+      ], false, ' data-mejora="36"')}
+      <footer><b>Fuentes</b><ol>${(BP.fuentes || []).map((f) => `<li>${f.url ? link(f.url, f.texto) : esc(f.texto)}</li>`).join("")}</ol>
+        ${BP.modelo && BP.modelo.galeria ? `<p>Cifras de ${esc(BP.modelo.nombre)} y lenguaje visual de la <a href="https://sebastianraschka.com/llm-architecture-gallery/">LLM Architecture Gallery</a> de Sebastian Raschka (metadatos en <a href="https://github.com/rasbt/llm-architecture-gallery">rasbt/llm-architecture-gallery</a>, Apache-2.0). Diagrama redibujado, no es una imagen de la galería.</p>` : ""}
+      </footer>
+      <div class="sr-only" id="bpx-live" aria-live="polite"></div>`;
+
+    drawFigure(document.getElementById("fig"), BP, true);
+    zoomBadges();
+    eqCard();
+    document.querySelectorAll(".zoom-svg").forEach((z) => drawFigure(z, (BP.zooms || []).find((x) => String(x.id) === z.getAttribute("data-zoom-fig")), false));
+    setupFases();
+    setupTabs();                // clic, teclado y enlaces profundos (#metodologia--componentes--rmsnorm)
+    setupQuiz();                // Repaso de opción múltiple (campo «quiz»)
+
+    document.querySelectorAll(".cn-ans").forEach((b) => b.addEventListener("click", () => b.setAttribute("aria-expanded", String(b.getAttribute("aria-expanded") !== "true"))));
+    document.querySelectorAll(".cornell").forEach((blk) => {
+      const all = blk.querySelector(".cn-all");
+      if (!all) return;
+      all.addEventListener("click", () => {
+        const show = all.getAttribute("aria-pressed") !== "true";
+        all.setAttribute("aria-pressed", String(show));
+        all.textContent = show ? "Ocultar respuestas" : "Mostrar respuestas";
+        blk.querySelectorAll(".cn-ans").forEach((b) => b.setAttribute("aria-expanded", String(show)));
+      });
+    });
+  }
+
+  /* ================= Portapapeles y almacenamiento ================= */
+  // Avisa en el botón («Copiado») y en una región aria-live; a los 1.6 s el botón vuelve a su texto.
+  const AVISOS = new WeakMap();
+  function avisar(btn, msg) {
+    const live = document.getElementById("bpx-live");
+    if (live) live.textContent = msg;
+    if (!btn || !btn.isConnected) return;
+    let st = AVISOS.get(btn);
+    if (st) clearTimeout(st.t); else st = { html: btn.innerHTML, minWidth: btn.style.minWidth };
+    btn.style.minWidth = btn.getBoundingClientRect().width + "px";
+    btn.textContent = msg;
+    st.t = setTimeout(() => { btn.innerHTML = st.html; btn.style.minWidth = st.minWidth; AVISOS.delete(btn); if (live) live.textContent = ""; }, 1600);
+    AVISOS.set(btn, st);
+  }
+  function copiaSelect(text) {
+    const prev = document.activeElement;
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", ""); ta.setAttribute("aria-hidden", "true"); ta.tabIndex = -1;
+      ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus({ preventScroll: true }); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+    finally { if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) { /* sin foco */ } } }
+  }
+  // BPX.copy: Promise<boolean>. Llamalo desde el clic del botón. Prueba la selección + execCommand (sincrónico, sirve dentro de un
+  // iframe sin permiso de portapapeles), después navigator.clipboard, y si nada anda deja el texto seleccionado junto al botón.
+  function copy(text, btn) {
+    text = String(text ?? "");
+    copy.last = text;                                 // para las pruebas automáticas: el último texto pedido
+    const fin = (ok) => {
+      const viejo = btn && btn.parentNode ? btn.parentNode.querySelector(":scope > .bpx-copia") : null;
+      if (viejo) viejo.remove();
+      if (!ok && btn && btn.isConnected) {
+        const ta = document.createElement("textarea");
+        ta.className = "bpx-copia"; ta.readOnly = true; ta.rows = 3; ta.value = text;
+        ta.setAttribute("aria-label", "Texto para copiar a mano");
+        btn.insertAdjacentElement("afterend", ta);
+        try { ta.focus({ preventScroll: true }); ta.select(); } catch (e) { /* queda a la vista */ }
+      }
+      avisar(btn, ok ? "Copiado" : "Copialo a mano");
+      return ok;
+    };
+    if (copiaSelect(text)) return Promise.resolve(fin(true));
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => fin(true), () => fin(false));
+    } catch (e) { /* sin API de portapapeles */ }
+    return Promise.resolve(fin(false));
+  }
+  // BPX.store: localStorage con try/catch, una clave por blueprint; si el navegador no deja guardar, vale por esta visita.
+  const MEM = {};
+  const claveDe = (k) => `bpx:${(BP && BP.id) || ""}:${k}`;
+  const store = {
+    get(k, def) {
+      try { const v = localStorage.getItem(claveDe(k)); if (v != null) return JSON.parse(v); } catch (e) { /* sin almacenamiento */ }
+      return claveDe(k) in MEM ? MEM[claveDe(k)] : def;
+    },
+    set(k, v) {
+      MEM[claveDe(k)] = v;
+      try { localStorage.setItem(claveDe(k), JSON.stringify(v)); return true; } catch (e) { return false; }
+    },
+  };
+
+  /* ================= API para los módulos: window.BPX =================
+     BPX.BP                         el blueprint (JSON, con los zooms ya resueltos)
+     BPX.C, BPX.COL                 colores fijos de la lámina (la lámina siempre es clara)
+     BPX.esc(s), BPX.rich(s)        escapar HTML; _sub y ^sup → <sub>/<sup>
+     BPX.svg(tag, attrs, parent)    crea un elemento SVG; con parent lo agrega, sin parent lo devuelve suelto; attrs.text = su texto
+     BPX.fig()                      el <svg id="fig"> de la lámina principal
+     BPX.boxes                      [{ label, x, y, w, h, g, fase, kind }]; kind "box" | "plus" (el «+» de la residual, label "+");
+                                    además id (pieza o etapa), reemplaza (etiqueta original de un reemplazo) y zoom (id del zoom que la abre)
+     BPX.pts                        { entrada, embedding, atencion, ffn, bloque, final, salida } → { x, y } (vacío en una tubería)
+     BPX.slot(name)                 el <div data-slot="name"> o null
+     BPX.tabs.open(group, id)       grupos "main", "met", "res", "comp"; devuelve si existe
+     BPX.tabs.path()                ["metodologia", "componentes", "rmsnorm"]
+     BPX.tabs.go(path)              abre la vista (lista de ids, camino parcial o texto del hash) y actualiza el hash; devuelve si la abrió entera
+     BPX.tabs.on(cb)                cb(path) cuando cambia la vista; devuelve la función que lo da de baja
+     BPX.tabs.hash()                el hash de la vista actual, sin «#»: "metodologia--componentes--rmsnorm"
+     BPX.tabs.hide(group, id, v)    oculta (v ≠ false) o vuelve a mostrar una pestaña; si estaba elegida, abre la primera visible
+     BPX.zoom.open(id), .get(id)    abre Metodología → Componentes → ese zoom (o Hiperparámetros, si vive ahí); datos del zoom o null
+     BPX.zoom.hash(id)              el hash de la vista de ese zoom, o null
+     BPX.fases.list                 [{ k, t, x }]
+     BPX.fases.cur(), .go(i), .all(bool), .on(cb)    índice actual; ir a una fase; «Ver todo» (sin argumento, consulta); cb({ i, all, fase })
+     BPX.panel.show({ kicker, titulo, html, onClose })   contenido propio en el panel lateral, con «Volver a la fase»; devuelve el contenedor
+                                    del html. onClose(motivo): "volver" (botón o restore), "fase" (cambió la fase) o "show" (otro show lo reemplazó)
+     BPX.panel.update({ kicker, titulo })   cambia kicker o título del panel propio sin rehacer su contenido; false si no hay panel
+     BPX.panel.restore()            vuelve al texto de la fase (también pasa solo al cambiar de fase)
+     Slots: header-tools, organizacion-top, organizacion-extra, recorrido-toolbar, recorrido-below, ecuacion-card, ecuacion-extra,
+     algoritmo-extra, resultados-top, exp-<id>, abl-<id>, repaso-top, repaso-extra.
+     BPX.tex(tex, display)          Promise<SVGElement | null> (MathJax)
+     BPX.copy(text, btn)            Promise<boolean>; avisa en el botón. BPX.copy.last = el último texto pedido
+     BPX.store.get(k, def), .set(k, v)    localStorage con try/catch (valores JSON, una clave por blueprint)
+     BPX.quiz.list()                las preguntas de opción múltiple del Repaso: [li.qz-q] (data-q, data-qz = índice en BP.quiz, data-zoom)
+     BPX.quiz.get(li | q)           { pregunta, opciones, correcta, …, i, elegida } (elegida: índice o null) o null
+     BPX.quiz.set(li | q, j)        marca la opción j como respondida (null: sin responder), sin emitir «bpx:quiz»; devuelve si pudo
+                                    Al responder o tocar «Reintentar», el li.qz-q emite «bpx:quiz» (burbujea) con
+                                    detail = { q, qz, elegida (null al reintentar), correcta, ok }
+     BPX.ready(cb)                  cb(BPX) con la página ya dibujada (si ya lo está, en el momento) */
+  const LISTO = { ok: false, cola: [] };
+  const BPX = {
+    BP, C, COL, esc, rich,
+    svg: mkSvg,
+    fig: () => document.getElementById("fig"),
+    boxes: BOXES,
+    pts: PTS,
+    slot: (name) => getSlot(name),
+    tabs: { open: (group, id) => tabOpen(group, id), path: () => tabPath(), go: (p) => tabGo(p), on: (cb) => suscribir(TABS.subs, cb), hash: () => tabHash(), hide: (group, id, v) => tabHide(group, id, v) },
+    zoom: { open: (id) => zoomOpen(id), get: (id) => zoomGet(id), hash: (id) => zoomHash(id) },
+    fases: { list: FASES, cur: () => FST.cur, go: (i) => fasesGo(i), all: (v) => fasesAll(v), on: (cb) => suscribir(FST.subs, cb) },
+    panel: { show: (o) => panelShow(o), update: (o) => panelUpdate(o), restore: () => panelClose("volver") },
+    tex, copy, store,
+    quiz: {
+      list: () => [...document.querySelectorAll(".qz-q[data-qz]")],
+      get: (r) => { const li = quizLi(r), x = li && quizDe(li); return x ? { ...x, elegida: li.dataset.elegida != null ? +li.dataset.elegida : null } : null; },
+      set: (r, j) => { const li = quizLi(r); return li ? quizPone(li, j) : false; },
+    },
+    ready(cb) {
+      if (typeof cb !== "function") return;
+      const m = moduloActual();
+      if (m) QUIEN.set(cb, m);
+      if (LISTO.ok) safe(cb, BPX, deQuien(cb, "ready")); else LISTO.cola.push(cb);
+    },
+  };
+  window.BPX = BPX;
+
+  if (!BP) { document.getElementById("page").textContent = "Falta el blueprint: generá la página con build_blueprint.py."; return; }
+  page();
+  LISTO.ok = true;
+  LISTO.cola.splice(0).forEach((cb) => safe(cb, BPX, deQuien(cb, "ready")));
+})();
+</script>
+<script>/*MODULOS_JS*/</script>

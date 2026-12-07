@@ -1,0 +1,121 @@
+{
+ "id": "gqa-causal",
+ "titulo": "Atención GQA causal",
+ "subtitulo": "Masked grouped-query attention en Llama 3.2 (1B)",
+ "tipo": "tuberia",
+ "pregunta": "¿Qué hay adentro de la caja «Masked grouped-query attention» de Llama?",
+ "tuberia": {
+  "carriles": [
+   {
+    "nombre": "Consultas: 32 cabezas",
+    "etapas": [
+     {
+      "id": "q",
+      "label": "Proyección W_Q",
+      "color": "gris",
+      "col": 0,
+      "nota": "de 2,048 a 32 cabezas de 64 cada una (cuenta: 2,048 / 32)"
+     },
+     {
+      "id": "rq",
+      "label": "RoPE sobre Q",
+      "color": "gris",
+      "col": 1,
+      "nota": "gira Q según la posición del token; base θ = 500,000"
+     },
+     {
+      "id": "sc",
+      "label": "QKᵀ/√64 + máscara causal",
+      "color": "azul",
+      "col": 2
+     },
+     {
+      "id": "mx",
+      "label": "softmax, luego pesos × V",
+      "color": "gris",
+      "col": 3
+     },
+     {
+      "id": "o",
+      "label": "Concatenar, luego W_O",
+      "color": "gris",
+      "col": 4,
+      "nota": "vuelve a 2,048 (cuenta: 32 × 64); W_O: 2,048 → 2,048"
+     }
+    ]
+   },
+   {
+    "nombre": "Claves y valores: 8 grupos",
+    "etapas": [
+     {
+      "id": "kv",
+      "label": "Proyecciones W_K, W_V",
+      "color": "gris",
+      "col": 0,
+      "nota": "cada una, de 2,048 a 512: 8 cabezas de 64 (cuenta: 8 × 64)"
+     },
+     {
+      "id": "rk",
+      "label": "RoPE sobre K",
+      "color": "gris",
+      "col": 1,
+      "nota": "el mismo giro que en Q; V no pasa por RoPE"
+     },
+     {
+      "id": "rep",
+      "label": "Cada K y V sirve a 4 Q",
+      "color": "magenta",
+      "col": 2,
+      "nota": "8 K y 8 V para 32 Q, se copian 4 veces (cuenta: 32 / 8)"
+     }
+    ]
+   }
+  ],
+  "conexiones": [
+   {
+    "de": "rep",
+    "a": "sc",
+    "label": "K: 1 por cada 4 Q"
+   },
+   {
+    "de": "rep",
+    "a": "mx",
+    "label": "V: 1 por cada 4 Q"
+   }
+  ]
+ },
+ "ecuacion": {
+  "tex": "\\mathrm{Attention}(Q, K, V) = \\mathrm{softmax}\\!\\left(\\frac{QK^{T}}{\\sqrt{d_k}} + \\textcolor{azul}{M}\\right) V, \\qquad \\textcolor{azul}{M_{ij}} = -\\infty \\ \\text{si } j > i \\ (\\text{si no}, 0)",
+  "ref": "Vaswani et al. 2017, ec. (1) + máscara §3.2.3; GQA: arXiv 2305.13245"
+ },
+ "texto": [
+  "Cada cabeza compara su consulta Q con las claves K, la máscara M tapa los tokens futuros y softmax da los pesos para promediar los valores V.",
+  "Al generar, la caché KV guarda K y V de cada token leído, y leerla en cada paso frena la generación. GQA la achica 4 veces (cuenta: 32 / 8).",
+  "Llama 3.2 (1B): 32 cabezas Q y 8 K/V de 64 (cuenta: 2,048 / 32). Fijate: caché KV de 32 KiB por token en bf16, sumando las 16 capas."
+ ],
+ "fuente": "Vaswani et al. (2017), Attention Is All You Need, arXiv 1706.03762: ecuación (1), §3.2.1, p. 4; MultiHead = Concat(head_1, …, head_h) W^O, §3.2.2, p. 5; la máscara («masking out (setting to −∞) all values in the input of the softmax which correspond to illegal connections»), §3.2.3, p. 5; el término M escribe esa máscara dentro de la ecuación (1). Ainslie et al. (2023), GQA, arXiv 2305.13245: el cuello de botella al decodificar es el «memory bandwidth overhead from loading decoder weights and all attention keys and values at every decoding step», §1, p. 1; §2.2, p. 2 («divides query heads into G groups, each of which shares a single key head and value head»); pasar a una sola cabeza K/V reduce la caché «by a factor of H», p. 2, así que 8 grupos en vez de 32 cabezas la reducen 4 veces (cuenta: 32 / 8). Cifras de Llama 3.2 (1B): emb_dim 2048, n_heads 32, n_layers 16, n_kv_groups 8, rope_base 500_000.0 y dtype torch.bfloat16 del LLAMA32_CONFIG; W_query, W_key, W_value y out_proj, RoPE solo sobre queries y keys, repeat_interleave(group_size) y máscara torch.triu(…, diagonal=1) con −inf en GroupedQueryAttention y Llama3Model, todo en rasbt/LLMs-from-scratch, ch05/07_gpt_to_llama/standalone-llama32.ipynb; attention GQA, related_concepts rope y kv_cache_per_token_bf16 «32 KiB» y layer_mix «16 GQA» de la entrada «Llama 3.2 1B» de models.yml (LLM Architecture Gallery); que esos 32 KiB suman las 16 capas sale de la cuenta 16 capas × (K + V) × 512 × 2 bytes por número bf16 = 32,768 bytes = 32 KiB.",
+ "info": {
+  "entra": "Los vectores de todos los tokens de la secuencia, ya normalizados por RMSNorm 1.",
+  "sale": "Un vector por token que mezcla información de ese token y de los anteriores, nunca de los que vienen después; se suma al camino residual.",
+  "dims": "[T, 2048] → [T, 2048]; adentro, 32 cabezas de 64 con pesos de atención [32, T, T]; T = cantidad de tokens",
+  "parametros": "10,485,760 por bloque",
+  "parametros_nota": "cuenta: 2 × 2,048 × 2,048 (W_Q y W_O) + 2 × 2,048 × 512 (W_K y W_V), las cuatro sin sesgo (GroupedQueryAttention en standalone-llama32.ipynb, Raschka)"
+ },
+ "cornell": [
+  [
+   "¿Qué calcula una cabeza de atención?",
+   "Compara la consulta de cada token con todas las claves, divide los puntajes por √d_k, les aplica softmax y promedia los valores con esos pesos.",
+   "Vaswani et al. (2017), ec. (1), p. 4"
+  ],
+  [
+   "¿Para qué sirve la máscara causal?",
+   "Pone −∞ en los puntajes de los tokens futuros; después de softmax pesan 0, así cada token solo mira los anteriores y a sí mismo.",
+   "Vaswani et al. (2017), §3.2.3, p. 5"
+  ],
+  [
+   "¿Qué cambia GQA frente a la atención multi-cabeza?",
+   "Agrupa las cabezas de consulta y cada grupo comparte una sola cabeza de clave y una de valor; en Llama 3.2 (1B), 32 cabezas Q y 8 grupos K/V.",
+   "Ainslie et al. (2023), §2.2, p. 2; LLAMA32_CONFIG"
+  ]
+ ]
+}

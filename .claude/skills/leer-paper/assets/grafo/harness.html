@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BPGrafo — banco de pruebas</title>
+<!--
+  Solo para desarrollo. Hay que servirlo por HTTP (los fixtures se leen con fetch):
+      cd assets/grafo && python3 -m http.server 8000      →  http://localhost:8000/harness.html
+  Parámetros:  ?solo=gan,vqvae   &motor=elk|propio   &notacion=tipada|cajas   &tema=claro|oscuro   &escala=1   &fase=2
+  La revisión automática (texto encimado, cosas fuera del lienzo, aristas sobre cajas) queda en window.__informe.
+-->
+<style>
+  :root { --bg: #F4F4F6; --surface: #FFFFFF; --ink: #16161A; --muted: #5B5B66; --line: #DCDCE2; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  body.oscuro { --bg: #111114; --surface: #1A1A20; --ink: #EDEDF2; --muted: #A2A2AE; --line: #2E2E38; }
+  header { padding: 20px 24px 6px; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  .barra { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; color: var(--muted); font-size: 14px; }
+  .barra a { color: inherit; }
+  main { padding: 12px 24px 60px; display: grid; gap: 22px; }
+  .tarjeta { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; overflow-x: auto; }
+  .tarjeta h2 { margin: 0; font-size: 17px; }
+  .tarjeta .fuente { color: var(--muted); font-size: 13px; max-width: 110ch; margin: 2px 0 10px; }
+  .tarjeta .pie { color: var(--muted); font-size: 12.5px; margin-top: 8px; font-family: "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; }
+  .tarjeta .pie.mal { color: #B0125F; }
+  .fases { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .fases button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 3px 11px; cursor: pointer; }
+  .fases button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+  svg.bpg { display: block; }
+  #evento { position: fixed; right: 16px; bottom: 16px; background: var(--ink); color: var(--surface); padding: 8px 12px; border-radius: 8px; font-size: 13px; max-width: 46ch; opacity: 0; transition: opacity .2s; }
+  #evento.ver { opacity: .95; }
+</style>
+</head>
+<body>
+<header>
+  <h1>BPGrafo — banco de pruebas</h1>
+  <div class="barra" id="barra"></div>
+</header>
+<main id="lista"></main>
+<div id="evento" role="status"></div>
+
+<script src="grafo.js"></script>
+<script>
+(async function () {
+  "use strict";
+  const q = new URLSearchParams(location.search);
+  const motor = q.get("motor") || "elk", notacion = q.get("notacion") || "tipada", tema = q.get("tema") || "claro";
+  const escala = +(q.get("escala") || 1), solo = q.get("solo") ? q.get("solo").split(",") : null, faseIni = q.get("fase");
+  const elkOpc = q.get("elk") ? JSON.parse(q.get("elk")) : undefined;      // opciones de ELK para probar, p. ej. &elk={"elk.layered.nodePlacement.strategy":"BRANDES_KOEPF"}
+  if (tema === "oscuro") document.body.classList.add("oscuro");
+
+  /* Notación mínima alternativa: prueba de que la notación es un enchufe. Todo son cajas con el nombre del tipo arriba. */
+  BPGrafo.definirNotacion("cajas", "tipada", {
+    nodo: function (tipo) {
+      const U = BPGrafo.util, F = U.fuentes, C = U.color;
+      return { tipo, nombre: tipo, contorno: "rect",
+        medir: (n) => ({ w: Math.max(64, Math.max(U.medirTexto(n.label, F.label), U.medirTexto(tipo, F.forma)) + 24), h: 46 }),
+        dibujar: (g, n, c) => {
+          U.el("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 4, fill: C(n.nuevo ? (n.nuevo === "magenta" ? "magenta-suave" : "azul-suave") : "fondo"), stroke: C("tinta"), "stroke-width": 1.5 }, g);
+          U.ponerTexto(g, tipo, c.x + c.w / 2, c.y + 13, F.forma, "middle", C("tenue"));
+          U.ponerTexto(g, n.label, c.x + c.w / 2, c.y + 30, F.label, "middle", C("tinta"));
+        },
+        muestra: (g, c) => U.el("rect", { x: c.x, y: c.y, width: c.w, height: c.h, rx: 3, fill: C("fondo"), stroke: C("tinta"), "stroke-width": 1.2 }, g) };
+    }
+  });
+
+  /* ELK se carga solo si se pidió: sin él, grafo.js usa su disposición propia. */
+  if (motor === "elk") await new Promise((ok) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/elkjs/0.9.3/elk.bundled.min.js";
+    s.onload = ok; s.onerror = ok; document.head.appendChild(s);
+  });
+
+  const barra = document.getElementById("barra");
+  const enlace = (txt, cambios) => { const p = new URLSearchParams(location.search); Object.entries(cambios).forEach(([k, v]) => v === null ? p.delete(k) : p.set(k, v)); return `<a href="?${p}">${txt}</a>`; };
+  barra.innerHTML = `<span>motor: <b>${motor === "elk" && window.ELK ? "ELK 0.9.3" : "propio (sin biblioteca)"}</b></span>` +
+    `<span>${enlace("ELK", { motor: "elk" })} · ${enlace("propio", { motor: "propio" })}</span>` +
+    `<span>notación: <b>${notacion}</b> (${enlace("tipada", { notacion: "tipada" })} · ${enlace("cajas", { notacion: "cajas" })})</span>` +
+    `<span>tema: ${enlace("claro", { tema: "claro" })} · ${enlace("oscuro", { tema: "oscuro" })}</span>` +
+    `<span>${enlace("todos", { solo: null })}</span>`;
+
+  /* ---------- revisión automática ---------- */
+  function revisar(svg, res) {
+    const inv = svg.getScreenCTM().inverse();
+    const caja = (e) => {                          // caja en coordenadas del viewBox
+      const r = e.getBoundingClientRect(), p = (x, y) => new DOMPoint(x, y).matrixTransform(inv), a = p(r.left, r.top), b = p(r.right, r.bottom);
+      return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+    };
+    const toca = (a, b, m = 0) => a.x + m < b.x + b.w && b.x + m < a.x + a.w && a.y + m < b.y + b.h && b.y + m < a.y + a.h;
+    const dentro = (a, b, m = 0) => a.x >= b.x - m && a.y >= b.y - m && a.x + a.w <= b.x + b.w + m && a.y + a.h <= b.y + b.h + m;
+    const textos = [...svg.querySelectorAll("text")].filter((t) => t.textContent.trim() && !t.closest(".bpg-titulo-sobre")).map((t) => {
+      const b = caja(t), fs = parseFloat(getComputedStyle(t).fontSize);
+      /* la caja de un <text> incluye ascendentes y descendentes; para «se enciman» alcanza con el cuerpo de la letra */
+      return { e: t, c: { x: b.x, y: b.y + b.h * 0.14, w: b.w, h: b.h * 0.72 }, bruta: b, txt: t.textContent, nodo: t.closest(".bpg-nodo"), fs };
+    });
+    const inf = { textoEncimado: [], textoFueraDeSuCaja: [], fueraDelLienzo: [], nodosEncimados: [], aristaSobreNodo: [], aristaSobreTexto: [], nodoFueraDeGrupo: [],
+      textoCrudo: [], puntasEncimadas: [], unionPegada: [], lazoTapado: [], barreraBajoPildora: [], fuenteMinima: Infinity };
+    const vb = svg.viewBox.baseVal, lienzo = { x: 0, y: 0, w: vb.width, h: vb.height }, k = svg.getBoundingClientRect().width / vb.width;
+    /* la letra más chica cuenta también los sub y superíndices (<tspan> con font-size propio) */
+    [...svg.querySelectorAll("text, tspan")].filter((t) => t.textContent.trim() && !t.closest("[data-oculto]")).forEach((t) => { inf.fuenteMinima = Math.min(inf.fuenteMinima, parseFloat(getComputedStyle(t).fontSize) * k); });
+    svg.querySelectorAll("text[data-crudo]").forEach((t) => inf.textoCrudo.push(`«${t.textContent}» deja ${t.getAttribute("data-crudo")}`));
+    for (let i = 0; i < textos.length; i++) for (let j = i + 1; j < textos.length; j++) {
+      const a = textos[i], b = textos[j];
+      if (a.nodo && a.nodo === b.nodo) continue;
+      if (toca(a.c, b.c, 0.5)) inf.textoEncimado.push(`«${a.txt}» × «${b.txt}»`);
+    }
+    const nodos = res.nodos.map((n) => ({ id: n.id, c: { x: n.x, y: n.y, w: n.w, h: n.h } }));
+    const porId = new Map(nodos.map((n) => [n.id, n]));
+    textos.forEach((t) => { if (t.nodo) { const n = porId.get(t.nodo.dataset.id); if (n && !dentro(t.c, n.c, 0.5)) inf.textoFueraDeSuCaja.push(`«${t.txt}» en ${n.id}`); } });
+    [...svg.querySelectorAll(".bpg-nodo, .bpg-grupo, .bpg-arista, .bpg-etq, .bpg-leyenda, text")].forEach((e) => {
+      const c = caja(e); if (c.w + c.h > 0 && !dentro(c, lienzo, 0.6)) inf.fueraDelLienzo.push(e.dataset.id || e.textContent.slice(0, 30) || e.getAttribute("class"));
+    });
+    const pildoras = res.aristas.filter((a) => a.etiqueta).map((a) => ({ id: `etiqueta ${a.de}→${a.a}`, c: a.etiqueta, a }));
+    const solidos = nodos.concat(pildoras);
+    for (let i = 0; i < solidos.length; i++) for (let j = i + 1; j < solidos.length; j++) if (toca(solidos[i].c, solidos[j].c, -1.5)) inf.nodosEncimados.push(`${solidos[i].id} × ${solidos[j].id}`);
+    const grupos = new Map(res.grupos.map((g) => [g.id, g]));
+    svg.__spec.nodos.forEach((n) => { let g = n.grupo; const c = porId.get(n.id); while (g && grupos.has(g)) { if (c && !dentro(c.c, grupos.get(g), 0.6)) inf.nodoFueraDeGrupo.push(`${n.id} ∉ ${g}`); g = (svg.__spec.grupos.find((x) => x.id === g) || {}).padre; } });
+    res.grupos.forEach((g) => nodos.forEach((n) => {       // un nodo ajeno no puede caer dentro de un grupo
+      const sn = svg.__spec.nodos.find((x) => x.id === n.id); let p = sn.grupo, es = false;
+      while (p) { if (p === g.id) es = true; p = (svg.__spec.grupos.find((x) => x.id === p) || {}).padre; }
+      if (!es && toca(n.c, g, 1)) inf.nodosEncimados.push(`${n.id} pisa el grupo ${g.id}`);
+    }));
+    const titulos = textos.filter((t) => t.e.closest(".bpg-grupo"));
+    titulos.forEach((t) => solidos.forEach((s) => { if (toca(t.c, s.c, 0.5)) inf.textoEncimado.push(`título «${t.txt}» × ${s.id}`); }));
+    const seg = (p, q, c, m) => Math.min(p[0], q[0]) < c.x + c.w - m && Math.max(p[0], q[0]) > c.x + m && Math.min(p[1], q[1]) < c.y + c.h - m && Math.max(p[1], q[1]) > c.y + m;
+    res.aristas.forEach((a) => {
+      for (let i = 0; i + 1 < a.puntos.length; i++) {
+        const p = a.puntos[i], r = a.puntos[i + 1];
+        nodos.forEach((n) => { if (n.id !== a.de && n.id !== a.a && seg(p, r, n.c, 1)) inf.aristaSobreNodo.push(`${a.de}→${a.a} sobre ${n.id}`); });
+        pildoras.forEach((pl) => { if (pl.a !== a && pl.a.k !== a.pildoraK && seg(p, r, pl.c, 1)) inf.aristaSobreTexto.push(`${a.de}→${a.a} sobre ${pl.id}`); });
+        titulos.forEach((t) => { if (seg(p, r, t.c, 0.5)) inf.aristaSobreTexto.push(`${a.de}→${a.a} sobre título «${t.txt}»`); });
+      }
+    });
+    /* puntas: dos flechas que llegan al mismo nodo a menos de 11 px no se pueden contar (en el mismo punto = un tronco, vale) */
+    const conPunta = res.aristas.filter((a) => a.punta && a.puntos.length > 1);
+    const fin = (a) => a.puntos[a.puntos.length - 1], d2 = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    for (let i = 0; i < conPunta.length; i++) for (let j = i + 1; j < conPunta.length; j++) {
+      const a = conPunta[i], b = conPunta[j];
+      if (a.a !== b.a) continue;
+      const d = d2(fin(a), fin(b)); if (d > 0.5 && d < 11) inf.puntasEncimadas.push(`${a.de}→${a.a} y ${b.de}→${b.a} a ${d.toFixed(1)} px`);
+    }
+    /* el punto de una bifurcación tiene que quedar a 17 px o más de cualquier punta */
+    (res.uniones || []).forEach((u) => conPunta.forEach((a) => { const d = d2(u, fin(a)); if (d < 17) inf.unionPegada.push(`unión (${u[0]},${u[1]}) a ${d.toFixed(1)} px de la punta ${a.de}→${a.a}`); }));
+    /* lazo con píldora encima: tiene que quedar línea visible a cada lado */
+    res.aristas.filter((a) => a.lazo && a.etiqueta).forEach((a) => {
+      const c = a.etiqueta; let antes = 0, despues = 0, paso = false;
+      for (let i = 0; i + 1 < a.puntos.length; i++) {
+        const p = a.puntos[i], q = a.puntos[i + 1], l = d2(p, q);
+        for (let t = 0; t < l; t += 1) {
+          const x = p[0] + (q[0] - p[0]) * t / l, y = p[1] + (q[1] - p[1]) * t / l, adentro = x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h;
+          if (adentro) paso = true; else if (paso) despues++; else antes++;
+        }
+      }
+      if (paso && (antes < 28 || despues < 28)) inf.lazoTapado.push(`${a.de}↔${a.a}: ${antes} px y ${despues} px visibles`);
+    });
+    /* marca de stop-gradient: no puede quedar bajo una píldora */
+    svg.querySelectorAll(".bpg-barrera").forEach((b) => { const c = caja(b); pildoras.forEach((pl) => { if (toca(c, pl.c, -0.5)) inf.barreraBajoPildora.push(`barrera de ${b.closest(".bpg-arista").dataset.de}→${b.closest(".bpg-arista").dataset.a} bajo ${pl.id}`); }); });
+    /* informativo (no cuenta como defecto): cruces entre aristas y escalones cortos */
+    let cruces = 0, escalones = 0;
+    const segs = res.aristas.flatMap((a, ia) => a.puntos.slice(1).map((q, i) => ({ p: a.puntos[i], q, ia })));
+    for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) {
+      const s = segs[i], t = segs[j]; if (s.ia === t.ia) continue;
+      const hs = Math.abs(s.p[1] - s.q[1]) < 0.5, ht = Math.abs(t.p[1] - t.q[1]) < 0.5; if (hs === ht) continue;
+      const H = hs ? s : t, Vv = hs ? t : s, x = Vv.p[0], y = H.p[1];
+      if (x > Math.min(H.p[0], H.q[0]) + 1 && x < Math.max(H.p[0], H.q[0]) - 1 && y > Math.min(Vv.p[1], Vv.q[1]) + 1 && y < Math.max(Vv.p[1], Vv.q[1]) - 1) cruces++;
+    }
+    res.aristas.forEach((a) => { for (let i = 1; i + 2 < a.puntos.length; i++) { const l = d2(a.puntos[i], a.puntos[i + 1]); if (l > 0.5 && l < 16 && (i === 1 || i + 2 === a.puntos.length - 1)) escalones++; } });
+    inf.cruces = cruces; inf.escalones = escalones;
+    Object.keys(inf).forEach((k) => { if (Array.isArray(inf[k])) inf[k] = [...new Set(inf[k])]; });
+    inf.fuenteMinima = Math.round(inf.fuenteMinima * 10) / 10;
+    inf.defectos = ["textoEncimado", "textoFueraDeSuCaja", "fueraDelLienzo", "nodosEncimados", "aristaSobreNodo", "aristaSobreTexto", "nodoFueraDeGrupo",
+      "textoCrudo", "puntasEncimadas", "unionPegada", "lazoTapado", "barreraBajoPildora"].reduce((t, k) => t + inf[k].length, 0);
+    return inf;
+  }
+  window.BPRevisar = revisar;
+
+  /* ---------- fixtures ---------- */
+  const lista = document.getElementById("lista"), informe = {};
+  let nombres;
+  try { nombres = await (await fetch("fixtures/indice.json")).json(); }
+  catch (e) { lista.innerHTML = `<div class="tarjeta">No pude leer <code>fixtures/indice.json</code>. Serví esta carpeta por HTTP: <code>python3 -m http.server</code>.</div>`; window.__listo = true; return; }
+  if (solo) nombres = solo;                       // también sirve para probar un fixture que no está en el índice
+  const aviso = document.getElementById("evento");
+  document.addEventListener("bpgrafo:nodo", (ev) => {
+    aviso.textContent = `bpgrafo:nodo → ${ev.detail.id} (${ev.detail.tipo})${ev.detail.zoom ? " · zoom: " + ev.detail.zoom : ""}`;
+    aviso.classList.add("ver"); clearTimeout(aviso.t); aviso.t = setTimeout(() => aviso.classList.remove("ver"), 2200);
+    window.__ultimoEvento = ev.detail;
+  });
+  for (const nombre of nombres) {
+    let spec;
+    try { spec = await (await fetch(`fixtures/${nombre}.json`)).json(); }
+    catch (e) { informe[nombre] = { error: "no pude leer fixtures/" + nombre + ".json" }; continue; }
+    const t = document.createElement("section");
+    t.className = "tarjeta"; t.id = "f-" + nombre;
+    t.innerHTML = `<h2>${spec.titulo || nombre} <small style="color:var(--muted);font-weight:400">· ${nombre}.json · ${spec.nodos.length} nodos, ${(spec.aristas || []).length} aristas</small></h2><p class="fuente">${spec.fuente || ""}</p><div class="fases"></div>`;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    t.appendChild(svg); lista.appendChild(t);
+    const pie = document.createElement("div"); pie.className = "pie"; t.appendChild(pie);
+    try {
+      const res = await BPGrafo.render(svg, spec, { notacion, tema, motor: motor === "elk" ? (q.get("auto") ? "auto" : "elk") : "propio", escala, silencio: true, elk: elkOpc });
+      svg.__spec = spec; svg.__res = res;
+      const fases = (spec.fases || []).map((f) => typeof f === "string" ? { id: f, titulo: f } : f), cont = t.querySelector(".fases");
+      const ir = (i) => { BPGrafo.mostrarFase(svg, i); [...cont.children].forEach((b, j) => b.setAttribute("aria-pressed", j === i)); };
+      fases.forEach((f, i) => { const b = document.createElement("button"); b.textContent = `${i + 1}. ${f.titulo}`; b.onclick = () => ir(i); cont.appendChild(b); });
+      if (fases.length) ir(faseIni !== null ? Math.min(fases.length - 1, +faseIni) : fases.length - 1);
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const inf = revisar(svg, res);
+      informe[nombre] = Object.assign({ motor: res.motor, ancho: res.ancho, alto: res.alto, ms: res.ms, avisos: res.avisos, nodos: res.nodos.length, aristas: res.aristas.length }, inf);
+      pie.textContent = `${res.motor} · ${res.ancho} × ${res.alto} · disponer ${res.ms.disponer} ms · total ${res.ms.total} ms · fuente mínima ${inf.fuenteMinima} px · defectos: ${inf.defectos}` +
+        (inf.defectos ? "\n" + JSON.stringify(Object.fromEntries(Object.entries(inf).filter(([k, v]) => Array.isArray(v) && v.length)), null, 1) : "") + (res.avisos.length ? "\navisos: " + res.avisos.join(" | ") : "");
+      if (inf.defectos) pie.classList.add("mal");
+    } catch (e) {
+      informe[nombre] = { error: String(e && e.stack || e) };
+      pie.textContent = "ERROR: " + (e && e.stack || e); pie.classList.add("mal");
+    }
+  }
+  window.__informe = informe;
+  window.__listo = true;
+})();
+</script>
+</body>
+</html>

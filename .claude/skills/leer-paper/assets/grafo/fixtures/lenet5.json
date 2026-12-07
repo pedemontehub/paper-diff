@@ -1,0 +1,35 @@
+{
+  "id": "lenet5",
+  "titulo": "LeNet-5",
+  "fuente": "LeCun et al. (1998), Fig. 2, p. 7 (leída del PDF: el archivo no tiene texto extraíble) y §II.B, p. 7–8: tamaños de los mapas y parámetros entrenables de cada capa. Hasta F6, cada unidad hace un producto escalar más sesgo y lo pasa por una sigmoide, f(a) = A tanh(Sa) con A = 1.7159 (ec. 5–6, p. 8). S2 y S4: suma de 2×2 por un coeficiente entrenable más un sesgo, y sigmoide (p. 7). Salida: unidades RBF euclídeas, ec. (7), p. 8.",
+  "direccion": "izquierda-derecha",
+  "fases": [
+    {"id": "conv", "titulo": "Extractor convolucional"},
+    {"id": "clasif", "titulo": "Clasificador"}
+  ],
+  "grupos": [
+    {"id": "ext", "titulo": "Convoluciones y submuestreo", "fase": "conv"},
+    {"id": "cla", "titulo": "Capas completas", "fase": "clasif"}
+  ],
+  "nodos": [
+    {"id": "in", "tipo": "entrada", "label": "INPUT", "forma": "32×32", "fase": "conv"},
+    {"id": "c1", "tipo": "conv", "label": "C1", "sub": ["conv 5×5", "A·tanh(S·a)"], "params": "156 parám.", "grupo": "ext"},
+    {"id": "s2", "tipo": "pool", "label": "S2", "sub": ["suma 2×2 · coef. + sesgo", "→ sigmoide"], "params": "12 parám.", "grupo": "ext", "nota": "Suma las cuatro entradas, multiplica por un coeficiente entrenable, suma un sesgo y pasa por la sigmoide (p. 7)."},
+    {"id": "c3", "tipo": "conv", "label": "C3", "sub": ["conv 5×5", "A·tanh(S·a)"], "params": "1,516 parám.", "grupo": "ext", "nota": "Cada mapa se conecta solo a un subconjunto de los mapas de S2 (Tabla I, p. 8)."},
+    {"id": "s4", "tipo": "pool", "label": "S4", "sub": ["suma 2×2 · coef. + sesgo", "→ sigmoide"], "params": "32 parám.", "grupo": "ext", "nota": "Como S2 (p. 8)."},
+    {"id": "c5", "tipo": "conv", "label": "C5", "sub": ["conv 5×5", "A·tanh(S·a)"], "params": "48,120 conex.", "grupo": "cla", "nota": "Como S4 es de 5×5, cada mapa de C5 es de 1×1: equivale a una conexión completa (p. 8)."},
+    {"id": "f6", "tipo": "lineal", "label": "F6", "sub": ["conexión completa", "A·tanh(S·a)"], "params": "10,164 parám.", "grupo": "cla"},
+    {"id": "rbf", "tipo": "operacion", "label": "RBF euclídea", "sub": "y_i = Σ_j (x_j − w_{ij})^2", "entrena": false, "grupo": "cla", "nota": "«Gaussian connections» en la Fig. 2. Los vectores w_ij se eligieron a mano y quedaron fijos, al menos al principio (p. 8)."},
+    {"id": "out", "tipo": "salida", "label": "OUTPUT", "forma": "10", "fase": "clasif"}
+  ],
+  "aristas": [
+    {"de": "in", "a": "c1"},
+    {"de": "c1", "a": "s2", "forma": "6@28×28"},
+    {"de": "s2", "a": "c3", "forma": "6@14×14"},
+    {"de": "c3", "a": "s4", "forma": "16@10×10"},
+    {"de": "s4", "a": "c5", "forma": "16@5×5"},
+    {"de": "c5", "a": "f6", "forma": "120"},
+    {"de": "f6", "a": "rbf", "forma": "84"},
+    {"de": "rbf", "a": "out"}
+  ]
+}

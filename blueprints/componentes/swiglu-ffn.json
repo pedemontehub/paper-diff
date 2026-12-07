@@ -1,0 +1,98 @@
+{
+ "id": "swiglu",
+ "titulo": "Feed forward SwiGLU",
+ "subtitulo": "la FFN de Llama 3",
+ "tipo": "tuberia",
+ "pregunta": "¿Qué hay adentro de la caja «Feed forward» de Llama?",
+ "tuberia": {
+  "carriles": [
+   {
+    "nombre": "Rama con compuerta",
+    "etapas": [
+     {
+      "id": "x",
+      "label": "x (dimensión 2,048)",
+      "color": "gris"
+     },
+     {
+      "id": "w1",
+      "label": "Linear layer 2,048 → 8,192",
+      "color": "gris"
+     },
+     {
+      "id": "silu",
+      "label": "SiLU activation",
+      "color": "gris"
+     },
+     {
+      "id": "mul",
+      "label": "× elemento a elemento",
+      "color": "azul"
+     },
+     {
+      "id": "w2",
+      "label": "Linear layer 8,192 → 2,048",
+      "color": "gris"
+     }
+    ]
+   },
+   {
+    "nombre": "Rama lineal",
+    "etapas": [
+     {
+      "id": "w3",
+      "label": "Linear layer 2,048 → 8,192",
+      "color": "gris",
+      "col": 1
+     }
+    ]
+   }
+  ],
+  "conexiones": [
+   {
+    "de": "x",
+    "a": "w3",
+    "label": "misma entrada"
+   },
+   {
+    "de": "w3",
+    "a": "mul",
+    "label": "se multiplica"
+   }
+  ]
+ },
+ "ecuacion": {
+  "tex": "\\mathrm{FFN}_{\\mathrm{SwiGLU}}(x, W, V, W_2) = \\big(\\mathrm{Swish}_1(xW) \\otimes xV\\big)\\, W_2",
+  "ref": "Shazeer (2020), GLU Variants Improve Transformer, arXiv 2002.05202"
+ },
+ "texto": [
+  "Swish₁ es la misma función que SiLU: x · σ(x).",
+  "Una rama pasa por SiLU y hace de compuerta de la otra; el producto vuelve a 2,048 con la última capa lineal.",
+  "Dimensiones de Llama 3.2 (1B) según la LLM Architecture Gallery: embedding 2,048, capa oculta 8,192."
+ ],
+ "fuente": "Shazeer (2020), arXiv 2002.05202; dimensiones de la LLM Architecture Gallery (Llama 3.2 1B)",
+ "info": {
+  "entra": "El vector de cada token, ya normalizado por RMSNorm 2. Cada token se procesa por separado, con los mismos pesos.",
+  "sale": "Un vector del mismo tamaño que el de entrada; se suma al camino residual.",
+  "dims": "[T, 2048] → [T, 8192] → [T, 2048]; T = cantidad de tokens",
+  "parametros": "50,331,648 por bloque",
+  "parametros_nota": "cuenta: 3 × 2,048 × 8,192, tres capas lineales sin sesgo (FeedForward en standalone-llama32.ipynb, Raschka)"
+ },
+ "cornell": [
+  [
+   "¿Qué hace la capa feed forward de un bloque Transformer?",
+   "Procesa cada token por separado, con los mismos pesos para todos: agranda el vector, aplica una no linealidad y lo vuelve a achicar.",
+   "Shazeer (2020)"
+  ],
+  [
+   "¿Qué tiene de especial SwiGLU frente a una FFN con ReLU?",
+   "Usa dos proyecciones: una pasa por SiLU y actúa como compuerta que multiplica, elemento a elemento, a la otra.",
+   "Shazeer (2020)"
+  ],
+  [
+   "¿Qué dimensiones usa la FFN de Llama 3.2 (1B)?",
+   "Entra y sale con 2,048; adentro trabaja con 8,192.",
+   "LLM Architecture Gallery"
+  ]
+ ]
+}

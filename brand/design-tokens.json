@@ -1,0 +1,60 @@
+{
+  "name": "paper-diff.io",
+  "concept": "08 \u2014 Modular Difference Matrix",
+  "colors": {
+    "ink": "#171717",
+    "inkSoft": "#292929",
+    "gray700": "#5F5F5F",
+    "gray600": "#777777",
+    "gray500": "#969696",
+    "gray300": "#D9D9D9",
+    "gray200": "#EAEAEA",
+    "gray100": "#F5F5F5",
+    "surface": "#FFFFFF",
+    "canvas": "#FAFAFA",
+    "signal": "#F36B21",
+    "signalHover": "#DD5C16",
+    "signalSoft": "#FFF0E7",
+    "success": "#267A55",
+    "successSoft": "#EAF5EF",
+    "warning": "#9A6418",
+    "warningSoft": "#FFF5DF",
+    "danger": "#B33A35",
+    "dangerSoft": "#FCEDEC"
+  },
+  "typography": {
+    "fontFamily": "Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "scale": {
+      "xs": "12px",
+      "sm": "13px",
+      "base": "14px",
+      "md": "16px",
+      "lg": "18px",
+      "xl": "22px",
+      "2xl": "28px",
+      "3xl": "36px"
+    }
+  },
+  "radius": {
+    "sm": "6px",
+    "md": "10px",
+    "lg": "14px",
+    "xl": "18px",
+    "pill": "999px"
+  },
+  "spacing": {
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "20px",
+    "6": "24px",
+    "8": "32px",
+    "10": "40px",
+    "12": "48px"
+  },
+  "shadows": {
+    "soft": "0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04)",
+    "focus": "0 0 0 3px rgba(243,107,33,.20)"
+  }
+}

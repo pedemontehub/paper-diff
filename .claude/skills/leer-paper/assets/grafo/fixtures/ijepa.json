@@ -1,0 +1,52 @@
+{
+  "id": "ijepa",
+  "titulo": "I-JEPA",
+  "fuente": "Assran et al. (2023), §3 y Fig. 3, p. 3–4. Los bloques objetivo se obtienen «by masking the output of the target-encoder, not the input» y al contexto se le quita lo que pisa a los objetivos (p. 4). Tokens de máscara: un vector aprendido compartido más el embedding posicional (p. 4). El predictor se aplica M veces, una por bloque; M = 4 (p. 4). Pérdida: ec. de la p. 4. Solo φ y θ se aprenden por gradiente; θ̄ es una media móvil exponencial de θ (p. 4), momentum 0.996 que sube a 1.0 (Apéndice A, p. 12).",
+  "direccion": "abajo-arriba",
+  "fases": [
+    {"id": "objetivo", "titulo": "Objetivos"},
+    {"id": "contexto", "titulo": "Contexto"},
+    {"id": "pred", "titulo": "Predicción"},
+    {"id": "perdida", "titulo": "Pérdida y actualización"}
+  ],
+  "grupos": [
+    {"id": "gp", "titulo": "Por cada bloque objetivo", "repite": {"n": "M", "modo": "paralelo"}, "fase": "pred"}
+  ],
+  "nodos": [
+    {"id": "img", "tipo": "entrada", "label": "imagen", "sub": "N parches", "fase": "objetivo"},
+    {"id": "B", "tipo": "muestreo", "label": "B_1 … B_M", "sub": "M bloques objetivo", "fase": "objetivo", "nota": "Escala en (0.15, 0.2), relación de aspecto en (0.75, 1.5); M = 4 (p. 4)."},
+    {"id": "Bx", "tipo": "muestreo", "label": "B_x", "sub": "bloque de contexto", "fase": "contexto", "nota": "Escala en (0.85, 1.0), relación de aspecto 1 (p. 4)."},
+    {"id": "mx", "tipo": "operacion", "label": "recortar", "sub": "B_x sin lo que pisa a los B_i", "fase": "contexto"},
+    {"id": "fx", "tipo": "modulo", "label": "f_θ", "sub": "context encoder (ViT)", "fase": "contexto", "nuevo": "azul", "nota": "Solo procesa los parches visibles."},
+    {"id": "sx", "tipo": "tensor", "label": "s_x", "fase": "contexto"},
+    {"id": "fy", "tipo": "modulo", "label": "f_{\\bar{θ}}", "sub": "target encoder (ViT)", "entrena": "ema", "fase": "objetivo", "nota": "Procesa la imagen completa. No recibe gradiente: sus pesos son una media móvil de los de f_θ."},
+    {"id": "sy", "tipo": "tensor", "label": "s_y", "sub": "N representaciones", "fase": "objetivo"},
+    {"id": "my", "tipo": "operacion", "label": "recortar", "sub": "la salida, en B_i", "fase": "objetivo"},
+    {"id": "m", "tipo": "param", "label": "m", "sub": "token de máscara", "grupo": "gp", "fase": "pred", "nota": "Un solo vector aprendido, compartido por todos los parches a predecir."},
+    {"id": "mp", "tipo": "elemento", "label": "+", "grupo": "gp", "fase": "pred"},
+    {"id": "g", "tipo": "modulo", "label": "g_φ", "sub": "predictor (ViT angosto)", "grupo": "gp", "fase": "pred", "nuevo": "azul"},
+    {"id": "sh", "tipo": "tensor", "label": "\\hat{s}_{y(i)}", "sub": "predicción", "grupo": "gp", "fase": "pred"},
+    {"id": "syi", "tipo": "tensor", "label": "s_{y(i)}", "sub": "objetivo", "grupo": "gp", "fase": "objetivo"},
+    {"id": "L", "tipo": "perdida", "label": ["\\frac{1}{M} Σ_{i=1}^M Σ_{j ∈ B_i}", "‖\\hat{s}_{y_j} − s_{y_j}‖_2^2"], "sub": "L2 promedio (p. 4)", "fase": "perdida"}
+  ],
+  "aristas": [
+    {"de": "img", "a": "fy"},
+    {"de": "fy", "a": "sy"},
+    {"de": "sy", "a": "my"},
+    {"de": "B", "a": "my"},
+    {"de": "my", "a": "syi"},
+    {"de": "img", "a": "mx"},
+    {"de": "Bx", "a": "mx"},
+    {"de": "B", "a": "mx", "nota": "Al bloque de contexto se le quitan las regiones que se superponen con los objetivos (p. 4)."},
+    {"de": "mx", "a": "fx"},
+    {"de": "fx", "a": "sx"},
+    {"de": "sx", "a": "g"},
+    {"de": "B", "a": "mp", "label": "posición de B_i"},
+    {"de": "m", "a": "mp"},
+    {"de": "mp", "a": "g"},
+    {"de": "g", "a": "sh"},
+    {"de": "sh", "a": "L"},
+    {"de": "syi", "a": "L", "estilo": "sin-gradiente"},
+    {"de": "fx", "a": "fy", "estilo": "ema", "label": "EMA", "fase": "perdida", "nota": "θ̄ ← m θ̄ + (1 − m) θ, con m de 0.996 a 1.0 (Apéndice A, p. 12)."}
+  ]
+}

@@ -1,0 +1,121 @@
+{
+ "id": "residual-prenorm",
+ "titulo": "Residual pre-norm",
+ "subtitulo": "los «+» de cada bloque de Llama 3.2 (1B)",
+ "tipo": "tuberia",
+ "pregunta": "¿Qué hacen los círculos «+» dentro de cada bloque?",
+ "tuberia": {
+  "carriles": [
+   {
+    "nombre": "Camino directo (atajo)",
+    "etapas": [
+     {
+      "id": "x",
+      "label": "x: entra al bloque",
+      "color": "gris"
+     },
+     {
+      "id": "suma1",
+      "label": "«+»: h = x + atención",
+      "color": "azul",
+      "col": 2
+     },
+     {
+      "id": "suma2",
+      "label": "«+»: y = h + FFN",
+      "color": "azul",
+      "col": 4
+     }
+    ]
+   },
+   {
+    "nombre": "Ramas que suman",
+    "etapas": [
+     {
+      "id": "norm1",
+      "label": "RMSNorm 1",
+      "color": "gris",
+      "col": 0,
+      "nota": "copia de x normalizada"
+     },
+     {
+      "id": "att",
+      "label": "Atención (GQA)",
+      "color": "oscuro",
+      "col": 1,
+      "nota": "sale con 2,048, como x"
+     },
+     {
+      "id": "norm2",
+      "label": "RMSNorm 2",
+      "color": "gris",
+      "col": 2,
+      "sin_flecha": true,
+      "nota": "copia de h normalizada"
+     },
+     {
+      "id": "ffn",
+      "label": "Feed forward (SwiGLU)",
+      "color": "gris",
+      "col": 3,
+      "nota": "2,048 → 8,192 → 2,048"
+     }
+    ]
+   }
+  ],
+  "conexiones": [
+   {
+    "de": "att",
+    "a": "suma1",
+    "label": "se suma a x"
+   },
+   {
+    "de": "suma1",
+    "a": "norm2"
+   },
+   {
+    "de": "ffn",
+    "a": "suma2",
+    "label": "se suma a h"
+   },
+   {
+    "de": "x",
+    "a": "norm1"
+   }
+  ]
+ },
+ "ecuacion": {
+  "tex": "x^{\\mathrm{pre},3}_{l,i} = \\textcolor{azul}{x^{\\mathrm{pre}}_{l,i}} + \\mathrm{MultiHeadAtt}\\big(\\mathrm{LayerNorm}(x^{\\mathrm{pre}}_{l,i}),\\,[\\ldots]\\big), \\qquad x^{\\mathrm{pre}}_{l+1,i} = \\mathrm{FFN}\\big(\\mathrm{LayerNorm}(x^{\\mathrm{pre},3}_{l,i})\\big) + \\textcolor{azul}{x^{\\mathrm{pre},3}_{l,i}}",
+  "ref": "Xiong et al. (2020), arXiv 2002.04745, Tabla 1 (Pre-LN Transformer), p. 4"
+ },
+ "texto": [
+  "Fijate: ninguna subcapa reemplaza al vector que llega; le suma una corrección. La normalización va antes, solo en la rama. En la ecuación, x^{pre}_{l,i} es x y x^{pre,3}_{l,i} es h.",
+  "Sirve para entrenar redes profundas: la subcapa aprende solo la corrección y el gradiente vuelve por el atajo sin cambios. Normalizar antes tiende a igualar gradientes entre capas al iniciar.",
+  "En Llama 3.2 (1B), RMSNorm reemplaza a LayerNorm. Los dos sumandos tienen 2,048 números por token; por eso se pueden sumar. Son 32 sumas (cuenta: 16 bloques × 2)."
+ ],
+ "fuente": "Xiong et al. (2020), On Layer Normalization in the Transformer Architecture, arXiv 2002.04745v2 (Tabla 1, Pre-LN, p. 4: se sustituyeron los pasos 1-2 y 4-5 en las dos sumas; [...] es la lista de los n tokens normalizados; FFN definida en p. 3; norma «inside the residual connection» y LayerNorm final, p. 5); He et al. (2016), Deep Residual Learning for Image Recognition, arXiv 1512.03385v1, 10 dic. 2015, citado como He et al., 2016 por Xiong et al., p. 3 (ec. (1) y x y F de igual dimensión, p. 3; atajo sin parámetros y residuo más fácil de optimizar, p. 2; «ease the training of networks that are substantially deeper», p. 1); «el gradiente vuelve por el atajo sin cambios» es cuenta, no cita: la derivada de x + F(x) respecto de x es la identidad más la de F; «tiende a igualar gradientes entre capas al iniciar» es la conclusión preliminar de Xiong et al., sección 3.3 «at initialization», p. 6 («likely to stay the same for any layer l»); Llama 3.2 (1B) usa RMSNorm en lugar de LayerNorm (nn.RMSNorm en norm1, norm2 y final_norm del notebook), GQA en lugar de MultiHeadAtt y SwiGLU como FFN; 2,048 (emb_dim, también d_out de la atención y salida de fc3), 8,192 (hidden_dim) y 16 bloques (n_layers) del LLAMA32_CONFIG y de TransformerBlock.forward (shortcut, norm1, norm2) en Raschka, LLMs-from-scratch, ch05/07_gpt_to_llama/standalone-llama32.ipynb, enlazado desde la entrada «Llama 3.2 1B» de models.yml (LLM Architecture Gallery, layer_mix '16 GQA')",
+ "info": {
+  "entra": "Dos vectores del mismo tamaño por token: el que venía por el camino directo y la salida de la subcapa (atención o feed forward).",
+  "sale": "Su suma, valor por valor; sigue por el camino directo hacia la subcapa siguiente.",
+  "dims": "[T, 2048] + [T, 2048] → [T, 2048]; T = cantidad de tokens",
+  "parametros": "0",
+  "parametros_nota": "la suma no tiene pesos: el atajo no agrega parámetros (He et al., 2016, p. 2)"
+ },
+ "cornell": [
+  [
+   "¿Qué hace una conexión residual?",
+   "Suma la entrada a la salida de las capas: y = F(x, {W_i}) + x. Las capas solo aprenden la corrección F, y el atajo no agrega parámetros.",
+   "He et al. (2016), ec. (1), p. 3; p. 2"
+  ],
+  [
+   "¿Qué quiere decir «pre-norm»?",
+   "Que la normalización va adentro de la rama, antes de la subcapa, y no sobre el camino directo; al final de la pila hay una normalización más.",
+   "Xiong et al. (2020), Tabla 1, p. 4; p. 5"
+  ],
+  [
+   "¿Cuántas sumas residuales tiene Llama 3.2 (1B)?",
+   "32 (cuenta: 16 bloques × 2): una después de la atención y otra después de la feed forward, siempre con vectores de 2,048.",
+   "LLAMA32_CONFIG (n_layers, emb_dim) y TransformerBlock.forward, standalone-llama32.ipynb (Raschka)"
+  ]
+ ]
+}

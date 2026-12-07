@@ -1,0 +1,265 @@
+<title>Pestañas de paper</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una tarjeta por propuesta; cada una muestra el título del paper, debajo las pestañas y las subpestañas, y un panel que cambia al tocarlas. */
+:root {
+  --bg: #FAFAFA; --surface: #FFFFFF; --ink: #171717; --muted: #5F5F5F; --soft: #969696; --line: #EAEAEA; --line2: #D9D9D9; --panel: #F5F5F5;
+  --signal: #F36B21; --signal-text: #B94A0C; --signal-soft: #FFF0E7;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121212; --surface: #1B1B1B; --ink: #F2F2F2; --muted: #A3A3A3; --soft: #777777; --line: #2E2E2E; --line2: #3A3A3A; --panel: #222222; --signal-text: #F8A06C; --signal-soft: #3A2416; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #121212; --surface: #1B1B1B; --ink: #F2F2F2; --muted: #A3A3A3; --soft: #777777; --line: #2E2E2E; --line2: #3A3A3A; --panel: #222222; --signal-text: #F8A06C; --signal-soft: #3A2416; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5;
+  padding-block: 20px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 1240px; margin: 0 auto; display: grid; gap: 22px; }
+.top h1 { margin: 0; font-size: clamp(26px, 5vw, 38px); line-height: 1.1; font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+.top p { margin: 8px 0 0; color: var(--muted); max-width: 70ch; }
+.lista { display: grid; gap: 22px; }
+.op { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; scroll-margin-top: 12px; }
+.op.elegida { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal); }
+.op-cab { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.op-n { font-size: 26px; font-weight: 700; color: var(--signal-text); line-height: 1; font-variant-numeric: tabular-nums; }
+.op-cab h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.op-cab p { margin: 0; flex-basis: 100%; color: var(--muted); font-size: 14px; }
+.op-cab .est { flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+.op-cab .est b { color: var(--ink); font-weight: 600; }
+.demo { background: var(--bg); padding: 18px 18px 20px; container-type: inline-size; }
+.op-pie { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+.elegir { font: inherit; font-weight: 600; min-height: 42px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--signal); background: var(--surface); color: var(--signal-text); cursor: pointer; }
+.op.elegida .elegir { background: var(--signal); color: #FFFFFF; }
+.resp { margin: 0; font-size: 14px; color: var(--muted); }
+button { font: inherit; cursor: pointer; }
+button:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(243,107,33,.3); }
+
+/* Título del paper (igual en todas: lo que cambia es lo de abajo) */
+.ph .tit { margin: 0; font-size: clamp(20px, 3cqi, 30px); line-height: 1.15; font-weight: 650; letter-spacing: -.015em; text-wrap: balance; }
+.ph .aut { margin: 6px 0 0; font-size: 14px; }
+.ph .afi { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+.ph .afi sup, .ph .aut sup { font-size: .7em; color: var(--muted); }
+.nav { margin-top: 16px; }
+.cont { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-height: 96px; }
+.cont .ruta { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.cont h4 { margin: 4px 0 4px; font-size: 18px; font-weight: 650; }
+.cont p { margin: 0; color: var(--muted); font-size: 14px; }
+.tl, .sl { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tl::-webkit-scrollbar, .sl::-webkit-scrollbar { display: none; }
+.t, .s { flex: 0 0 auto; border: 0; background: none; color: var(--muted); white-space: nowrap; }
+.cnt { font-size: 11px; font-weight: 650; font-variant-numeric: tabular-nums; padding: 1px 6px; border-radius: 999px; background: var(--panel); color: var(--muted); margin-left: 6px; }
+.t[aria-selected="true"] .cnt { background: var(--signal-soft); color: var(--signal-text); }
+
+/* E1. Subrayado + píldoras */
+.e1 .tl { border-bottom: 1px solid var(--line2); }
+.e1 .t { padding: 10px 12px; font-weight: 600; font-size: 15px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.e1 .t[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--signal); }
+.e1 .sl { margin-top: 12px; gap: 6px; }
+.e1 .s { padding: 6px 12px; border: 1px solid var(--line2); border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--surface); }
+.e1 .s[aria-selected="true"] { border-color: var(--signal); background: var(--signal-soft); color: var(--signal-text); }
+
+/* E2. Control segmentado + subrayado */
+.e2 .tl { display: inline-flex; max-width: 100%; padding: 4px; background: var(--panel); border-radius: 12px; }
+.e2 .t { padding: 8px 16px; border-radius: 9px; font-weight: 650; font-size: 14.5px; }
+.e2 .t[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.e2 .sl { margin-top: 10px; border-bottom: 1px solid var(--line2); gap: 2px; }
+.e2 .s { padding: 8px 10px; font-size: 13.5px; font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.e2 .s[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--signal); }
+
+/* E3. Secciones numeradas */
+.e3 .tl { gap: 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--line2); }
+.e3 .t { padding: 10px 14px 10px 0; margin-right: 14px; font-size: 14.5px; font-weight: 600; }
+.e3 .t .num { font-family: var(--mono); font-size: 12px; color: var(--soft); margin-right: 6px; }
+.e3 .t[aria-selected="true"] { color: var(--ink); } .e3 .t[aria-selected="true"] .num { color: var(--signal); }
+.e3 .sl { margin-top: 8px; gap: 14px; font-family: var(--mono); }
+.e3 .s { padding: 4px 0; font-size: 12.5px; }
+.e3 .s[aria-selected="true"] { color: var(--signal-text); text-decoration: underline; text-underline-offset: 4px; }
+
+/* E4. Carpetas */
+.e4 .tl { gap: 2px; align-items: flex-end; }
+.e4 .t { padding: 9px 14px; font-size: 14px; font-weight: 600; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; }
+.e4 .t[aria-selected="true"] { background: var(--surface); color: var(--ink); padding-block: 11px; box-shadow: inset 0 3px 0 var(--signal); }
+.e4 .nav { margin-top: 16px; }
+.e4 .sl { background: var(--surface); border: 1px solid var(--line); border-bottom: 0; padding: 10px 12px 0; gap: 16px; border-radius: 0 10px 0 0; }
+.e4 .s { padding: 6px 0 10px; font-size: 13.5px; font-weight: 600; border-bottom: 2px solid transparent; }
+.e4 .s[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--signal); }
+.e4 .cont { margin-top: 0; border-radius: 0 0 12px 12px; }
+
+/* E5. Píldoras con conteo */
+.e5 .tl { gap: 6px; flex-wrap: wrap; overflow: visible; }
+.e5 .t { padding: 7px 12px; font-size: 14px; font-weight: 600; border: 1px solid var(--line2); border-radius: 999px; background: var(--surface); }
+.e5 .t[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.e5 .t[aria-selected="true"] .cnt { background: var(--signal); color: #FFFFFF; }
+.e5 .sl { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line2); gap: 6px; }
+.e5 .s { padding: 5px 10px; font-size: 13px; border-radius: 8px; font-weight: 600; }
+.e5 .s[aria-selected="true"] { background: var(--signal-soft); color: var(--signal-text); }
+
+/* E6. Migas de pan */
+.e6 .tl { border-bottom: 1px solid var(--line2); }
+.e6 .t { padding: 10px 12px; font-size: 14.5px; font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.e6 .t[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.e6 .sl { margin-top: 10px; align-items: center; gap: 0; font-size: 13.5px; }
+.e6 .s { padding: 4px 8px; border-radius: 6px; font-weight: 500; }
+.e6 .s + .s::before { content: "·"; color: var(--line2); margin-right: 16px; position: relative; left: -8px; }
+.e6 .s[aria-selected="true"] { color: var(--signal-text); font-weight: 650; }
+.e6 .miga { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 10px; }
+.e6 .miga b { color: var(--ink); font-weight: 600; } .e6 .miga i { font-style: normal; color: var(--signal-text); }
+
+/* E7. Pasos de lectura */
+.e7 .tl { gap: 0; counter-reset: paso; }
+.e7 .t { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 0; font-size: 14px; font-weight: 600; }
+.e7 .t .dot { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--line2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted); background: var(--surface); }
+.e7 .t.visto .dot { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.e7 .t[aria-selected="true"] .dot { background: var(--signal); border-color: var(--signal); color: #FFFFFF; }
+.e7 .t[aria-selected="true"] { color: var(--ink); }
+.e7 .t:not(:last-child)::after { content: ""; width: 18px; height: 1.5px; background: var(--line2); margin-left: 6px; }
+.e7 .sl { margin-top: 12px; gap: 6px; }
+.e7 .s { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600; }
+.e7 .s[aria-selected="true"] { border-color: var(--ink); color: var(--ink); }
+
+/* E8. Índice lateral bajo el título */
+.e8 .grid8 { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 14px; margin-top: 16px; }
+.e8 .nav { margin-top: 0; }
+.e8 .tl { flex-direction: column; overflow: visible; gap: 2px; border-left: 1px solid var(--line2); }
+.e8 .t { text-align: left; padding: 7px 12px; font-size: 14px; font-weight: 600; border-left: 2px solid transparent; margin-left: -1px; }
+.e8 .t[aria-selected="true"] { color: var(--ink); border-left-color: var(--signal); }
+.e8 .sl { flex-direction: column; overflow: visible; gap: 0; margin: 2px 0 6px 12px; }
+.e8 .s { text-align: left; padding: 4px 12px; font-size: 13px; }
+.e8 .s[aria-selected="true"] { color: var(--signal-text); font-weight: 650; }
+.e8 .cont { margin-top: 0; }
+@container (max-width: 640px) { .e8 .grid8 { grid-template-columns: 1fr; } .e8 .tl { flex-direction: row; overflow-x: auto; border-left: 0; border-bottom: 1px solid var(--line2); } .e8 .t { border-left: 0; border-bottom: 2px solid transparent; } .e8 .t[aria-selected="true"] { border-bottom-color: var(--signal); } .e8 .sl { flex-direction: row; overflow-x: auto; margin: 8px 0 0; } }
+
+/* E9. Grupos rotulados */
+.e9 .tl { gap: 18px; border-bottom: 1px solid var(--line2); padding-bottom: 0; }
+.e9 .grp { display: flex; flex-direction: column; gap: 2px; flex: 0 0 auto; }
+.e9 .grp > span { font-size: 10.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+.e9 .grp > div { display: flex; gap: 2px; }
+.e9 .t { padding: 6px 10px 9px; font-size: 14px; font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.e9 .t[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--signal); }
+.e9 .sl { margin-top: 10px; gap: 6px; }
+.e9 .s { padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--panel); }
+.e9 .s[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+
+/* E10. Íconos de bloques */
+.e10 .tl { gap: 6px; }
+.e10 .t { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 76px; padding: 8px 8px 7px; border-radius: 10px; font-size: 12.5px; font-weight: 600; }
+.e10 .t svg { width: 22px; height: 22px; }
+.e10 .t[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line2), inset 0 -2px 0 var(--signal); }
+.e10 .sl { margin-top: 10px; padding: 4px; background: var(--panel); border-radius: 10px; display: inline-flex; max-width: 100%; }
+.e10 .s { padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; }
+.e10 .s[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+</style>
+
+<div class="page">
+  <header class="top">
+    <h1>Diez propuestas de pestañas</h1>
+    <p>Todas van debajo del título del paper, con las pestañas en inglés y el contenido en español. Cada propuesta combina una forma de agrupar las secciones con un estilo visual; tocá las pestañas y las subpestañas para probarlas. Ejemplo: LLM-JEPA, con sus cantidades reales.</p>
+  </header>
+  <main class="lista" id="lista"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // Contenidos reales del blueprint de LLM-JEPA (cantidades contadas en su JSON).
+  var EXP = ["Main result", "By model", "Other datasets", "Pretraining", "Ablations"];
+  var MET = ["Walkthrough", "Equation", "Components", "Algorithm", "Hyperparameters", "Implementation"];
+  var COMP = ["Block mask", "Token embedding", "RMSNorm", "GQA attention", "Pre-norm residual", "SwiGLU feed forward", "Linear output"];
+  // Estructuras: [nombre de la pestaña, subpestañas, conteo opcional, grupo opcional]. Pestañas en inglés; el contenido sigue en español.
+  var E = {
+    actual: { nombre: "Today's nine", tabs: [["Overview", ["Paper map", "Prerequisites", "Guide"]], ["Abstract", []], ["References", [], 35], ["Method", MET], ["Datasets", [], 9], ["Benchmarks", [], 17], ["Results", EXP], ["Limitations", []], ["Review", ["Basics", "Paper"], 14]] },
+    paper: { nombre: "Paper order (6)", tabs: [["Summary", ["Abstract", "Key idea", "Paper map"]], ["Background", ["Prerequisites", "References"], 35], ["Method", MET], ["Evaluation", ["Datasets", "Benchmarks"].concat(EXP)], ["Limitations", []], ["Review", ["Basics", "Paper"], 14]] },
+    actos: { nombre: "Three acts + review", tabs: [["Understand", ["Key idea", "Abstract", "Paper map", "Prerequisites"]], ["Method", MET], ["Evidence", ["Main result", "Experiments", "Ablations", "Datasets", "Benchmarks", "Limitations"]], ["Review", ["Basics", "Paper"], 14]] },
+    arquitectura: { nombre: "Architecture first (7)", tabs: [["Architecture", ["Walkthrough", "Components"]], ["Math", ["Equation", "Algorithm"]], ["Code", ["Implementation", "Hyperparameters"]], ["Results", EXP], ["Sources", ["References", "Datasets", "Benchmarks"], 61], ["Limitations", []], ["Review", ["Basics", "Paper"], 14]] },
+    grupos: { nombre: "Labelled groups", tabs: [["Abstract", [], null, "Read"], ["Overview", ["Paper map", "Prerequisites"], null, "Read"], ["Method", MET, null, "Understand"], ["Components", COMP, 7, "Understand"], ["Results", EXP, null, "Check"], ["Limitations", [], null, "Check"], ["Sources", ["References", "Datasets", "Benchmarks"], 61, "Sources"], ["Review", ["Basics", "Paper"], 14, "Review"]] }
+  };
+  var IC = {
+    Summary: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>', Background: '<circle cx="7" cy="12" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9.6 10.6 14.4 8.4M9.6 13.4l4.8 2.2"/>',
+    Method: '<rect x="4" y="3" width="7" height="7" rx="1.5"/><rect x="13" y="14" width="7" height="7" rx="1.5"/><path d="M7.5 10v4.5a2 2 0 0 0 2 2H13"/>', Evaluation: '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
+    Limitations: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>', Review: '<path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v5h5"/>'
+  };
+  // Las diez: [título, explicación, estructura, estilo]
+  var OPS = [
+    ["Subrayado y píldoras", "Las nueve pestañas de hoy, en inglés, con subrayado naranja; las subpestañas en píldoras en una segunda fila. Es lo que hay, ordenado y debajo del título.", "actual", "e1"],
+    ["Como el paper", "Seis pestañas en el orden de un paper: Summary, Background, Method, Evaluation, Limitations, Review. Datasets, benchmarks y experimentos pasan a ser subpestañas de Evaluation.", "paper", "e1"],
+    ["Tres actos", "Un control segmentado con Understand, Method, Evidence y Review; adentro, subpestañas subrayadas. Pocas decisiones arriba, el detalle abajo.", "actos", "e2"],
+    ["Secciones numeradas", "Como un paper: §1, §2, §3… con una regla de tinta arriba; subpestañas en monoespaciada.", "paper", "e3"],
+    ["Carpetas", "Pestañas con forma de carpeta pegadas al contenido; la activa lleva una línea naranja arriba.", "actos", "e4"],
+    ["Píldoras con conteo", "La arquitectura primero (Architecture, Math, Code…) y cada pestaña dice cuánto contiene. La activa en tinta.", "arquitectura", "e5"],
+    ["Migas de pan", "Las pestañas de hoy subrayadas, subpestañas separadas por puntos y debajo una ruta que dice dónde estás.", "actual", "e6"],
+    ["Pasos de lectura", "Las pestañas como un recorrido numerado: las que ya viste quedan en tinta y la actual en naranja.", "paper", "e7"],
+    ["Índice lateral", "Bajo el título, un índice a la izquierda con las subpestañas anidadas y el contenido a la derecha; en el celular vuelve a ser una fila.", "arquitectura", "e8"],
+    ["Grupos rotulados", "Las pestañas agrupadas bajo rótulos (Read, Understand, Check, Sources, Review); los componentes pasan a ser una pestaña propia.", "grupos", "e9"]
+  ];
+  var RECOMENDADA = 2;
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  var CAB = '<div class="ph"><h3 class="tit">LLM-JEPA: Large Language Models Meet Joint Embedding Predictive Architectures</h3>' +
+    '<p class="aut">Hai Huang<sup>1</sup>, Yann LeCun<sup>2</sup>, Randall Balestriero<sup>3</sup></p><p class="afi"><sup>1</sup>Atlassian · <sup>2</sup>NYU · <sup>3</sup>Brown University</p></div>';
+
+  var lista = document.getElementById("lista"), cards = [], KEY = "pestanas-elegidas";
+  function leer() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function guardar(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* sin almacenamiento */ } }
+
+  OPS.forEach(function (o, i) {
+    var n = i + 1, est = E[o[2]], st = o[3];
+    var art = document.createElement("article");
+    art.className = "op"; art.id = "op" + n;
+    art.innerHTML = '<div class="op-cab"><span class="op-n">' + n + '</span><h2>' + esc(o[0]) + (n === RECOMENDADA ? ' · <span style="color:var(--signal-text)">recomendada</span>' : '') + '</h2><p>' + esc(o[1]) + '</p>' +
+      '<span class="est">Secciones: <b>' + esc(est.tabs.map(function (t) { return t[0]; }).join(" · ")) + '</b></span></div>' +
+      '<div class="demo ' + st + '">' + CAB + '<div class="zona"></div></div>' +
+      '<div class="op-pie"><button type="button" class="elegir" id="elegir-' + n + '" aria-pressed="false">Elegir la ' + n + '</button><p class="resp" hidden>Respondeme en el chat: «la ' + n + '».</p></div>';
+    lista.appendChild(art);
+    var estado = { t: o[2] === "actual" ? 3 : 2, s: 0, vistos: {} };
+    estado.vistos[estado.t] = true;
+    var zona = art.querySelector(".zona");
+    function tabHtml(t, i) {
+      var sel = i === estado.t, cnt = t[2] ? '<span class="cnt">' + t[2] + '</span>' : "";
+      var pre = st === "e3" ? '<span class="num">§' + (i + 1) + '</span>' : st === "e7" ? '<span class="dot">' + (estado.vistos[i] && !sel ? "✓" : i + 1) + '</span>' : st === "e10" && IC[t[0]] ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[t[0]] + '</svg>' : "";
+      return '<button type="button" role="tab" class="t' + (estado.vistos[i] ? " visto" : "") + '" data-i="' + i + '" aria-selected="' + sel + '">' + pre + '<span>' + esc(t[0]) + '</span>' + cnt + '</button>';
+    }
+    function pintar() {
+      var T = est.tabs, cur = T[estado.t], subs = cur[1];
+      var tabs;
+      if (st === "e9") {
+        var grupos = [], g = null;
+        T.forEach(function (t, i) { if (!g || g.n !== t[3]) { g = { n: t[3], h: [] }; grupos.push(g); } g.h.push(tabHtml(t, i)); });
+        tabs = '<div class="tl" role="tablist">' + grupos.map(function (g) { return '<div class="grp"><span>' + esc(g.n) + '</span><div>' + g.h.join("") + '</div></div>'; }).join("") + '</div>';
+      } else tabs = '<div class="tl" role="tablist">' + T.map(tabHtml).join("") + '</div>';
+      var sub = subs.length ? '<div class="sl" role="tablist">' + subs.map(function (s, j) { return '<button type="button" role="tab" class="s" data-j="' + j + '" aria-selected="' + (j === estado.s) + '">' + esc(s) + '</button>'; }).join("") + '</div>' : "";
+      var subNombre = subs.length ? subs[estado.s] : "";
+      var miga = st === "e6" ? '<div class="miga">LLM-JEPA › <b>' + esc(cur[0]) + '</b>' + (subNombre ? ' › <i>' + esc(subNombre) + '</i>' : '') + '</div>' : "";
+      var cont = '<div class="cont"><div class="ruta">' + esc(cur[0]) + (subNombre ? " / " + esc(subNombre) : "") + '</div><h4>' + esc(subNombre || cur[0]) + '</h4><p>Acá va el contenido de esta sección (en español).</p></div>';
+      if (st === "e8") {
+        var idx = '<div class="tl" role="tablist">' + T.map(function (t, i) { return tabHtml(t, i) + (i === estado.t && subs.length ? sub : ""); }).join("") + '</div>';
+        zona.innerHTML = '<div class="grid8"><nav class="nav" aria-label="Secciones">' + idx + '</nav>' + cont + '</div>';
+      } else {
+        zona.innerHTML = '<nav class="nav" aria-label="Secciones">' + tabs + sub + miga + '</nav>' + cont;
+      }
+    }
+    zona.addEventListener("click", function (ev) {
+      var t = ev.target.closest && ev.target.closest(".t"), s = ev.target.closest && ev.target.closest(".s");
+      if (t) { estado.t = +t.getAttribute("data-i"); estado.s = 0; estado.vistos[estado.t] = true; pintar(); }
+      else if (s) { estado.s = +s.getAttribute("data-j"); pintar(); }
+    });
+    pintar();
+    cards.push(art);
+    art.querySelector(".elegir").addEventListener("click", function () { elegir(n); });
+  });
+  function elegir(n) {
+    guardar(String(n));
+    cards.forEach(function (c, i) {
+      var on = i + 1 === n;
+      c.classList.toggle("elegida", on);
+      c.querySelector(".resp").hidden = !on;
+      var b = c.querySelector(".elegir"); b.textContent = on ? "Elegida" : "Elegir la " + (i + 1); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+  var prev = +leer();
+  if (prev >= 1 && prev <= 10) elegir(prev);
+})();
+</script>

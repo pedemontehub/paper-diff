@@ -1,0 +1,570 @@
+{
+ "id": "resnet34",
+ "titulo": "ResNet-34",
+ "fuente": "He et al. (2015), Fig. 3 (der.), p. 4, y Tabla 1, p. 5: conv1 7×7, 64, /2; max pool 3×3, /2; conv2_x ×3 (64), conv3_x ×4 (128), conv4_x ×6 (256), conv5_x ×3 (512); average pool, fc de 1000, softmax. Bloque de dos capas con ReLU después de la suma: Fig. 2, p. 2. BN después de cada convolución y antes de la activación: §3.4, p. 4. Atajos punteados (cambian de dimensión): opción A, identidad con ceros, u opción B, proyección 1×1 con stride 2 (§3.3, p. 4). Acá se dibuja la A, la que usa ResNet-34 en la Fig. 3, la Tabla 2 y la Fig. 4: «we use identity mapping for all shortcuts and zero-padding for increasing dimensions (option A). So they have no extra parameter» (p. 5).",
+ "direccion": "abajo-arriba",
+ "fases": [
+  {
+   "id": "tallo",
+   "titulo": "Entrada y tallo"
+  },
+  {
+   "id": "etapas",
+   "titulo": "Cuatro etapas de bloques residuales"
+  },
+  {
+   "id": "dim",
+   "titulo": "Atajos que cambian de dimensión"
+  },
+  {
+   "id": "cabeza",
+   "titulo": "Clasificador"
+  }
+ ],
+ "grupos": [
+  {
+   "id": "conv2",
+   "titulo": "conv2\\_x · 56×56",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv2b",
+   "titulo": "Bloque residual",
+   "padre": "conv2",
+   "fase": "etapas",
+   "repite": "× 3"
+  },
+  {
+   "id": "conv3",
+   "titulo": "conv3\\_x · 28×28",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv3a",
+   "titulo": "Primer bloque: reduce",
+   "padre": "conv3",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv3b",
+   "titulo": "Bloque residual",
+   "padre": "conv3",
+   "fase": "etapas",
+   "repite": "× 3"
+  },
+  {
+   "id": "conv4",
+   "titulo": "conv4\\_x · 14×14",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv4a",
+   "titulo": "Primer bloque: reduce",
+   "padre": "conv4",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv4b",
+   "titulo": "Bloque residual",
+   "padre": "conv4",
+   "fase": "etapas",
+   "repite": "× 5"
+  },
+  {
+   "id": "conv5",
+   "titulo": "conv5\\_x · 7×7",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv5a",
+   "titulo": "Primer bloque: reduce",
+   "padre": "conv5",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv5b",
+   "titulo": "Bloque residual",
+   "padre": "conv5",
+   "fase": "etapas",
+   "repite": "× 2"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "img",
+   "tipo": "entrada",
+   "label": "imagen",
+   "forma": "224×224×3",
+   "fase": "tallo"
+  },
+  {
+   "id": "conv1",
+   "tipo": "conv",
+   "label": "7×7 conv, 64, /2",
+   "sub": "BN, ReLU",
+   "fase": "tallo"
+  },
+  {
+   "id": "pool",
+   "tipo": "pool",
+   "label": "3×3 max pool, /2",
+   "fase": "tallo"
+  },
+  {
+   "id": "conv2b_c1",
+   "tipo": "conv",
+   "label": "3×3 conv, 64",
+   "sub": "BN, ReLU",
+   "grupo": "conv2b"
+  },
+  {
+   "id": "conv2b_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 64",
+   "sub": "BN",
+   "grupo": "conv2b"
+  },
+  {
+   "id": "conv2b_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv2b",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv2b_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2b"
+  },
+  {
+   "id": "conv3a_c1",
+   "tipo": "conv",
+   "label": "3×3 conv, 128, /2",
+   "sub": "BN, ReLU",
+   "grupo": "conv3a"
+  },
+  {
+   "id": "conv3a_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 128",
+   "sub": "BN",
+   "grupo": "conv3a"
+  },
+  {
+   "id": "conv3a_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv3a",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv3a_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3a"
+  },
+  {
+   "id": "conv3a_p",
+   "tipo": "operacion",
+   "label": "identidad, /2",
+   "sub": "+ ceros hasta 128 canales",
+   "grupo": "conv3a",
+   "fase": "dim",
+   "nuevo": "magenta",
+   "nota": "Atajo punteado de la Fig. 3, opción A: identidad con stride 2 y canales nuevos en cero; no agrega parámetros, por eso la red sigue teniendo 34 capas con pesos (p. 5). La opción B (proyección W_s, conv 1×1 con stride 2, ec. 2) es la que usan ResNet-50/101/152; la Tabla 3 compara A, B y C."
+  },
+  {
+   "id": "conv3b_c1",
+   "tipo": "conv",
+   "label": "3×3 conv, 128",
+   "sub": "BN, ReLU",
+   "grupo": "conv3b"
+  },
+  {
+   "id": "conv3b_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 128",
+   "sub": "BN",
+   "grupo": "conv3b"
+  },
+  {
+   "id": "conv3b_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv3b",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv3b_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3b"
+  },
+  {
+   "id": "conv4a_c1",
+   "tipo": "conv",
+   "label": "3×3 conv, 256, /2",
+   "sub": "BN, ReLU",
+   "grupo": "conv4a"
+  },
+  {
+   "id": "conv4a_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 256",
+   "sub": "BN",
+   "grupo": "conv4a"
+  },
+  {
+   "id": "conv4a_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv4a",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv4a_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4a"
+  },
+  {
+   "id": "conv4a_p",
+   "tipo": "operacion",
+   "label": "identidad, /2",
+   "sub": "+ ceros hasta 256 canales",
+   "grupo": "conv4a",
+   "fase": "dim",
+   "nuevo": "magenta",
+   "nota": "Atajo punteado de la Fig. 3, opción A: identidad con stride 2 y canales nuevos en cero; no agrega parámetros, por eso la red sigue teniendo 34 capas con pesos (p. 5). La opción B (proyección W_s, conv 1×1 con stride 2, ec. 2) es la que usan ResNet-50/101/152; la Tabla 3 compara A, B y C."
+  },
+  {
+   "id": "conv4b_c1",
+   "tipo": "conv",
+   "label": "3×3 conv, 256",
+   "sub": "BN, ReLU",
+   "grupo": "conv4b"
+  },
+  {
+   "id": "conv4b_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 256",
+   "sub": "BN",
+   "grupo": "conv4b"
+  },
+  {
+   "id": "conv4b_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv4b",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv4b_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4b"
+  },
+  {
+   "id": "conv5a_c1",
+   "tipo": "conv",
+   "label": "3×3 conv, 512, /2",
+   "sub": "BN, ReLU",
+   "grupo": "conv5a"
+  },
+  {
+   "id": "conv5a_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 512",
+   "sub": "BN",
+   "grupo": "conv5a"
+  },
+  {
+   "id": "conv5a_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv5a",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv5a_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5a"
+  },
+  {
+   "id": "conv5a_p",
+   "tipo": "operacion",
+   "label": "identidad, /2",
+   "sub": "+ ceros hasta 512 canales",
+   "grupo": "conv5a",
+   "fase": "dim",
+   "nuevo": "magenta",
+   "nota": "Atajo punteado de la Fig. 3, opción A: identidad con stride 2 y canales nuevos en cero; no agrega parámetros, por eso la red sigue teniendo 34 capas con pesos (p. 5). La opción B (proyección W_s, conv 1×1 con stride 2, ec. 2) es la que usan ResNet-50/101/152; la Tabla 3 compara A, B y C."
+  },
+  {
+   "id": "conv5b_c1",
+   "tipo": "conv",
+   "label": "3×3 conv, 512",
+   "sub": "BN, ReLU",
+   "grupo": "conv5b"
+  },
+  {
+   "id": "conv5b_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 512",
+   "sub": "BN",
+   "grupo": "conv5b"
+  },
+  {
+   "id": "conv5b_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv5b",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv5b_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5b"
+  },
+  {
+   "id": "avg",
+   "tipo": "pool",
+   "label": "avg pool",
+   "sub": "global",
+   "fase": "cabeza"
+  },
+  {
+   "id": "fc",
+   "tipo": "lineal",
+   "label": "fc 1000",
+   "forma": "512 → 1000",
+   "fase": "cabeza"
+  },
+  {
+   "id": "sm",
+   "tipo": "activacion",
+   "label": "softmax",
+   "fase": "cabeza"
+  },
+  {
+   "id": "out",
+   "tipo": "salida",
+   "label": "1000 clases",
+   "fase": "cabeza"
+  }
+ ],
+ "aristas": [
+  {
+   "de": "img",
+   "a": "conv1"
+  },
+  {
+   "de": "conv1",
+   "a": "pool",
+   "forma": "112×112×64"
+  },
+  {
+   "de": "pool",
+   "a": "conv2b_c1",
+   "forma": "56×56×64"
+  },
+  {
+   "de": "conv2b_c1",
+   "a": "conv2b_c2"
+  },
+  {
+   "de": "conv2b_c2",
+   "a": "conv2b_s"
+  },
+  {
+   "de": "pool",
+   "a": "conv2b_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv2b_s",
+   "a": "conv2b_r"
+  },
+  {
+   "de": "conv2b_r",
+   "a": "conv3a_c1",
+   "forma": "56×56×64"
+  },
+  {
+   "de": "conv3a_c1",
+   "a": "conv3a_c2"
+  },
+  {
+   "de": "conv3a_c2",
+   "a": "conv3a_s"
+  },
+  {
+   "de": "conv2b_r",
+   "a": "conv3a_p",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv3a_p",
+   "a": "conv3a_s",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv3a_s",
+   "a": "conv3a_r"
+  },
+  {
+   "de": "conv3a_r",
+   "a": "conv3b_c1"
+  },
+  {
+   "de": "conv3b_c1",
+   "a": "conv3b_c2"
+  },
+  {
+   "de": "conv3b_c2",
+   "a": "conv3b_s"
+  },
+  {
+   "de": "conv3a_r",
+   "a": "conv3b_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv3b_s",
+   "a": "conv3b_r"
+  },
+  {
+   "de": "conv3b_r",
+   "a": "conv4a_c1",
+   "forma": "28×28×128"
+  },
+  {
+   "de": "conv4a_c1",
+   "a": "conv4a_c2"
+  },
+  {
+   "de": "conv4a_c2",
+   "a": "conv4a_s"
+  },
+  {
+   "de": "conv3b_r",
+   "a": "conv4a_p",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv4a_p",
+   "a": "conv4a_s",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv4a_s",
+   "a": "conv4a_r"
+  },
+  {
+   "de": "conv4a_r",
+   "a": "conv4b_c1"
+  },
+  {
+   "de": "conv4b_c1",
+   "a": "conv4b_c2"
+  },
+  {
+   "de": "conv4b_c2",
+   "a": "conv4b_s"
+  },
+  {
+   "de": "conv4a_r",
+   "a": "conv4b_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv4b_s",
+   "a": "conv4b_r"
+  },
+  {
+   "de": "conv4b_r",
+   "a": "conv5a_c1",
+   "forma": "14×14×256"
+  },
+  {
+   "de": "conv5a_c1",
+   "a": "conv5a_c2"
+  },
+  {
+   "de": "conv5a_c2",
+   "a": "conv5a_s"
+  },
+  {
+   "de": "conv4b_r",
+   "a": "conv5a_p",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv5a_p",
+   "a": "conv5a_s",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv5a_s",
+   "a": "conv5a_r"
+  },
+  {
+   "de": "conv5a_r",
+   "a": "conv5b_c1"
+  },
+  {
+   "de": "conv5b_c1",
+   "a": "conv5b_c2"
+  },
+  {
+   "de": "conv5b_c2",
+   "a": "conv5b_s"
+  },
+  {
+   "de": "conv5a_r",
+   "a": "conv5b_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv5b_s",
+   "a": "conv5b_r"
+  },
+  {
+   "de": "conv5b_r",
+   "a": "avg",
+   "forma": "7×7×512"
+  },
+  {
+   "de": "avg",
+   "a": "fc",
+   "forma": "1×1×512"
+  },
+  {
+   "de": "fc",
+   "a": "sm"
+  },
+  {
+   "de": "sm",
+   "a": "out"
+  }
+ ]
+}

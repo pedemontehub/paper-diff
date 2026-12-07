@@ -1,0 +1,87 @@
+{
+ "id": "rmsnorm",
+ "titulo": "RMSNorm",
+ "subtitulo": "la normalización de Llama 3.2 (1B)",
+ "tipo": "tuberia",
+ "pregunta": "¿Qué hacen RMSNorm 1, RMSNorm 2 y Final RMSNorm con el vector de cada token?",
+ "tuberia": {
+  "carriles": [
+   {
+    "nombre": "Por cada token",
+    "etapas": [
+     {
+      "id": "x",
+      "label": "x (dimensión 2,048)",
+      "color": "gris",
+      "nota": "el vector de un token"
+     },
+     {
+      "id": "cuad",
+      "label": "Cuadrado y promedio",
+      "color": "gris",
+      "nota": "promedio de los 2,048 valores al cuadrado"
+     },
+     {
+      "id": "rms",
+      "label": "Raíz cuadrada → RMS",
+      "color": "gris",
+      "nota": "le suma ε = 1e-5 para no dividir por cero"
+     },
+     {
+      "id": "div",
+      "label": "Dividir x por RMS",
+      "color": "azul",
+      "nota": "el vector queda con RMS ≈ 1"
+     },
+     {
+      "id": "g",
+      "label": "× ganancia g (aprendida)",
+      "color": "gris",
+      "nota": "2,048 pesos, uno por dimensión"
+     }
+    ]
+   }
+  ],
+  "conexiones": [
+   {
+    "de": "x",
+    "a": "div",
+    "label": "el mismo x"
+   }
+  ]
+ },
+ "ecuacion": {
+  "tex": "\\bar{a}_i = \\textcolor{azul}{\\frac{a_i}{\\mathrm{RMS}(\\mathbf{a})}}\\, g_i, \\qquad \\mathrm{RMS}(\\mathbf{a}) = \\sqrt{\\frac{1}{n}\\sum_{i=1}^{n} a_i^2 + \\epsilon}",
+  "ref": "Zhang y Sennrich (2019), arXiv 1910.07467, ec. (4), p. 3; el ε lo agrega el código"
+ },
+ "texto": [
+  "Divide x (a en la ecuación) por su RMS, la raíz del promedio de los cuadrados: el vector queda con RMS ≈ 1. Después multiplica por g, una ganancia aprendida.",
+  "La salida casi no cambia si x se multiplica por un número positivo; eso estabiliza el entrenamiento. Fijate: no resta la media (LayerNorm sí); rinde parecido y es más rápida.",
+  "En Llama 3.2 (1B): n = 2,048 valores, ε = 1e-5, y hay 33 RMSNorm con su propia g (cuenta: 16 bloques × 2 + 1 final)."
+ ],
+ "fuente": "Zhang y Sennrich (2019), Root Mean Square Layer Normalization, arXiv 1910.07467 (v1): ecuaciones (2) a (4), p. 3; invariancia a la escala, ecuaciones (6) y (7), p. 4; resumen, p. 1. Llama 3.2 (1B): emb_dim 2048 y n_layers 16 en LLAMA32_CONFIG; nn.RMSNorm con eps=1e-5 en norm1, norm2 y final_norm, cada una con su peso cargado aparte; en Raschka, LLMs-from-scratch, ch05/07_gpt_to_llama/standalone-llama32.ipynb. ε dentro de la raíz y «para no dividir por cero»: converting-gpt-to-llama2.ipynb, misma carpeta. 16 capas también en la LLM Architecture Gallery (models.yml, Llama 3.2 1B, layer_mix '16 GQA').",
+ "info": {
+  "entra": "El vector de cada token, de 2,048 valores: el que va por el camino residual antes de la atención (RMSNorm 1) o de la feed forward (RMSNorm 2), o el que sale del último bloque (Final RMSNorm).",
+  "sale": "El mismo vector reescalado: dividido por su RMS y multiplicado, valor por valor, por la ganancia g.",
+  "dims": "[T, 2048] → [T, 2048]; T = cantidad de tokens",
+  "parametros": "2,048 por RMSNorm",
+  "parametros_nota": "una ganancia g por dimensión; las 33 RMSNorm del modelo suman 67,584 (cuenta: 33 × 2,048)"
+ },
+ "cornell": [
+  [
+   "¿Qué calcula RMSNorm con el vector de un token?",
+   "Lo divide por su RMS, la raíz del promedio de los cuadrados, y multiplica cada valor por una ganancia aprendida g.",
+   "Zhang y Sennrich (2019), ec. (4), p. 3"
+  ],
+  [
+   "¿En qué se diferencia RMSNorm de LayerNorm?",
+   "LayerNorm resta la media y divide por la desviación estándar; RMSNorm no resta la media y divide por el RMS. Rinde parecido y tarda menos.",
+   "Zhang y Sennrich (2019), ec. (2) a (4), p. 3; resumen, p. 1"
+  ],
+  [
+   "¿Cuántas RMSNorm tiene Llama 3.2 (1B)?",
+   "33: RMSNorm 1 y RMSNorm 2 en cada uno de los 16 bloques, más la Final RMSNorm (cuenta: 16 × 2 + 1). Cada una tiene su g de 2,048 pesos.",
+   "Raschka, standalone-llama32.ipynb (LLAMA32_CONFIG, TransformerBlock, Llama3Model)"
+  ]
+ ]
+}

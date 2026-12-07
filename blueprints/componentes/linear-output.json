@@ -1,0 +1,111 @@
+{
+ "id": "linear-output",
+ "titulo": "Linear output layer",
+ "subtitulo": "Final RMSNorm, capa lineal y softmax de Llama 3.2 (1B)",
+ "tipo": "tuberia",
+ "pregunta": "¿Cómo pasa Llama del último vector oculto al próximo token?",
+ "tuberia": {
+  "carriles": [
+   {
+    "nombre": "Pasada hacia adelante",
+    "etapas": [
+     {
+      "id": "h",
+      "label": "Salida del bloque 16",
+      "color": "gris",
+      "col": 0,
+      "nota": "vector de 2,048; al generar, solo el de la última posición"
+     },
+     {
+      "id": "norm",
+      "label": "Final RMSNorm → h_2",
+      "color": "gris",
+      "col": 1,
+      "nota": "la misma operación que en los bloques, con su propia ganancia g"
+     },
+     {
+      "id": "lin",
+      "label": "Linear V: 2,048 → 128,256",
+      "color": "azul",
+      "col": 2,
+      "nota": "h_3: un logit por token del vocabulario; V = U (weight tying)"
+     },
+     {
+      "id": "sm",
+      "label": "softmax → probabilidades",
+      "color": "gris",
+      "col": 3,
+      "nota": "128,256 números positivos que suman 1"
+     },
+     {
+      "id": "next",
+      "label": "Próximo token",
+      "color": "gris",
+      "col": 4,
+      "nota": "el más probable (argmax), o uno sorteado según p"
+     }
+    ]
+   },
+   {
+    "nombre": "Solo al entrenar",
+    "etapas": [
+     {
+      "id": "real",
+      "label": "Token real siguiente",
+      "color": "gris",
+      "col": 3,
+      "nota": "o_t: el que de verdad seguía en el texto"
+     },
+     {
+      "id": "ce",
+      "label": "Pérdida L_t = −log p_t(o_t)",
+      "color": "gris",
+      "col": 4,
+      "nota": "entropía cruzada; se promedia sobre todas las posiciones"
+     }
+    ]
+   }
+  ],
+  "conexiones": [
+   {
+    "de": "sm",
+    "a": "ce",
+    "label": "p_t de cada token"
+   }
+  ]
+ },
+ "ecuacion": {
+  "tex": "h_3 = \\textcolor{azul}{V}\\, h_2, \\qquad p_t(o_t \\mid i_{1:t}) = \\frac{\\exp\\big(V_{o_t}^{\\top} h_2^{(t)}\\big)}{\\sum_{x=1}^{C} \\exp\\big(V_x^{\\top} h_2^{(t)}\\big)}, \\qquad L_t = -\\log p_t(o_t \\mid i_{1:t}), \\qquad U = \\textcolor{azul}{V}",
+  "ref": "Press y Wolf (2017), arXiv 1608.05859, §1, p. 1 y §3, pp. 2-3"
+ },
+ "texto": [
+  "La Final RMSNorm normaliza el vector del último bloque y da h_2. Multiplicar h_2 por V da h_3: un puntaje (logit) por token del vocabulario. Softmax los vuelve probabilidades.",
+  "Los bloques dan vectores, pero hay que elegir un token. Fijate: al entrenar, la pérdida −log p_t(o_t), la entropía cruzada, empuja hacia 1 la probabilidad del token real.",
+  "En Llama 3.2 (1B): V tiene 262,668,288 pesos (cuenta: 128,256 tokens × 2,048), pero no suma parámetros: es la misma matriz U del token embedding (weight tying)."
+ ],
+ "fuente": "Ecuación: Press y Wolf (2017), Using the Output Embedding to Improve Language Models, arXiv 1608.05859 (verificado con la API de arXiv; v3, «To appear in EACL 2017»): §1, p. 1 («A second matrix V then projects h2 to a vector h3 containing one score per vocabulary word: h3 = V h2», que se convierte en probabilidades «using the softmax function»; «enforcing U = V»); §3, p. 2 (L_t = −log p_t(o_t | i_{1:t}), con p_t como softmax de V_x^⊤ h_2^{(t)}; «The loss used during training is the cross entropy loss»); §3, p. 3 («In tied NNLMs, we set U = V = S»). En el paper, h_2 es la salida de la última capa LSTM; acá h_2 es la salida de la Final RMSNorm, porque en Llama3Model.forward out_head recibe final_norm(x). Vaswani et al. (2017), arXiv 1706.03762 (v7), §3.4, p. 5: «We also use the usual learned linear transformation and softmax function to convert the decoder output to predicted next-token probabilities», y comparten esa matriz con el embedding «similar to [30]», que es Press y Wolf. Cifras de Llama 3.2 (1B): Raschka, LLMs-from-scratch, ch05/07_gpt_to_llama/standalone-llama32.ipynb: LLAMA32_CONFIG (vocab_size 128_256, emb_dim 2048, n_layers 16); Llama3Model (final_norm = nn.RMSNorm(emb_dim, eps=1e-5); out_head = nn.Linear(emb_dim, vocab_size, bias=False)); load_weights_into_llama (sin lm_head.weight, out_head.weight = tok_emb.weight) con las salidas «Model uses weight tying.» y «Weight tying: True»; 262,668,288 = 1,498,482,688 − 1,235,814,400 (parámetros totales menos únicos, misma libreta); generate() (logits[:, -1, :]; argmax con temperature 0; si no, softmax y torch.multinomial). Esa carpeta está enlazada desde la entrada «Llama 3.2 1B» de models.yml (LLM Architecture Gallery), que da 16 capas («16 GQA»). Pérdida promediada sobre las posiciones: Raschka, LLMs-from-scratch, ch05/01_main-chapter-code/ch05.ipynb («negative average log-probability», «also called cross-entropy loss»; torch.nn.functional.cross_entropy).",
+ "info": {
+  "entra": "El estado oculto de la última capa, ya normalizado por la Final RMSNorm: un vector de 2,048 por token.",
+  "sale": "Los logits: un puntaje por cada token del vocabulario en cada posición; softmax los convierte en la probabilidad del próximo token.",
+  "dims": "[T, 2048] → [T, 128256]; T = cantidad de tokens",
+  "parametros": "0 propios",
+  "parametros_nota": "la matriz tiene 262,668,288 pesos (cuenta: 128,256 × 2,048), pero es la misma del token embedding (weight tying) y no lleva sesgo"
+ },
+ "cornell": [
+  [
+   "¿Qué hace la capa de salida de un LLM?",
+   "Multiplica el último vector oculto, ya normalizado (h_2), por una matriz V: da h_3, un logit por token del vocabulario, y softmax los convierte en probabilidades del próximo token.",
+   "Press y Wolf (2017), §1, p. 1"
+  ],
+  [
+   "¿Con qué pérdida se entrena esa salida?",
+   "Entropía cruzada: −log de la probabilidad del token que de verdad seguía en el texto, promediada sobre las posiciones.",
+   "Press y Wolf (2017), §3, p. 2; Raschka, ch05.ipynb"
+  ],
+  [
+   "¿Cómo es la capa de salida de Llama 3.2 (1B)?",
+   "Una RMSNorm final y una capa lineal de 2,048 a 128,256, sin sesgo, que comparte la matriz con el token embedding (weight tying).",
+   "Raschka, standalone-llama32.ipynb"
+  ]
+ ]
+}

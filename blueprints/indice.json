@@ -1,0 +1,17 @@
+{
+  "portal": "index.html",
+  "papers": [
+    {
+      "id": "huang2025llmjepa",
+      "url": "huang2025llmjepa.html"
+    },
+    {
+      "id": "bardes2024vjepa",
+      "url": "bardes2024vjepa.html"
+    },
+    {
+      "id": "debenedetti2025camel",
+      "url": "debenedetti2025camel.html"
+    }
+  ]
+}

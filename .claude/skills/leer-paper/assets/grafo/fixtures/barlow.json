@@ -1,0 +1,50 @@
+{
+  "id": "barlow",
+  "titulo": "Barlow Twins",
+  "fuente": "Zbontar et al. (2021), §2.1, Fig. 1 y ec. (1)–(2), p. 2: dos vistas Y^A, Y^B pasan por la misma red f_θ; C se calcula «between the outputs of the two identical networks along the batch dimension» (p. 2). Algoritmo 1, p. 3: normalizar a lo largo del lote, c = z_aᵀ z_b / N (D×D). §2.2, p. 3: ResNet-50 (2048) seguido de un proyector de tres capas lineales de 8192; λ = 5 · 10^{-3}.",
+  "direccion": "abajo-arriba",
+  "leyenda": {"azul": "lo nuevo de Barlow Twins: correlación cruzada y reducción de redundancia"},
+  "fases": [
+    {"id": "vistas", "titulo": "Dos vistas, una red"},
+    {"id": "corr", "titulo": "Correlación cruzada"},
+    {"id": "perdida", "titulo": "Pérdida"}
+  ],
+  "nodos": [
+    {"id": "X", "tipo": "entrada", "label": "X", "sub": "lote de N imágenes", "fase": "vistas"},
+    {"id": "ta", "tipo": "operacion", "label": "t ∼ 𝒯", "sub": "aumento al azar", "fase": "vistas"},
+    {"id": "tb", "tipo": "operacion", "label": "t′ ∼ 𝒯", "sub": "aumento al azar", "fase": "vistas"},
+    {"id": "fa", "tipo": "modulo", "label": "f_θ", "sub": "ResNet-50 + proyector", "pesos": "θ", "fase": "vistas", "nota": "Proyector: tres capas lineales de 8192; las dos primeras con BN y ReLU (§2.2, p. 3)."},
+    {"id": "fb", "tipo": "modulo", "label": "f_θ", "sub": "ResNet-50 + proyector", "pesos": "θ", "fase": "vistas"},
+    {"id": "za", "tipo": "tensor", "label": "Z^A", "forma": ["N", "D"], "fase": "vistas"},
+    {"id": "zb", "tipo": "tensor", "label": "Z^B", "forma": ["N", "D"], "fase": "vistas"},
+    {"id": "na", "tipo": "norm", "label": "centrar y escalar", "eje": "lote", "fase": "corr", "nota": "(z − media) / desvío, por dimensión, sobre las N muestras (Algoritmo 1)."},
+    {"id": "nb", "tipo": "norm", "label": "centrar y escalar", "eje": "lote", "fase": "corr"},
+    {"id": "cc", "tipo": "operacion", "label": "correlación cruzada", "sub": "C = (Z^A)^⊤ Z^B / N", "eje": "lote", "nuevo": "azul", "fase": "corr", "nota": "Ec. (2): cada C_ij se calcula sumando sobre las muestras b del lote."},
+    {"id": "C", "tipo": "tensor", "label": "C", "forma": ["D", "D"], "fase": "corr"},
+    {"id": "inv", "tipo": "perdida", "label": "Σ_i (1 − C_{ii})^2", "sub": "invarianza", "fase": "perdida"},
+    {"id": "lam", "tipo": "constante", "label": "λ = 5 · 10^{-3}", "fase": "perdida"},
+    {"id": "red", "tipo": "perdida", "label": "λ Σ_i Σ_{j≠i} C_{ij}^2", "sub": "reducción de redundancia", "nuevo": "azul", "fase": "perdida"},
+    {"id": "sum", "tipo": "elemento", "label": "+", "fase": "perdida"},
+    {"id": "L", "tipo": "perdida", "label": "\\mathcal{L}_{BT}", "sub": "ec. (1)", "fase": "perdida"}
+  ],
+  "aristas": [
+    {"de": "X", "a": "ta"},
+    {"de": "X", "a": "tb"},
+    {"de": "ta", "a": "fa", "nombre": "Y^A"},
+    {"de": "tb", "a": "fb", "nombre": "Y^B"},
+    {"de": "fa", "a": "za"},
+    {"de": "fb", "a": "zb"},
+    {"de": "za", "a": "na"},
+    {"de": "zb", "a": "nb"},
+    {"de": "na", "a": "cc"},
+    {"de": "nb", "a": "cc"},
+    {"de": "cc", "a": "C"},
+    {"de": "C", "a": "inv", "label": "diagonal"},
+    {"de": "C", "a": "red", "label": "fuera de la diagonal"},
+    {"de": "lam", "a": "red"},
+    {"de": "inv", "a": "sum"},
+    {"de": "red", "a": "sum"},
+    {"de": "sum", "a": "L"},
+    {"de": "fa", "a": "fb", "estilo": "pesos-compartidos", "nota": "Las dos ramas son la misma red f_θ («two identical networks», p. 2)."}
+  ]
+}

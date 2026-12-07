@@ -1,0 +1,29 @@
+{
+  "id": "maxout",
+  "titulo": "Unidad maxout",
+  "fuente": "Goodfellow et al. (2013), §3, p. 2: h_i(x) = max_{j ∈ [1, k]} z_ij, con z_ij = x^T W_{···ij} + b_ij, W ∈ ℝ^{d×m×k} y b ∈ ℝ^{m×k}. Una capa tiene m unidades y cada una toma el máximo de k piezas afines. Con dropout, la máscara se multiplica justo antes de los pesos y no se descartan entradas del max (§3, p. 2).",
+  "direccion": "abajo-arriba",
+  "fases": [
+    {"id": "piezas", "titulo": "k piezas afines"},
+    {"id": "max", "titulo": "Máximo"},
+    {"id": "dropout", "titulo": "Con dropout"}
+  ],
+  "grupos": [
+    {"id": "u", "titulo": "Unidad maxout i", "repite": {"n": "m", "modo": "paralelo"}, "fase": "piezas"}
+  ],
+  "nodos": [
+    {"id": "x", "tipo": "entrada", "label": "x ∈ ℝ^d", "fase": "piezas"},
+    {"id": "mu", "tipo": "muestreo", "label": "máscara μ", "sub": "dropout", "fase": "dropout"},
+    {"id": "dm", "tipo": "elemento", "label": "⊙", "fase": "dropout"},
+    {"id": "af", "tipo": "lineal", "label": "afín j", "sub": "W_{···ij}, b_{ij}", "copias": "k", "grupo": "u", "fase": "piezas", "nota": "Las k piezas son rebanadas de un solo tensor W ∈ ℝ^{d×m×k} (§3)."},
+    {"id": "max", "tipo": "elemento", "label": "max", "grupo": "u", "fase": "max", "nuevo": "azul", "nota": "Máximo sobre j de las k piezas. No hay otra no linealidad."},
+    {"id": "h", "tipo": "salida", "label": "h_i(x)", "fase": "max"}
+  ],
+  "aristas": [
+    {"de": "x", "a": "dm"},
+    {"de": "mu", "a": "dm"},
+    {"de": "dm", "a": "af"},
+    {"de": "af", "a": "max", "nombre": "z_{ij}", "label": "k valores"},
+    {"de": "max", "a": "h"}
+  ]
+}

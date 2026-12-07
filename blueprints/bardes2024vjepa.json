@@ -1,0 +1,1477 @@
+{
+ "id": "bardes2024vjepa",
+ "titulo": "V-JEPA",
+ "subtitulo": "x-encoder ViT-H/16 sobre clips de video",
+ "cita": {
+  "autores": "Adrien Bardes, Quentin Garrido, Jean Ponce, Xinlei Chen, Michael Rabbat, Yann LeCun, Mahmoud Assran y Nicolas Ballas",
+  "anio": 2024,
+  "venue": "arXiv (preprint, FAIR at Meta)",
+  "arxiv": "2404.08471",
+  "codigo": "https://github.com/facebookresearch/jepa",
+  "pesos": "no reportado en el paper",
+  "licencia": "no reportado en el paper",
+  "titulo_paper": "Revisiting Feature Prediction for Learning Visual Representations from Video",
+  "version": "v1",
+  "autores_lista": [
+   [
+    "Adrien Bardes",
+    [
+     1,
+     2,
+     3
+    ]
+   ],
+   [
+    "Quentin Garrido",
+    [
+     1,
+     4
+    ]
+   ],
+   [
+    "Jean Ponce",
+    [
+     3,
+     5,
+     6
+    ]
+   ],
+   [
+    "Xinlei Chen",
+    [
+     1
+    ]
+   ],
+   [
+    "Michael Rabbat",
+    [
+     1
+    ]
+   ],
+   [
+    "Yann LeCun",
+    [
+     1,
+     5,
+     6
+    ]
+   ],
+   [
+    "Mahmoud Assran",
+    [
+     1
+    ]
+   ],
+   [
+    "Nicolas Ballas",
+    [
+     1
+    ]
+   ]
+  ],
+  "afiliaciones": [
+   "FAIR at Meta",
+   "Inria",
+   "École normale supérieure, CNRS, PSL Research University",
+   "Univ. Gustave Eiffel, CNRS, LIGM",
+   "Courant Institute, New York University",
+   "Center for Data Science, New York University"
+  ]
+ },
+ "tipo": "objetivo",
+ "una_linea": "Preentrena un ViT de video solo prediciendo, en espacio de features, las regiones tapadas de un clip a partir de las visibles, sin píxeles, texto ni negativos; el encoder congelado sirve tanto para movimiento como para apariencia.",
+ "organizacion": {
+  "secciones": [
+   {
+    "n": "§1",
+    "titulo": "Introducción",
+    "paginas": "1–2",
+    "que": "La pregunta (¿alcanza la predicción de features como único objetivo para aprender de video?) y los tres hallazgos.",
+    "leer": "entera"
+   },
+   {
+    "n": "§2",
+    "titulo": "Trabajos relacionados",
+    "paginas": "2–3",
+    "que": "Slow features, features predictivas, avances en aprendizaje autosupervisado y features contra píxeles.",
+    "leer": "rápido"
+   },
+   {
+    "n": "§3",
+    "titulo": "Metodología: Video-JEPA",
+    "paginas": "3–5",
+    "que": "El objetivo con EMA y stop-gradient (ecuación 1), la máscara multi-block, el ViT y el predictor, y VideoMix2M.",
+    "leer": "entera"
+   },
+   {
+    "n": "§4",
+    "titulo": "Qué importa para aprender de video",
+    "paginas": "5–6",
+    "que": "Ablaciones: features contra píxeles, mezcla de datos, attentive probe y estrategia de máscara.",
+    "leer": "entera"
+   },
+   {
+    "n": "§5",
+    "titulo": "Comparación con trabajo previo",
+    "paginas": "7–9",
+    "que": "Contra métodos de píxeles con la misma arquitectura (Tabla 5), contra el estado del arte (Tabla 6) y con pocas etiquetas (Tabla 7).",
+    "leer": "entera"
+   },
+   {
+    "n": "§6",
+    "titulo": "Evaluar el predictor",
+    "paginas": "9–10",
+    "que": "Decodifica las predicciones con un modelo de difusión para ver qué información contienen; es cualitativo.",
+    "leer": "rápido"
+   },
+   {
+    "n": "§7",
+    "titulo": "Conclusión",
+    "paginas": "10",
+    "que": "Resumen de resultados; no hay sección de límites aparte.",
+    "leer": "rápido"
+   },
+   {
+    "n": "Ap. A",
+    "titulo": "Trabajo relacionado extendido",
+    "paginas": "15",
+    "que": "Aprendizaje débil y autosupervisado desde imágenes y video.",
+    "leer": "saltar"
+   },
+   {
+    "n": "Ap. B",
+    "titulo": "Descripción extendida de V-JEPA",
+    "paginas": "16–17",
+    "que": "Cómo el clip se vuelve tokens (Fig. 7) y la pérdida por token (ecuación 2).",
+    "leer": "entera"
+   },
+   {
+    "n": "Ap. C",
+    "titulo": "Detalles de preentrenamiento",
+    "paginas": "17–18",
+    "que": "Hiperparámetros (Tabla 8), schedules de lr, weight decay y EMA, y las dos máscaras.",
+    "leer": "rápido"
+   },
+   {
+    "n": "Ap. D",
+    "titulo": "Detalles de evaluación",
+    "paginas": "18–20",
+    "que": "El attentive probe (D.1), la detección en AVA (D.2) y el fine-tuning (D.3).",
+    "leer": "rápido"
+   },
+   {
+    "n": "Ap. E",
+    "titulo": "Resultados extra",
+    "paginas": "19–23",
+    "que": "Probe lineal contra atento, uno contra varios clips, fine-tuning, eficiencia de muestras y ablación de la máscara.",
+    "leer": "saltar"
+   }
+  ],
+  "lectura": "§1 → §3 → Apéndice B → §4 → §5 (Tablas 5, 6 y 7) → Apéndice D.1; el resto, solo si hace falta.",
+  "prerrequisitos": [
+   [
+    "JEPA",
+    "Arquitectura que aprende prediciendo la representación de una entrada y a partir de la de otra entrada x, con un predictor condicionado en una variable z que describe la transformación entre ambas (p. 3)."
+   ],
+   [
+    "Masked modeling",
+    "Se tapan regiones de la entrada y el modelo las infiere a partir del resto. Acá lo tapado se predice en espacio de features, no de píxeles (p. 4)."
+   ],
+   [
+    "EMA y stop-gradient",
+    "El target sale de una copia del encoder cuyos pesos son un promedio móvil exponencial de los del encoder (se inicializa igual que él) y que no recibe gradientes; es la estrategia contra el colapso que viene de BYOL (p. 3; p. 18)."
+   ],
+   [
+    "ViT y tubelets",
+    "Un ViT procesa una secuencia de tokens. En video, cada token es un bloque de 16 × 16 píxeles que abarca 2 frames consecutivos (p. 4)."
+   ],
+   [
+    "Evaluación congelada",
+    "Los pesos del encoder no se tocan: solo se entrena encima un attentive probe (cross-attention con una query aprendible, un MLP de dos capas, LayerNorm y un clasificador lineal) (p. 6; p. 18)."
+   ]
+  ],
+  "estado": "cifras verificadas contra arXiv 2404.08471 v1 (PDF fechado April 15, 2024) el 2026-11-30, y revisadas de nuevo por un verificador independiente el mismo día (ecuaciones y notación mirando el PDF renderizado); arquitectura de ViT-Huge contra arXiv 2010.11929 (ICLR 2021), Tabla 1, p. 5."
+ },
+ "abstract": {
+  "problema": "¿Qué tan eficaz es la predicción de features como objetivo único para aprender representaciones visuales de video sin supervisión, con las herramientas actuales? (p. 1)",
+  "propuesta": "V-JEPA: modelos de visión entrenados solo con un objetivo de predicción de features, sin encoders de imagen preentrenados, texto, ejemplos negativos, reconstrucción ni otra supervisión (p. 1).",
+  "resultado": "Con el backbone congelado rinde bien en tareas de movimiento y de apariencia. Su modelo más grande, entrenado solo con video, llega a 81.9% en Kinetics-400, 72.2% en Something-Something-v2 y 77.9% en ImageNet1K (p. 1).",
+  "afirmaciones": [
+   [
+    "Predecir features supera a predecir píxeles con evaluación congelada (attentive probing) y compite con ellos en fine-tuning, con schedules de entrenamiento más cortos.",
+    "§1, p. 2; Tablas 5 y 6"
+   ],
+   [
+    "En SSv2, que exige entender el movimiento fino, es el mejor de los métodos considerados (+6% accuracy).",
+    "§1, p. 2"
+   ],
+   [
+    "Es más eficiente en etiquetas: al reducir los ejemplos etiquetados, la brecha con los modelos de reconstrucción de píxeles crece.",
+    "§1, p. 2; Tabla 7, p. 9"
+   ],
+   [
+    "Logra ese desempeño con un «roughly 2× speedup» en tiempo de preentrenamiento frente a los grandes modelos de predicción de píxeles.",
+    "§5.2, p. 8; Fig. 5"
+   ]
+  ]
+ },
+ "papers": [
+  {
+   "cita": "JEPA (LeCun, 2022)",
+   "que": "propuesta de arquitecturas predictivas de embeddings conjuntos: encoder más predictor condicionado en z",
+   "rol": "base del método",
+   "donde": "§1, p. 1; §3, p. 3"
+  },
+  {
+   "cita": "I-JEPA (Assran et al., 2023)",
+   "que": "JEPA para imágenes; V-JEPA toma su pérdida y la cambia a regresión ℓ1 (también aparece como baseline en la Tabla 6)",
+   "rol": "base del método",
+   "donde": "§3.1, p. 3; Tabla 6, p. 7",
+   "url": "https://arxiv.org/abs/2301.08243"
+  },
+  {
+   "cita": "data2vec (Baevski et al., 2022b)",
+   "que": "predicción de representaciones contextualizadas; de ahí sale aplicar la máscara a la salida del y-encoder",
+   "rol": "base del método",
+   "donde": "§3.3, p. 4",
+   "url": "https://arxiv.org/abs/2202.03555"
+  },
+  {
+   "cita": "BYOL (Grill et al., 2020)",
+   "que": "EMA, stop-gradient y predictor contra el colapso; V-JEPA adapta su análisis teórico a ℓ1",
+   "rol": "base del método",
+   "donde": "§2, p. 2; §3.1, p. 3",
+   "url": "https://arxiv.org/abs/2006.07733"
+  },
+  {
+   "cita": "MAE (He et al., 2021)",
+   "que": "autoencoder enmascarado de imágenes; inspira los mask tokens con posición del predictor y el baseline de píxeles normalizados",
+   "rol": "base del método",
+   "donde": "§3.3, p. 4; §4.1, p. 5",
+   "url": "https://arxiv.org/abs/2111.06377"
+  },
+  {
+   "cita": "Context autoencoder (Chen et al., 2022)",
+   "que": "autoencoder enmascarado; el paper lo cita por el pooling aprendible con cross-attention («query-based feature pooling»), la idea detrás del attentive probe",
+   "rol": "base del método",
+   "donde": "§1, p. 1; §2, p. 2",
+   "url": "https://arxiv.org/abs/2202.03026"
+  },
+  {
+   "cita": "ViT (Dosovitskiy et al., 2020)",
+   "que": "Vision Transformer estándar, usado como x-encoder y y-encoder",
+   "rol": "modelo usado",
+   "donde": "§3.3, p. 4; Ap. C, p. 17",
+   "url": "https://arxiv.org/abs/2010.11929"
+  },
+  {
+   "cita": "ViViT (Arnab et al., 2021)",
+   "que": "ViT para video, citado junto a ViT como backbone",
+   "rol": "contexto",
+   "donde": "§3.3, p. 4"
+  },
+  {
+   "cita": "VideoMAE (Tong et al., 2022)",
+   "que": "autoencoder enmascarado de video que reconstruye píxeles; motiva tapar bloques que cubren todo el eje temporal",
+   "rol": "comparación",
+   "donde": "§3.2, p. 4; Tablas 5–7, pp. 7–9"
+  },
+  {
+   "cita": "VideoMAEv2 (Wang et al., 2023a)",
+   "que": "VideoMAE en ViT-g/14, «containing over 1B parameters» (p. 8)",
+   "rol": "comparación",
+   "donde": "§5.2, p. 8; Tablas 6 y 7, pp. 7–9; Tabla 15, p. 22"
+  },
+  {
+   "cita": "OmniMAE (Girdhar et al., 2023)",
+   "que": "autoencoder enmascarado entrenado con imágenes y video a la vez",
+   "rol": "comparación",
+   "donde": "Tablas 5 y 6, p. 7"
+  },
+  {
+   "cita": "Hiera (Ryali et al., 2023)",
+   "que": "transformer jerárquico entrenado como autoencoder en video",
+   "rol": "comparación",
+   "donde": "Tablas 5 y 6, p. 7; Fig. 4, p. 8"
+  },
+  {
+   "cita": "MVD (Wang et al., 2023b)",
+   "que": "modelo de video que entrena con encoders maestros previos y usa ImageNet1K",
+   "rol": "comparación",
+   "donde": "Tablas 6 y 7, pp. 7–9; Ap. E.2, p. 21"
+  },
+  {
+   "cita": "DINOv2 (Oquab et al., 2023)",
+   "que": "modelo autosupervisado de imágenes (ViT-g/14)",
+   "rol": "comparación",
+   "donde": "Tabla 6, p. 7; Tabla 13, p. 21"
+  },
+  {
+   "cita": "OpenCLIP (Cherti et al., 2023)",
+   "que": "modelo contrastivo imagen-texto (ViT-G/14)",
+   "rol": "comparación",
+   "donde": "Tabla 6, p. 7; Tabla 13, p. 21"
+  },
+  {
+   "cita": "VideoGLUE (Yuan et al., 2023)",
+   "que": "benchmark del que toman las tareas de video (K400, SSv2, AVA)",
+   "rol": "origen de datos",
+   "donde": "§3.4, p. 5"
+  },
+  {
+   "cita": "HowTo100M (Miech et al., 2019); Kinetics (Kay et al., 2017); Something-Something (Goyal et al., 2017)",
+   "que": "las fuentes de video que forman VideoMix2M",
+   "rol": "origen de datos",
+   "donde": "§3.4, p. 4"
+  },
+  {
+   "cita": "Feichtenhofer et al. (2021)",
+   "que": "protocolo de evaluación en AVA, con regiones de un Faster-RCNN preentrenado",
+   "rol": "contexto",
+   "donde": "Ap. D.2, p. 19"
+  }
+ ],
+ "datasets": [
+  {
+   "nombre": "VideoMix2M",
+   "que": "unión de HowTo100M, Kinetics-400/600/700 y SSv2, sin solapamiento con la validación de Kinetics y SSv2",
+   "rol": "preentrenamiento",
+   "tamano": "approximately 2 million videos",
+   "donde": "§3.4, p. 4; Tabla 2, p. 5"
+  },
+  {
+   "nombre": "Kinetics-400/600/700 (K710)",
+   "que": "videos de acciones",
+   "rol": "parte de VideoMix2M; ablación de datos",
+   "tamano": "700K (#Samples, Tabla 2)",
+   "donde": "§3.4, p. 4; Tabla 2, p. 5"
+  },
+  {
+   "nombre": "HowTo100M (HT)",
+   "que": "videos de HowTo100M",
+   "rol": "parte de VideoMix2M",
+   "tamano": "no reportado",
+   "donde": "§3.4, p. 4"
+  },
+  {
+   "nombre": "Kinetics-400 (K400)",
+   "que": "clasificación de acciones; muchas clases se infieren por la presencia de objetos",
+   "rol": "evaluación (apariencia)",
+   "tamano": "no reportado",
+   "donde": "§3.4, p. 5; Tablas 1–7"
+  },
+  {
+   "nombre": "Something-Something-v2 (SSv2)",
+   "que": "clasificación de movimiento; las clases no dependen de la apariencia de los objetos",
+   "rol": "evaluación (movimiento); también parte de VideoMix2M",
+   "tamano": "no reportado",
+   "donde": "§3.4, pp. 4–5; Tablas 1–7"
+  },
+  {
+   "nombre": "AVA",
+   "que": "localización espacio-temporal de acciones humanas",
+   "rol": "evaluación (detección)",
+   "tamano": "211k training and 57k validation video segments",
+   "donde": "Ap. D.2, p. 19"
+  },
+  {
+   "nombre": "ImageNet-1K (IN1K)",
+   "que": "reconocimiento de objetos en imágenes",
+   "rol": "evaluación (imagen)",
+   "tamano": "no reportado",
+   "donde": "§3.4, p. 5; Tablas 1, 2, 4, 5 y 6"
+  },
+  {
+   "nombre": "Places205",
+   "que": "clasificación de escenas",
+   "rol": "evaluación (imagen)",
+   "tamano": "no reportado",
+   "donde": "§3.4, p. 5; Tablas 5–6"
+  },
+  {
+   "nombre": "iNaturalist 2021 (iNat21)",
+   "que": "reconocimiento de grano fino",
+   "rol": "evaluación (imagen)",
+   "tamano": "no reportado",
+   "donde": "§3.4, p. 5; Tablas 5–6"
+  }
+ ],
+ "benchmarks": [
+  {
+   "nombre": "K400 y SSv2 congelados",
+   "metrica": "top-1 accuracy con attentive probe, varias vistas: K400 (16×8×3), SSv2 (16×2×3); 3 vistas espaciales promediadas en test (p. 19)",
+   "que": "acciones por apariencia (K400) y comprensión temporal (SSv2) con el encoder sin tocar",
+   "donde": "Tablas 5–6, p. 7; Ap. D.1, pp. 18–19; Tabla 9, p. 18"
+  },
+  {
+   "nombre": "Ablaciones K400 / SSv2 / IN1K",
+   "metrica": "top-1 accuracy con attentive probe y una sola vista central (16×1×1)",
+   "que": "efecto de target, datos, pooling y máscara",
+   "donde": "Tablas 1–4, pp. 5–6"
+  },
+  {
+   "nombre": "AVA",
+   "metrica": "mAP sobre las 60 clases más comunes, con clasificador lineal sobre features congeladas",
+   "que": "localización de acciones",
+   "donde": "Ap. D.2, p. 19; Tablas 5–6, p. 7"
+  },
+  {
+   "nombre": "IN1K, Places205 e iNat21 congelados",
+   "metrica": "accuracy con attentive probe; la imagen se duplica en un clip de 16 frames",
+   "que": "tareas de imagen estática",
+   "donde": "Tablas 5–6, p. 7; Ap. D.1, p. 19"
+  },
+  {
+   "nombre": "Fine-tuning K400 / SSv2",
+   "metrica": "accuracy con fine-tuning end-to-end y fusión de vistas (16×5×3 y 16×2×3)",
+   "que": "desempeño adaptando todos los pesos",
+   "donde": "Tabla 5, p. 7; Tabla 15, p. 22; Ap. D.3, p. 19"
+  },
+  {
+   "nombre": "Low-shot K400 / SSv2",
+   "metrica": "media ± desvío de top-1 sobre 3 particiones, con 5%, 10% y 50% de las etiquetas",
+   "que": "eficiencia en etiquetas del encoder congelado",
+   "donde": "§5.3 y Tabla 7, p. 9"
+  },
+  {
+   "nombre": "Ablación de máscara (K400)",
+   "metrica": "accuracy de un probe lineal sobre un ViT-B/16 preentrenado en K400",
+   "que": "efecto de número de máscaras, bloques y ratio de enmascarado",
+   "donde": "Ap. E.4, p. 21; Fig. 8, p. 23"
+  }
+ ],
+ "modelo": {
+  "nombre": "ViT-H/16 (x-encoder)",
+  "galeria": null,
+  "n": 32,
+  "n_ref": "ViT-Huge: 32 capas (Dosovitskiy et al., 2021, Tabla 1, p. 5); V-JEPA solo dice «standard ViT networks» (p. 4)",
+  "subcapas": [
+   {
+    "norm": "LayerNorm",
+    "op": "Multi-head self-attention",
+    "clase": "atencion"
+   },
+   {
+    "norm": "LayerNorm",
+    "op": "MLP",
+    "clase": "ffn"
+   }
+  ],
+  "abajo": [
+   "Tubelet 3D Conv 2 × 16 × 16",
+   "+ 3D sin-cos pos. embedding"
+  ],
+  "arriba": [
+   "Salida [N×d]"
+  ],
+  "cifras": [
+   {
+    "donde": "embedding",
+    "texto": "Dimensión de embedding:",
+    "valor": "1280",
+    "ref": "ViT-Huge, Dosovitskiy et al. (2021), Tabla 1, p. 5"
+   },
+   {
+    "donde": "embedding",
+    "texto": "Tubelet de",
+    "valor": "2 × 16 × 16",
+    "ref": "Apéndice B, p. 16; Tabla 8, p. 17"
+   },
+   {
+    "donde": "atencion",
+    "texto": "Cabezas de atención:",
+    "valor": "16",
+    "ref": "ViT-Huge, Dosovitskiy et al. (2021), Tabla 1, p. 5"
+   },
+   {
+    "donde": "ffn",
+    "texto": "Tamaño del MLP:",
+    "valor": "5120",
+    "ref": "ViT-Huge, Dosovitskiy et al. (2021), Tabla 1, p. 5"
+   },
+   {
+    "donde": "salida",
+    "texto": "Parámetros:",
+    "valor": "630M",
+    "ref": "Tabla 6, p. 7"
+   }
+  ],
+  "ref": "Bloque ViT estándar (p. 4; Ap. C, p. 17): LayerNorm antes de cada bloque, self-attention multi-cabeza y MLP de dos capas con GELU, con residuales (Dosovitskiy et al., 2021, §3.1, pp. 3–4). Sin token [cls] (p. 17). LayerNorm final: no reportado."
+ },
+ "piezas": [
+  {
+   "id": "pred",
+   "label": "Predictor P_{φ}",
+   "color": "azul",
+   "desde": "final",
+   "enganche": "12 bloques · dim 384"
+  },
+  {
+   "id": "tgt",
+   "label": "y-encoder Ē_{θ}",
+   "color": "magenta",
+   "desde": "entrada",
+   "enganche": "EMA + stop-grad"
+  }
+ ],
+ "perdidas": [
+  {
+   "entre": [
+    "pred",
+    "tgt"
+   ],
+   "op": "L1",
+   "label": "‖ŝ − sg(s)‖_1",
+   "sub": "M tokens tapados"
+  }
+ ],
+ "ecuacion": {
+  "tex": "\\mathrm{minimize}_{\\theta,\\phi}\\quad \\big\\|\\, \\textcolor{azul}{P_{\\phi}\\big(E_{\\theta}(x),\\, \\Delta_y\\big)} - \\textcolor{magenta}{\\mathrm{sg}\\big(\\overline{E}_{\\theta}(y)\\big)} \\,\\big\\|_1",
+  "ref": "ecuación (1), p. 3; por token: ecuación (2), p. 16"
+ },
+ "entradas": [
+  {
+   "nombre": "Clip de video",
+   "sub": "Apéndice B, p. 16",
+   "partes": [
+    {
+     "t": "16 frames, stride temporal 4",
+     "color": "gris"
+    },
+    {
+     "t": "224 × 224 × 3",
+     "color": "gris"
+    },
+    {
+     "t": "L = 1568 tokens (8 × 14 × 14)",
+     "color": "gris"
+    }
+   ]
+  },
+  {
+   "nombre": "Máscara",
+   "sub": "∼90% tapado (p. 4)",
+   "partes": [
+    {
+     "t": "tokens visibles x (N = L − M)",
+     "color": "azul",
+     "marca": "→ x-encoder"
+    },
+    {
+     "t": "‖"
+    },
+    {
+     "t": "región y (M tokens): bloques que cruzan los 16 frames",
+     "color": "magenta",
+     "marca": "a predecir; target del y-encoder"
+    }
+   ]
+  }
+ ],
+ "notas": [
+  {
+   "titulo": "Se evalúa el target encoder",
+   "texto": "Con el backbone congelado se usa Ē_{θ}, la copia EMA (p. 18).",
+   "apunta": "final"
+  },
+  {
+   "titulo": "Máscara en la entrada",
+   "texto": "El x-encoder solo ve los tokens visibles; el y-encoder ve el clip entero y la máscara se aplica a su salida (p. 4; p. 16).",
+   "apunta": "entrada"
+  }
+ ],
+ "fases": {
+  "base": "El modelo base es un ViT-H/16 estándar: 32 bloques con LayerNorm, self-attention multi-cabeza y MLP, sin token [cls]. Para video, una 3D Conv parte el clip en tubelets de 2 × 16 × 16 (dos frames por 16 × 16 píxeles) y cada tubelet es un token. Ojo: profundidad, ancho y cabezas salen del paper de ViT, porque V-JEPA no los da.",
+  "entradas": "Entra un clip de 16 frames a 224 × 224, que se convierte en 1568 tokens. Una máscara multi-block tapa bloques espaciales grandes repetidos en todo el clip, ∼90% en promedio. El x-encoder ve solo lo visible (azul) y el modelo tiene que predecir la región tapada (magenta).",
+  "nuevo": "El paper agrega dos piezas alrededor del ViT. Un predictor angosto (12 bloques, dimensión 384) recibe la salida del x-encoder más mask tokens con la posición 3D de lo tapado, y devuelve un vector por token tapado. El y-encoder es una copia EMA del x-encoder, con stop-gradient, que procesa el clip entero y da los targets.",
+  "perdida": "La pérdida es la distancia ℓ1 entre la predicción y el target del y-encoder, promediada sobre los tokens tapados. Sin stop-gradient ni EMA habría una solución trivial: un encoder que devuelve siempre lo mismo. Fijate que en ningún momento se reconstruyen píxeles.",
+  "resultado": "Se mide con el backbone congelado y un attentive probe entrenado encima. En SSv2, la tarea que más exige entender movimiento, el ViT-H/16 de V-JEPA llega a 71.4% contra 66.2% de VideoMAE ViT-H/16, que predice píxeles (Tabla 6, p. 7)."
+ },
+ "zooms": [
+  {
+   "id": "hiper",
+   "titulo": "Hiperparámetros",
+   "tipo": "tabla",
+   "pregunta": "¿Con qué configuración se preentrena el ViT-H/16 a 224?",
+   "filas": [
+    [
+     "datos",
+     "VideoMix2M (approximately 2 million videos)",
+     "Tabla 8, p. 17; §3.4, p. 4"
+    ],
+    [
+     "resolución",
+     "224",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "frames por clip / stride temporal",
+     "16 / 4",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "flip horizontal",
+     "true",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "random resize: escala / aspect ratio",
+     "(0.3, 1.0) / (0.75, 1.35)",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "aspect ratio de los bloques de máscara",
+     "(0.75, 1.5)",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "máscara short-range: bloques / escala espacial",
+     "8 / 0.15",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "máscara long-range: bloques / escala espacial",
+     "2 / 0.7",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "batch size",
+     "3072",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "iteraciones totales / de warmup",
+     "90000 / 12000",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "optimizador",
+     "AdamW",
+     "Ap. C, p. 17"
+    ],
+    [
+     "lr pico",
+     "6.25×10^{−4}",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "lr inicial / final",
+     "2×10^{−4} / 1×10^{−6}",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "weight decay inicial / final",
+     "0.04 / 0.4",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "momentum EMA inicial / final",
+     "0.998 / 1.0",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "factor de escala de los schedules",
+     "1.25 (calculados para 112,500 iteraciones)",
+     "Tabla 8, p. 17; Ap. C, p. 18"
+    ],
+    [
+     "patch / tubelet",
+     "16 / 2",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "predictor: profundidad / dimensión",
+     "12 / 384",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "predictor: cabezas",
+     "las mismas que el backbone",
+     "Ap. C, p. 17"
+    ],
+    [
+     "dtype / acelerador",
+     "bfloat16 / A100 80G",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "muestras vistas en preentrenamiento",
+     "270M",
+     "Tabla 15, p. 22"
+    ],
+    [
+     "máscaras por clip",
+     "2 (short-range y long-range); el y-encoder corre una sola vez",
+     "Ap. B, p. 17"
+    ],
+    [
+     "schedule del lr",
+     "warmup lineal y después coseno",
+     "Ap. C, p. 17"
+    ],
+    [
+     "schedules de weight decay y momentum EMA",
+     "lineales",
+     "Ap. C, p. 18"
+    ],
+    [
+     "y-encoder al inicio",
+     "mismos pesos que el x-encoder",
+     "Ap. C, p. 18"
+    ],
+    [
+     "token [cls]",
+     "no se usa",
+     "Ap. C, p. 17"
+    ],
+    [
+     "parámetros del encoder",
+     "630M",
+     "Tabla 6, p. 7"
+    ],
+    [
+     "ViT-H/16 a 384: resolución / batch",
+     "384 / 2400",
+     "Tabla 8, p. 17"
+    ],
+    [
+     "número de GPUs / horas totales",
+     "no reportado",
+     "—"
+    ]
+   ],
+   "texto": [
+    "Es la columna del ViT-H/16 a 224; las otras dos columnas de la Tabla 8 (ViT-L/16 y ViT-H/16 a 384) solo cambian resolución y batch (Tabla 8, p. 17).",
+    "El lr sube linealmente de 2 × 10^{−4} a 6.25 × 10^{−4} en las primeras 12,000 iteraciones y después baja con un coseno (p. 17).",
+    "Los schedules se calculan para un 25% más de pasos que los que se entrenan; truncarlos mejoró el desempeño (p. 18)."
+   ],
+   "fuente": "Bardes et al. (2024), arXiv 2404.08471 v1, Tabla 8 y Apéndice C"
+  },
+  {
+   "id": "hiper-probe",
+   "titulo": "Hiperparámetros del probe",
+   "tipo": "tabla",
+   "pregunta": "¿Con qué configuración se entrena el attentive probe que da los números congelados?",
+   "filas": [
+    [
+     "encoder evaluado",
+     "target encoder Ē_{θ}, congelado",
+     "Ap. D.1, p. 18"
+    ],
+    [
+     "probe",
+     "cross-attention con 12 cabezas de dimensión 12",
+     "Ap. D.1, p. 18"
+    ],
+    [
+     "clips por video: K400 / SSv2",
+     "8 / 1 en la Tabla 9; 8 / 2 en el texto",
+     "Tabla 9, p. 18; p. 18; p. 19"
+    ],
+    [
+     "frames por clip / stride temporal (video)",
+     "16 / 4",
+     "Tabla 9, p. 18"
+    ],
+    [
+     "horizontal flip",
+     "true",
+     "Tabla 9, p. 18"
+    ],
+    [
+     "random resize: escala / aspect ratio",
+     "(0.08, 1.0) / (0.75, 1.33)",
+     "Tabla 9, p. 18"
+    ],
+    [
+     "AutoAugment: video / imágenes",
+     "false / true",
+     "Tabla 9, p. 18"
+    ],
+    [
+     "batch size: video / imágenes",
+     "256 / 1024",
+     "Tabla 9, p. 18"
+    ],
+    [
+     "épocas",
+     "20",
+     "Tabla 9, p. 18"
+    ],
+    [
+     "optimizador",
+     "AdamW, coseno sin warmup",
+     "Ap. D.1, p. 18"
+    ],
+    [
+     "lr / lr final",
+     "1e-3 / 0",
+     "Tabla 9, p. 18"
+    ],
+    [
+     "weight decay",
+     "0.01",
+     "Tabla 9, p. 18"
+    ],
+    [
+     "vistas en test",
+     "3 vistas espaciales promediadas",
+     "Ap. D.1, p. 19"
+    ]
+   ],
+   "texto": [
+    "Las columnas de imagen (IN1K, Places205, iNat21) no tienen clips ni frames («N.A.», Tabla 9); para evaluar, la imagen se duplica en un clip de 16 frames (p. 19)."
+   ],
+   "fuente": "Bardes et al. (2024), arXiv 2404.08471 v1, Tabla 9 y Apéndice D.1, pp. 18–19"
+  },
+  {
+   "id": "multiblock",
+   "titulo": "Máscara multi-block 3D",
+   "tipo": "tuberia",
+   "de": "región y",
+   "pregunta": "¿Qué se tapa en cada clip y por qué hay dos máscaras?",
+   "tuberia": {
+    "carriles": [
+     {
+      "nombre": "Máscara short-range",
+      "etapas": [
+       {
+        "id": "s1",
+        "label": "8 bloques al azar",
+        "color": "magenta",
+        "nota": "escala espacial 0.15"
+       },
+       {
+        "id": "s2",
+        "label": "aspect ratio en (0.75, 1.5)",
+        "color": "gris"
+       },
+       {
+        "id": "s3",
+        "label": "unión de los bloques",
+        "color": "gris"
+       },
+       {
+        "id": "s4",
+        "label": "repetida en los 16 frames",
+        "color": "magenta"
+       }
+      ]
+     },
+     {
+      "nombre": "Máscara long-range",
+      "etapas": [
+       {
+        "id": "l1",
+        "label": "2 bloques al azar",
+        "color": "magenta",
+        "nota": "escala espacial 0.7"
+       },
+       {
+        "id": "l2",
+        "label": "aspect ratio en (0.75, 1.5)",
+        "color": "gris"
+       },
+       {
+        "id": "l3",
+        "label": "unión de los bloques",
+        "color": "gris"
+       },
+       {
+        "id": "l4",
+        "label": "repetida en los 16 frames",
+        "color": "magenta"
+       }
+      ]
+     },
+     {
+      "nombre": "Por clip",
+      "etapas": [
+       {
+        "id": "x",
+        "label": "x = complemento de la máscara",
+        "color": "azul",
+        "nota": "x-encoder y predictor corren una vez por máscara"
+       },
+       {
+        "id": "y",
+        "label": "y-encoder una sola vez",
+        "color": "magenta",
+        "nota": "sus targets sirven para las 2 máscaras"
+       },
+       {
+        "id": "r",
+        "label": "∼90% tapado en promedio",
+        "color": "gris"
+       }
+      ]
+     }
+    ]
+   },
+   "texto": [
+    "Tapar un bloque continuo grande que cubre todo el eje temporal limita la fuga de información por la redundancia espacial y temporal del video, y hace la tarea más difícil (p. 4).",
+    "Ablación con ViT-L/16 preentrenado en K710 y SSv2 (Tabla 4, p. 6), K400 / SSv2 / IN1K: multi-block 72.9 / 67.4 / 72.8; causal multi-block[12] 71.9 / 63.6 / 72.2; random-tube[0.9] 51.5 / 46.4 / 55.6.",
+    "Dos máscaras por clip, con bloques de distinto tamaño, rinden mejor que una sola (Ap. E.4, p. 22; Fig. 8a, p. 23)."
+   ],
+   "fuente": "§3.2, p. 4; Tabla 8, p. 17; Ap. C, pp. 17–18; Ap. E.4, pp. 21–23"
+  },
+  {
+   "id": "tubelet",
+   "titulo": "Tubelet embedding",
+   "tipo": "tuberia",
+   "de": "Tubelet 3D Conv",
+   "pregunta": "¿Cómo se convierte un clip en una secuencia de 1568 tokens?",
+   "tuberia": {
+    "carriles": [
+     {
+      "nombre": "Clip a tokens",
+      "etapas": [
+       {
+        "id": "clip",
+        "label": [
+         "clip de 16 frames",
+         "224 × 224 × 3"
+        ],
+        "color": "gris"
+       },
+       {
+        "id": "conv",
+        "label": [
+         "3D Conv:",
+         "d filtros de",
+         "2 × 16 × 16"
+        ],
+        "color": "gris",
+        "nota": "stride temporal 2, espacial 16"
+       },
+       {
+        "id": "grid",
+        "label": "8 × 14 × 14 × d",
+        "color": "gris"
+       },
+       {
+        "id": "pos",
+        "label": [
+         "+ 3D sin-cos",
+         "position",
+         "embeddings"
+        ],
+        "color": "gris",
+        "nota": "absolutos"
+       },
+       {
+        "id": "flat",
+        "label": [
+         "flatten:",
+         "1568 × d"
+        ],
+        "color": "gris"
+       }
+      ]
+     }
+    ]
+   },
+   "texto": [
+    "Cada token cubre 16 × 16 píxeles de 2 frames consecutivos (p. 4).",
+    "Para evaluar con imágenes se duplica la imagen en un clip; con la 3D Conv de stride temporal 2 alcanzaría con un clip de 2 frames (p. 19)."
+   ],
+   "fuente": "Apéndice B y Fig. 7, p. 16"
+  },
+  {
+   "id": "probe",
+   "titulo": "Attentive probe",
+   "tipo": "tuberia",
+   "de": "Salida [N×d]",
+   "pregunta": "¿Qué se entrena encima del encoder congelado para obtener los números?",
+   "tuberia": {
+    "carriles": [
+     {
+      "nombre": "Probe (lo único que se entrena)",
+      "etapas": [
+       {
+        "id": "tok",
+        "label": "L tokens s_i de Ē_{θ} congelado",
+        "color": "gris",
+        "nota": "sin máscara; en video, los clips se concatenan"
+       },
+       {
+        "id": "ca",
+        "label": "Cross-attention con query q aprendible",
+        "color": "azul",
+        "nota": "12 cabezas de dimensión 12; la salida se suma a q"
+       },
+       {
+        "id": "mlp",
+        "label": "MLP de 2 capas con GeLU",
+        "color": "gris"
+       },
+       {
+        "id": "ln",
+        "label": "LayerNorm",
+        "color": "gris"
+       },
+       {
+        "id": "lin",
+        "label": "clasificador lineal",
+        "color": "gris"
+       }
+      ]
+     }
+    ]
+   },
+   "ecuacion": {
+    "tex": "\\sum_{i=1}^{L} \\frac{\\exp(q^{\\top} \\mathbf{W_k} s_i)}{\\sum_j \\exp(q^{\\top} \\mathbf{W_k} s_j)}\\, \\mathbf{W_v} s_i",
+    "ref": "Ap. D.1, p. 18"
+   },
+   "texto": [
+    "Con pooling promedio en lugar del probe, el ViT-L/16 queda en 56.7 en K400 y 50.1 en SSv2, contra 73.7 y 66.2 con el probe (Tabla 3, p. 6).",
+    "En K400 el probe toma 8 clips de 16 frames y en SSv2, 2 clips (p. 18; «8 (or 2)», p. 19); ojo: la Tabla 9 (p. 18) da 1 clip para SSv2.",
+    "Se entrena con AdamW, lr de 0.001 a 0 con coseno, weight decay 0.01 y 20 épocas (p. 18; Tabla 9, p. 18).",
+    "En test se promedian las predicciones de 3 vistas espaciales (p. 19)."
+   ],
+   "fuente": "§4.3, p. 6; Ap. D.1 y Tabla 9, p. 18"
+  }
+ ],
+ "que_cambia": [
+  "Objetivo único: predecir features de las regiones tapadas, sin encoders preentrenados, texto, negativos, reconstrucción ni anotaciones (p. 1).",
+  "Predictor nuevo: transformer angosto de 12 bloques y dimensión 384; recibe z_{N} y mask tokens con posición 3D, y devuelve un vector por token tapado (p. 4; p. 16).",
+  "Target: y-encoder Ē_{θ}, copia EMA del x-encoder con stop-gradient; el momentum sube de 0.998 a 1.0 (p. 3; p. 18).",
+  "Máscara multi-block 3D: bloques espaciales grandes repetidos en todo el clip, ∼90% tapado en promedio (p. 4).",
+  "Regresión ℓ1: el objetivo es «similar to the loss of Assran et al. (2023)», pero con ℓ1, «which we found to be more stable» (p. 3).",
+  "El ViT no cambia: solo se adapta a video con tubelets de 2 × 16 × 16 y posiciones 3D sin-cos (p. 16)."
+ ],
+ "costo": "Preentrenar el ViT-H/16 lleva 90,000 iteraciones con batch 3072 en A100 80G con bfloat16 (Tabla 8, p. 17); horas y número de GPUs: no reportado. El y-encoder corre una sola vez por clip para las 2 máscaras (p. 17). Frente a los grandes modelos de píxeles, «roughly 2× speedup» en tiempo de preentrenamiento (p. 8). Al evaluar, solo se entrena el attentive probe (p. 18).",
+ "evaluacion": {
+  "baseline": "VideoMAE ViT-H/16 (predicción de píxeles, preentrenado en K400), misma arquitectura y mismo protocolo congelado",
+  "resultado": {
+   "texto": "SSv2 (H/16): VideoMAE → V-JEPA",
+   "antes": "66.2",
+   "despues": "71.4",
+   "unidad": "%",
+   "ref": "Tabla 6, p. 7"
+  }
+ },
+ "resultados": {
+  "experimentos": [
+   {
+    "id": "sota",
+    "titulo": "Evaluación congelada",
+    "pregunta": "¿Cómo queda el ViT-H/16 frente a modelos de video e imagen con la misma evaluación congelada?",
+    "filas": [
+     [
+      "V-JEPA ViT-H/16 (VideoMix2M)",
+      "82.0",
+      "71.4",
+      "25.8",
+      "75.9",
+      "61.7",
+      "67.9"
+     ],
+     [
+      "VideoMAE ViT-H/16 (K400)",
+      "79.8",
+      "66.2",
+      "20.7",
+      "72.3",
+      "59.1",
+      "65.5"
+     ],
+     [
+      "DINOv2 ViT-g/14 (LVD-142M)",
+      "83.4",
+      "50.6",
+      "24.3",
+      "86.2",
+      "68.4",
+      "88.8"
+     ],
+     [
+      "V-JEPA ViT-H/16 a 384",
+      "81.9",
+      "72.2",
+      "—",
+      "77.4",
+      "—",
+      "—"
+     ]
+    ],
+    "texto": [
+     "Todo con attentive probe sobre el backbone congelado, a resolución 224 salvo I-JEPA (512) y V-JEPA 384 (Tabla 6, p. 7).",
+     "AVA se reporta en mAP; el resto, en accuracy (p. 19)."
+    ],
+    "fuente": "Tabla 6, p. 7",
+    "columnas": [
+     "Modelo",
+     "K400",
+     "SSv2",
+     "AVA",
+     "IN1K",
+     "Places205",
+     "iNat21"
+    ],
+    "grupos_columnas": [
+     [
+      "",
+      1
+     ],
+     [
+      "Video",
+      3
+     ],
+     [
+      "Imagen",
+      3
+     ]
+    ],
+    "unidad": "% (AVA en mAP)"
+   },
+   {
+    "id": "pixeles",
+    "titulo": "Target: features y píxeles",
+    "pregunta": "¿Qué pasa si solo cambia el target, con todo lo demás igual?",
+    "filas": [
+     [
+      "Píxeles",
+      "68.6",
+      "66.0",
+      "73.3",
+      "85.4"
+     ],
+     [
+      "Features",
+      "73.7",
+      "66.2",
+      "74.8",
+      "85.6"
+     ]
+    ],
+    "texto": [
+     "Mismos datos (VideoMix2M), 90K iteraciones, batch 3072 y máscara multi-block (Tabla 1, p. 5); para los dos targets se barrieron los schedules de lr y weight decay (§4.1, p. 5).",
+     "Backbone ViT-L/16 en las dos filas (Tabla 1, p. 5)."
+    ],
+    "fuente": "Tabla 1, p. 5",
+    "columnas": [
+     "Target",
+     "K400",
+     "SSv2",
+     "IN1K",
+     "K400"
+    ],
+    "grupos_columnas": [
+     [
+      "",
+      1
+     ],
+     [
+      "Congelado",
+      3
+     ],
+     [
+      "Fine-tuning",
+      1
+     ]
+    ],
+    "unidad": "%"
+   },
+   {
+    "id": "lowshot",
+    "titulo": "Pocas etiquetas",
+    "pregunta": "¿Cuánto cae cada modelo cuando el probe se entrena con una fracción de las etiquetas?",
+    "filas": [
+     [
+      "V-JEPA ViT-H/16",
+      "67.0 ± 0.2",
+      "72.1 ± 0.1",
+      "80.2 ± 0.2",
+      "51.9 ± 0.3",
+      "57.5 ± 0.4",
+      "67.3 ± 0.2"
+     ],
+     [
+      "VideoMAE ViT-H/16",
+      "62.3 ± 0.3",
+      "68.5 ± 0.2",
+      "78.2 ± 0.1",
+      "41.4 ± 0.8",
+      "48.1 ± 0.2",
+      "60.5 ± 0.4"
+     ]
+    ],
+    "texto": [
+     "Media y desvío estándar sobre 3 particiones al azar por porcentaje (Tabla 7, p. 9)."
+    ],
+    "fuente": "Tabla 7, p. 9",
+    "columnas": [
+     "Modelo",
+     "5%",
+     "10%",
+     "50%",
+     "5%",
+     "10%",
+     "50%"
+    ],
+    "grupos_columnas": [
+     [
+      "",
+      1
+     ],
+     [
+      "K400",
+      3
+     ],
+     [
+      "SSv2",
+      3
+     ]
+    ],
+    "unidad": "%"
+   }
+  ]
+ },
+ "limitaciones": {
+  "autores": [
+   "Los datasets de video usados serían «too constrained» y sin la diversidad visual de los datos de imágenes a escala internet; proponen construir datasets públicos de video más diversos (p. 9).",
+   "En tareas de apariencia los modelos de imagen siguen arriba: en K400, DINOv2 ViT-g/14 llega a 83.4 contra 82.0 del H/16 (p. 8; Tabla 6, p. 7).",
+   "El objetivo no está normalizado, así que no hay razón a priori para que el encoder dé un subespacio linealmente separable; por eso evalúan con un probe no lineal (p. 6).",
+   "Que la EMA evite el colapso es una hipótesis: que el predictor evoluciona más rápido que el encoder y se mantiene cerca del óptimo (p. 3).",
+   "La mejor mezcla de datos depende de la tarea; VideoMix2M solo gana en el promedio (pp. 5–6)."
+  ],
+  "mias": [
+   "Inferencia mía: la «evaluación congelada» incluye un módulo de cross-attention entrenado. Con pooling promedio el ViT-L/16 cae de 73.7 a 56.7 en K400 y de 66.2 a 50.1 en SSv2 (Tabla 3, p. 6): el número principal mide encoder más probe.",
+   "Inferencia mía: la única comparación controlada (Tabla 1: ViT-L/16, mismos datos y pasos) da una ganancia grande en K400 (68.6 → 73.7) pero casi nula en SSv2 (66.0 → 66.2) (p. 5). La ventaja en movimiento de la Tabla 6 mezcla objetivo, datos y presupuesto.",
+   "Observación mía: el abstract atribuye 81.9 / 72.2 / 77.9 a «a ViT-H/16», pero en la Tabla 6 son del ViT-H/16 a 384, y el 77.9 sale de un probe de dos capas (p. 1; Tabla 6, p. 7; pp. 8–9).",
+   "Observación mía: la duración del clip no coincide: «roughly 3 second clips» (p. 4) contra «roughly 2 seconds» (p. 16) y «≈2 seconds» (p. 21).",
+   "Inferencia mía: profundidad, ancho, MLP y cabezas del encoder no están en el paper; los tomo de ViT-Huge (Dosovitskiy et al., 2021, Tabla 1, p. 5), coherente con las capas [26, 28, 30, 32] que la Tabla 10 usa para AVA (p. 19) y 630M parámetros (Tabla 6, p. 7). Si hay LayerNorm final: no reportado.",
+   "Observación mía: la notación del target cambia entre Ē_{θ} en la ecuación (1) (p. 3) y un θ con barra en la Fig. 3 (p. 4); es la misma red EMA.",
+   "Inferencia mía: no se reporta varianza entre corridas de preentrenamiento; solo hay desvíos en el low-shot, sobre 3 particiones del probe (Tabla 7, p. 9).",
+   "Observación mía: el número de clips del probe en SSv2 no coincide: la Tabla 9 da 1 clip (p. 18), pero el texto dice «2 clips of 16 frames on Something-Somethingv2» (p. 18) y «8 (or 2)» (p. 19).",
+   "Observación mía: el «roughly 2× speedup» de la Fig. 5 no es una medición de punta a punta: los tiempos se midieron «on a single GPU with a batch size of 10 clips» y se extrapolaron linealmente a un batch global de 2400 (p. 8), y la Fig. 5 compara el ViT-H/16 a 384.",
+   "Observación mía: el caption de la Tabla 3 dice «+17.3 points on K400», pero el texto de la misma página dice «+17 points» para los mismos números (56.7 y 73.7) (p. 6)."
+  ]
+ },
+ "cornell": [
+  [
+   "¿Qué optimiza V-JEPA?",
+   "La distancia ℓ1 entre P_{φ}(E_{θ}(x), Δ_{y}) y sg(Ē_{θ}(y)), el target del encoder EMA.",
+   "p. 3"
+  ],
+  [
+   "¿Qué se tapa y cuánto?",
+   "Dos máscaras por clip: short-range (unión de 8 bloques, 15% de cada frame) y long-range (unión de 2 bloques, 70%), repetidas en todos los frames; ∼90% tapado en promedio.",
+   "p. 4; p. 17"
+  ],
+  [
+   "¿Cómo es el predictor?",
+   "Un transformer angosto de 12 bloques y dimensión 384 que recibe la salida del x-encoder más mask tokens con posición.",
+   "p. 4"
+  ],
+  [
+   "¿Cuánto da congelado en SSv2 frente a VideoMAE?",
+   "ViT-H/16: 71.4 contra 66.2 de VideoMAE ViT-H/16 (Tabla 6).",
+   "p. 7"
+  ]
+ ],
+ "fuentes": [
+  {
+   "texto": "Bardes, Garrido, Ponce, Chen, Rabbat, LeCun, Assran y Ballas (2024), Revisiting Feature Prediction for Learning Visual Representations from Video, arXiv 2404.08471 v1 (versión leída; no se comparó con otra versión)",
+   "url": "https://arxiv.org/abs/2404.08471"
+  },
+  {
+   "texto": "Código del paper: facebookresearch/jepa (p. 1)",
+   "url": "https://github.com/facebookresearch/jepa"
+  },
+  {
+   "texto": "Profundidad (32), dimensión (1280), MLP (5120) y cabezas (16) de ViT-Huge: Dosovitskiy et al. (2021), An Image is Worth 16x16 Words, ICLR 2021, arXiv 2010.11929, Tabla 1, p. 5; estructura del bloque (LN, MSA, MLP con GELU): §3.1, pp. 3–4",
+   "url": "https://arxiv.org/abs/2010.11929"
+  }
+ ],
+ "quiz": [
+  {
+   "bloque": "basico",
+   "pregunta": "Un clip de \\(16 \\times 224 \\times 224 \\times 3\\) pasa por una 3D Conv con \\(d\\) filtros de \\(2 \\times 16 \\times 16\\), stride temporal 2 y stride espacial 16. ¿Cuántos tokens recibe el ViT?",
+   "opciones": [
+    "1568, de una grilla de \\(8 \\times 14 \\times 14\\)",
+    "3136, de una grilla de \\(16 \\times 14 \\times 14\\)",
+    "784, de una grilla de \\(4 \\times 14 \\times 14\\)",
+    "196, de una grilla de \\(14 \\times 14\\) compartida por todos los frames"
+   ],
+   "correcta": 0,
+   "explicacion": "Con stride temporal 2 los 16 frames dan 8 posiciones y con stride espacial 16 los 224 píxeles dan 14 por lado: \\(8 \\times 14 \\times 14 \\times d\\), aplanado a \\(1568 \\times d\\). La opción de 3136 es la tentadora, pero ignora que cada tubelet abarca 2 frames consecutivos.",
+   "fuente": "Ap. B y Fig. 7, p. 16",
+   "zoom": "tubelet"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "En la multi-head self-attention de ViT, cada cabeza proyecta \\(z \\in \\mathbb{R}^{N \\times D}\\) a \\(q, k, v\\) de dimensión \\(D_h\\) y calcula \\(A = \\mathrm{softmax}(qk^{\\top}/\\sqrt{D_h}) \\in \\mathbb{R}^{N \\times N}\\). En ViT-Huge (\\(D = 1280\\), 16 cabezas), ¿cuánto vale \\(D_h\\) y por qué?",
+   "opciones": [
+    "1280: cada cabeza atiende sobre el embedding completo y \\(U_{msa}\\) promedia las 16 salidas",
+    "5120: coincide con el tamaño del MLP, que fija el ancho interno de la atención",
+    "80: \\(D_h = D/k\\) mantiene constantes el cómputo y los parámetros al cambiar el número de cabezas",
+    "64: es un valor fijo heredado del Transformer original, independiente de \\(D\\) y de \\(k\\)"
+   ],
+   "correcta": 2,
+   "explicacion": "ViT fija \\(D_h = D/k\\) «to keep compute and number of parameters constant when changing k», y concatena las \\(k\\) salidas antes de proyectarlas con \\(U_{msa} \\in \\mathbb{R}^{k \\cdot D_h \\times D}\\); con \\(D = 1280\\) y 16 cabezas da 80. El 5120 es el tamaño del MLP de ViT-Huge en la Tabla 1, no el de las cabezas.",
+   "fuente": "ViT (Dosovitskiy et al., 2021), Ap. A, Ec. 5–8, p. 13; Tabla 1, p. 5"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "V-JEPA usa «standard ViT networks» como encoder. ¿Cuál es la ecuación del sub-bloque de atención en ese ViT pre-norm?",
+   "opciones": [
+    "\\(z'_{\\ell} = \\mathrm{LN}\\big(\\mathrm{MSA}(z_{\\ell-1}) + z_{\\ell-1}\\big)\\): LayerNorm después de sumar la residual",
+    "\\(z'_{\\ell} = \\mathrm{MSA}\\big(\\mathrm{LN}(z_{\\ell-1})\\big) + z_{\\ell-1}\\): LayerNorm solo en la entrada de la rama y la residual sin normalizar",
+    "\\(z'_{\\ell} = \\mathrm{MSA}(z_{\\ell-1}) + \\mathrm{LN}(z_{\\ell-1})\\): LayerNorm sobre la rama residual y no sobre la entrada de MSA",
+    "\\(z'_{\\ell} = \\mathrm{MSA}\\big(\\mathrm{LN}(z_0)\\big) + z_{\\ell-1}\\): LayerNorm una sola vez, sobre los patch embeddings"
+   ],
+   "correcta": 1,
+   "explicacion": "En ViT, «Layernorm (LN) is applied before every block, and residual connections after every block»: la Ec. 2 normaliza la entrada de MSA y suma \\(z_{\\ell-1}\\) tal cual, y la Ec. 3 repite el patrón con el MLP. La primera opción es la tentadora porque describe el post-norm del Transformer original, que ViT no usa.",
+   "fuente": "ViT (Dosovitskiy et al., 2021), §3.1, p. 3; Ec. 2–3, p. 4; V-JEPA §3.3, p. 4"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "ViT suma position embeddings a los patch embeddings «to retain positional information». ¿Cómo inyecta V-JEPA la posición espacio-temporal de cada token del clip?",
+   "opciones": [
+    "Con embeddings 1D aprendibles, uno por cada posición de la secuencia de 1568 tokens, como en ViT",
+    "Concatenando las coordenadas \\((t, h, w)\\) a cada token, que pasa a tener dimensión \\(d + 3\\)",
+    "No los necesita: la 3D Conv ya codifica la ubicación porque sus filtros dependen del lugar del clip",
+    "Sumando embeddings 3D sin-cos absolutos al mapa \\(8 \\times 14 \\times 14 \\times d\\) antes de aplanarlo"
+   ],
+   "correcta": 3,
+   "explicacion": "El Apéndice B dice que se suman «absolute 3D sin-cos positional embeddings» al mapa espacio-temporal y recién después se aplana a \\(1568 \\times d\\); los mismos embeddings sin-cos marcan la posición de los mask tokens del predictor. La opción 1D aprendible es la elección de ViT para imágenes, no la de V-JEPA; y la 3D Conv aplica los mismos \\(d\\) filtros en todas las posiciones, así que no codifica dónde está cada tubelet.",
+   "fuente": "Ap. B y Fig. 7, p. 16; ViT §3.1, p. 3",
+   "zoom": "tubelet"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "Minimizar \\(\\|P_{\\phi}(E_{\\theta}(x), \\Delta_y) - E_{\\theta}(y)\\|_1\\) sin stop-gradient ni EMA admite una solución trivial. ¿Cuál es, y qué argumento da el paper para que \\(\\mathrm{sg}\\) más un target EMA la eviten?",
+   "opciones": [
+    "Un encoder que da una representación constante; la hipótesis es que la EMA hace que el predictor evolucione más rápido que el encoder y se mantenga cerca del óptimo",
+    "Un encoder que da una representación constante; el stop-gradient la evita porque vuelve contrastiva la pérdida, con los otros clips del batch como negativos",
+    "Un predictor identidad que copia \\(E_{\\theta}(x)\\); la EMA la evita porque congela el predictor hasta el final del warmup",
+    "Representaciones que crecen sin cota; la EMA la evita porque actúa como weight decay sobre los pesos del x-encoder"
+   ],
+   "correcta": 0,
+   "explicacion": "El paper dice que el objetivo ingenuo «would admit a trivial solution, where the encoder outputs a constant representation»; con un predictor óptimo, el gradiente del encoder es \\(\\nabla_{\\theta}\\mathrm{MAD}(Y \\mid E_{\\theta}(x))\\), y la EMA serviría para mantener al predictor cerca de ese óptimo (lo presentan como hipótesis). La opción contrastiva es la tentadora, pero V-JEPA se entrena sin «negative examples».",
+   "fuente": "§3.1, p. 3; abstract, p. 1"
+  },
+  {
+   "bloque": "basico",
+   "pregunta": "En masked modeling, ¿qué diferencia de fondo marca el paper entre predecir en pixel space (como MAE o VideoMAE) y predecir en feature space?",
+   "opciones": [
+    "En feature space hace falta un encoder de imagen preentrenado y congelado que defina el target; en pixel space no",
+    "En pixel space se tapa un ∼90% de los tokens; en feature space no hace falta tapar, porque el target ya es abstracto",
+    "En píxeles hay que gastar capacidad y cómputo en todo el detalle de bajo nivel; en features el target puede descartar lo irrelevante o impredecible",
+    "Las dos predicen lo mismo y con el mismo costo; solo cambia la pérdida: \\(\\ell_2\\) en feature space y \\(\\ell_1\\) en pixel space"
+   ],
+   "correcta": 2,
+   "explicacion": "Según §2, los métodos en píxeles «must dedicate significant model capacity and compute to capture all the low-level detail», mientras que en el espacio latente se pueden «eliminate irrelevant or unpredictable pixel-level details». La última opción invierte las pérdidas: V-JEPA usa \\(\\ell_1\\) sobre features y la baseline de píxeles usa MSE sobre píxeles normalizados.",
+   "fuente": "§2, p. 3; §4.1, p. 5"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En la ecuación (1), \\(\\mathrm{minimize}_{\\theta,\\phi}\\, \\|P_{\\phi}(E_{\\theta}(x), \\Delta_y) - \\mathrm{sg}(\\overline{E}_{\\theta}(y))\\|_1\\), ¿qué es cada pieza?",
+   "opciones": [
+    "\\(E_{\\theta}(x)\\) codifica los tokens tapados; \\(\\overline{E}_{\\theta}\\) reconstruye los píxeles de \\(y\\); \\(\\Delta_y\\) es la diferencia temporal entre frames",
+    "\\(E_{\\theta}(x)\\) codifica solo los tokens visibles; \\(\\overline{E}_{\\theta}\\) es la EMA del x-encoder y \\(\\mathrm{sg}\\) corta el gradiente hacia el target; \\(\\Delta_y\\) da las posiciones de \\(y\\)",
+    "\\(E_{\\theta}(x)\\) codifica el clip completo; \\(\\overline{E}_{\\theta}\\) es un encoder de imagen preentrenado y congelado; \\(\\Delta_y\\) es el ruido de la máscara",
+    "\\(E_{\\theta}(x)\\) codifica solo los tokens visibles; \\(\\overline{E}_{\\theta}\\) es el mismo encoder con los mismos pesos \\(\\theta\\), y \\(\\mathrm{sg}\\) solo frena el gradiente del predictor"
+   ],
+   "correcta": 1,
+   "explicacion": "La máscara se aplica a la entrada del x-encoder y a la salida del y-encoder; \\(\\overline{E}_{\\theta}\\) es «an exponential moving average of the network», inicializado igual que el x-encoder y actualizado con momentum que sube linealmente de 0.998 a 1.0. La última opción es la tentadora, pero confunde la EMA con compartir pesos; además, el gradiente sí actualiza \\(\\theta\\) y \\(\\phi\\), y solo el target queda fuera.",
+   "fuente": "Ec. (1), §3.1, p. 3; §3.3, p. 4; Ap. C, p. 18",
+   "zoom": "hiper"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "¿Qué recibe el predictor \\(P_{\\phi}\\) de V-JEPA y qué devuelve?",
+   "opciones": [
+    "Solo mask tokens con posición, sin las salidas del x-encoder; devuelve un vector por cada uno de los \\(L\\) tokens del clip",
+    "Las salidas del x-encoder más un token [cls]; devuelve un único vector por clip, que se compara con el [cls] del y-encoder",
+    "Las salidas del x-encoder concatenadas con mask tokens; devuelve los píxeles de cada parche tapado de \\(16 \\times 16 \\times 2\\)",
+    "Salidas del x-encoder más mask tokens con posición 3D sin-cos; devuelve un vector \\(d\\)-dimensional por cada uno de los \\(M\\) tokens tapados"
+   ],
+   "correcta": 3,
+   "explicacion": "El predictor es «a narrow transformer implemented using 12 blocks with an embedding dimension of 384»; sus mask tokens son «the sum of a shared learnable vector and an absolute 3D sin-cos positional embedding», y la ecuación (2) promedia \\(\\|\\hat{s}_k - s_k\\|_1\\) sobre esos \\(M\\) tokens. La opción de píxeles es la tentadora por analogía con MAE, pero el target son features del y-encoder; tampoco hay token [cls].",
+   "fuente": "§3.3, p. 4; Ap. B, Ec. (2), p. 16; Ap. C, p. 17"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "¿Cómo se construye la máscara multi-block con la que se preentrena V-JEPA?",
+   "opciones": [
+    "Dos máscaras por clip: 8 bloques de 15% de cada frame y 2 bloques de 70%, repetidos en todo el eje temporal; ∼90% tapado en promedio",
+    "Tubos al azar: se tapa el 90% de los parches espaciales, cada uno extendido en toda la duración del clip, sin formar bloques contiguos",
+    "Causal: \\(x\\) se restringe a los primeros frames del clip, tapados con bloques al azar, y \\(y\\) es el resto del video",
+    "Bloques al azar independientes en cada frame, de modo que cada región tapada sigue visible en algún frame vecino"
+   ],
+   "correcta": 0,
+   "explicacion": "Repetir bloques grandes en todo el eje temporal «limits information leakage due to the spatial and temporal redundancy of videos». En la Tabla 4 (ViT-L/16 en K710 y SSv2), multi-block da 72.9 / 67.4 / 72.8 en K400 / SSv2 / IN1K, contra 51.5 / 46.4 / 55.6 de random-tube[0.9], que es el distractor más cercano.",
+   "fuente": "§3.2, p. 4; Tabla 4, p. 6",
+   "zoom": "multiblock"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "¿Qué es VideoMix2M y qué muestra la Tabla 2 sobre la mezcla de datos de preentrenamiento?",
+   "opciones": [
+    "Un dataset de 2 millones de videos con subtítulos alineados, que aportan supervisión de texto; con ViT-L/16 gana en todas las tareas",
+    "HowTo100M, K400/600/700 y SSv2 con sus etiquetas de acción, que se usan en una pérdida auxiliar; con ViT-L/16 gana en todas las tareas",
+    "HowTo100M, K400/600/700 y SSv2 sin solapamiento con validación (∼2 millones de videos); mejor promedio con ViT-L/16, 71.5, pero no en cada tarea",
+    "HowTo100M, K400/600/700, SSv2 e ImageNet-1K; con ViT-L/16 da a la vez el mejor resultado en K400, SSv2 e IN1K"
+   ],
+   "correcta": 2,
+   "explicacion": "Con ViT-L/16, VideoMix2M da el mejor promedio (71.5), pero el mejor K400 sale de K710 solo (75.8) y el mejor SSv2 de K710+SSv2 (67.4); los autores concluyen que la mejor mezcla depende de la tarea. No hay texto ni etiquetas: el modelo se entrena «without the use of pretrained image encoders, text, negative examples, reconstruction».",
+   "fuente": "§3.4, p. 4; Tabla 2, p. 5; §4.2, p. 6; abstract, p. 1"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En la evaluación congelada de V-JEPA, ¿qué se entrena y qué muestra la Tabla 3 con ViT-L/16?",
+   "opciones": [
+    "Todo el encoder con una cabeza lineal, es decir, fine-tuning; el attentive probe solo se usa para AVA",
+    "Solo el probe (cross-attention con query aprendible, MLP de dos capas, LayerNorm y clasificador lineal); frente al pooling promedio, K400 sube de 56.7 a 73.7",
+    "Solo un clasificador lineal sobre el promedio de los tokens; el attentive probe baja K400 de 73.7 a 56.7",
+    "El predictor junto con un clasificador lineal, sin tocar el encoder; K400 sube de 56.7 a 73.7 al agregar el predictor"
+   ],
+   "correcta": 1,
+   "explicacion": "Como el objetivo de la ecuación (1) «is unnormalized, there is no a priori reason for the encoder to yield a linearly separable subspace», así que se entrena un probe no lineal sobre el target encoder congelado; con él K400 pasa de 56.7 a 73.7 y SSv2 de 50.1 a 66.2. La opción del predictor es tentadora porque deja el encoder fijo, pero el predictor no interviene en la evaluación.",
+   "fuente": "§4.3 y Tabla 3, p. 6; Ap. D.1, p. 18",
+   "zoom": "probe"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En la Tabla 1 (ViT-L/16, VideoMix2M, 90K iteraciones, batch 3072, multi-block) solo cambia el target: MSE sobre píxeles normalizados o la pérdida de features de V-JEPA. ¿Qué pasa al pasar de píxeles a features?",
+   "opciones": [
+    "En congelado, K400 baja de 73.7 a 68.6 y SSv2 de 66.2 a 66.0; las features solo ganan en fine-tuning",
+    "SSv2 congelado sube de 66.0 a 71.4 y K400 de 68.6 a 82.0, con la ganancia más grande en movimiento",
+    "K400 congelado sube de 68.6 a 73.7, pero el fine-tuning en K400 baja de 85.6 a 85.4",
+    "En congelado, K400 sube de 68.6 a 73.7, SSv2 de 66.0 a 66.2 e IN1K de 73.3 a 74.8; en fine-tuning K400, de 85.4 a 85.6"
+   ],
+   "correcta": 3,
+   "explicacion": "Las features ganan en las cuatro columnas de la Tabla 1, lo que el paper llama «a consistent improvement». La segunda opción es la tentadora: 71.4 y 82.0 son del ViT-H/16 en la Tabla 6, que también cambia escala; en la comparación controlada la ganancia en SSv2 es apenas de 66.0 a 66.2.",
+   "fuente": "Tabla 1 y §4.1, p. 5"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En la Tabla 7, el attentive probe se entrena con el 5% de las etiquetas de K400 (∼29 muestras por clase). ¿Cuánto sacan V-JEPA ViT-H/16 y VideoMAE ViT-H/16?",
+   "opciones": [
+    "80.2 ± 0.2 contra 78.2 ± 0.1",
+    "51.9 ± 0.3 contra 41.4 ± 0.8",
+    "67.0 ± 0.2 contra 62.3 ± 0.3",
+    "68.2 ± 0.2 contra 37.0 ± 0.3"
+   ],
+   "correcta": 2,
+   "explicacion": "Con 5% de K400, V-JEPA ViT-H/16 da 67.0 ± 0.2 y VideoMAE ViT-H/16, 62.3 ± 0.3 (media y desvío sobre 3 particiones); con 50%, 80.2 ± 0.2 contra 78.2 ± 0.1, de modo que la brecha crece al haber menos etiquetas. La opción 51.9 / 41.4 es la misma comparación pero en SSv2, y 68.2 / 37.0 mezcla el ViT-H/16 a 384 con VideoMAEv2.",
+   "fuente": "Tabla 7, p. 9; §5.3, p. 9"
+  },
+  {
+   "bloque": "paper",
+   "pregunta": "En la Tabla 6 (attentive probe congelado), ¿qué resultados obtiene V-JEPA ViT-H/16 a resolución 224, y frente a quién?",
+   "opciones": [
+    "SSv2: 72.2 (VideoMAE ViT-H/16: 66.2); K400: 81.9 (DINOv2 ViT-g/14: 83.4)",
+    "SSv2: 71.4 (VideoMAE ViT-H/16: 66.2); K400: 82.0 (DINOv2 ViT-g/14: 83.4)",
+    "SSv2: 71.4 (VideoMAE ViT-H/16: 50.6); K400: 83.4 (DINOv2 ViT-g/14: 82.0)",
+    "SSv2: 69.5 (VideoMAE ViT-H/16: 65.5); K400: 80.8 (DINOv2 ViT-g/14: 83.4)"
+   ],
+   "correcta": 1,
+   "explicacion": "La fila ViT-H/16 da 82.0 en K400 y 71.4 en SSv2; 81.9 y 72.2, las cifras del abstract, son del ViT-H/16 a 384, y 69.5 / 80.8 son del ViT-L/16. En K400 los modelos de imagen siguen arriba (DINOv2, 83.4), y los autores lo atribuyen a que K400 se resuelve con apariencia y a datasets de video «too constrained».",
+   "fuente": "Tabla 6, p. 7; abstract, p. 1; pp. 8–9"
+  }
+ ]
+}

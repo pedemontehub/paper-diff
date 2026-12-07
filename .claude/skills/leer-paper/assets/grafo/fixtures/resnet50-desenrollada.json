@@ -1,0 +1,2026 @@
+{
+ "id": "resnet50-desenrollada",
+ "titulo": "ResNet-50, desenrollada",
+ "fuente": "He et al. (2015), Tabla 1, p. 5 (columna de 50 capas) y Fig. 5 (der.), p. 6: bloques bottleneck 1×1, 3×3, 1×1; ResNet-50 usa la opción B, proyecciones solo donde crece la dimensión (§4.1, p. 6–7, y Tabla 3). El paper dice que conv3_1, conv4_1 y conv5_1 reducen con stride 2 (Tabla 1), pero no en cuál de las tres convoluciones: por eso el «/2» va en el título del bloque y en el atajo (§3.3). BN y ReLU como nodos: §3.4, p. 4.",
+ "direccion": "abajo-arriba",
+ "fases": [
+  {
+   "id": "tallo",
+   "titulo": "Entrada y tallo"
+  },
+  {
+   "id": "etapas",
+   "titulo": "Cuatro etapas de bloques residuales"
+  },
+  {
+   "id": "dim",
+   "titulo": "Atajos que cambian de dimensión"
+  },
+  {
+   "id": "cabeza",
+   "titulo": "Clasificador"
+  }
+ ],
+ "grupos": [
+  {
+   "id": "conv2",
+   "titulo": "conv2\\_x · 56×56",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv2_1",
+   "titulo": "conv2\\_1",
+   "padre": "conv2",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv2_2",
+   "titulo": "conv2\\_2",
+   "padre": "conv2",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv2_3",
+   "titulo": "conv2\\_3",
+   "padre": "conv2",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv3",
+   "titulo": "conv3\\_x · 28×28",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv3_1",
+   "titulo": "conv3\\_1 · /2",
+   "padre": "conv3",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv3_2",
+   "titulo": "conv3\\_2",
+   "padre": "conv3",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv3_3",
+   "titulo": "conv3\\_3",
+   "padre": "conv3",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv3_4",
+   "titulo": "conv3\\_4",
+   "padre": "conv3",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv4",
+   "titulo": "conv4\\_x · 14×14",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv4_1",
+   "titulo": "conv4\\_1 · /2",
+   "padre": "conv4",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv4_2",
+   "titulo": "conv4\\_2",
+   "padre": "conv4",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv4_3",
+   "titulo": "conv4\\_3",
+   "padre": "conv4",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv4_4",
+   "titulo": "conv4\\_4",
+   "padre": "conv4",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv4_5",
+   "titulo": "conv4\\_5",
+   "padre": "conv4",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv4_6",
+   "titulo": "conv4\\_6",
+   "padre": "conv4",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv5",
+   "titulo": "conv5\\_x · 7×7",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv5_1",
+   "titulo": "conv5\\_1 · /2",
+   "padre": "conv5",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv5_2",
+   "titulo": "conv5\\_2",
+   "padre": "conv5",
+   "fase": "etapas"
+  },
+  {
+   "id": "conv5_3",
+   "titulo": "conv5\\_3",
+   "padre": "conv5",
+   "fase": "etapas"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "img",
+   "tipo": "entrada",
+   "label": "imagen",
+   "forma": "224×224×3",
+   "fase": "tallo"
+  },
+  {
+   "id": "conv1",
+   "tipo": "conv",
+   "label": "7×7 conv, 64, /2",
+   "fase": "tallo"
+  },
+  {
+   "id": "bn1",
+   "tipo": "norm",
+   "label": "BN",
+   "fase": "tallo"
+  },
+  {
+   "id": "relu1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "fase": "tallo"
+  },
+  {
+   "id": "pool",
+   "tipo": "pool",
+   "label": "3×3 max pool, /2",
+   "fase": "tallo"
+  },
+  {
+   "id": "conv2_1_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 64",
+   "grupo": "conv2_1"
+  },
+  {
+   "id": "conv2_1_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv2_1"
+  },
+  {
+   "id": "conv2_1_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2_1"
+  },
+  {
+   "id": "conv2_1_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 64",
+   "grupo": "conv2_1"
+  },
+  {
+   "id": "conv2_1_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv2_1"
+  },
+  {
+   "id": "conv2_1_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2_1"
+  },
+  {
+   "id": "conv2_1_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "grupo": "conv2_1"
+  },
+  {
+   "id": "conv2_1_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv2_1"
+  },
+  {
+   "id": "conv2_1_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv2_1",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv2_1_p",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "sub": "proyección W_s",
+   "grupo": "conv2_1",
+   "fase": "dim",
+   "nuevo": "magenta",
+   "nota": "Opción B: proyección solo donde crece la dimensión (Tabla 3; «We use option B», p. 7). En conv2_1 crece de 64 a 256 sin cambiar el tamaño; el paper no enumera las proyecciones, se deduce de la Tabla 1."
+  },
+  {
+   "id": "conv2_1_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2_1"
+  },
+  {
+   "id": "conv2_2_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 64",
+   "grupo": "conv2_2"
+  },
+  {
+   "id": "conv2_2_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv2_2"
+  },
+  {
+   "id": "conv2_2_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2_2"
+  },
+  {
+   "id": "conv2_2_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 64",
+   "grupo": "conv2_2"
+  },
+  {
+   "id": "conv2_2_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv2_2"
+  },
+  {
+   "id": "conv2_2_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2_2"
+  },
+  {
+   "id": "conv2_2_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "grupo": "conv2_2"
+  },
+  {
+   "id": "conv2_2_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv2_2"
+  },
+  {
+   "id": "conv2_2_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv2_2",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv2_2_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2_2"
+  },
+  {
+   "id": "conv2_3_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 64",
+   "grupo": "conv2_3"
+  },
+  {
+   "id": "conv2_3_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv2_3"
+  },
+  {
+   "id": "conv2_3_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2_3"
+  },
+  {
+   "id": "conv2_3_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 64",
+   "grupo": "conv2_3"
+  },
+  {
+   "id": "conv2_3_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv2_3"
+  },
+  {
+   "id": "conv2_3_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2_3"
+  },
+  {
+   "id": "conv2_3_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "grupo": "conv2_3"
+  },
+  {
+   "id": "conv2_3_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv2_3"
+  },
+  {
+   "id": "conv2_3_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv2_3",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv2_3_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv2_3"
+  },
+  {
+   "id": "conv3_1_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 128",
+   "grupo": "conv3_1"
+  },
+  {
+   "id": "conv3_1_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_1"
+  },
+  {
+   "id": "conv3_1_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_1"
+  },
+  {
+   "id": "conv3_1_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 128",
+   "grupo": "conv3_1"
+  },
+  {
+   "id": "conv3_1_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_1"
+  },
+  {
+   "id": "conv3_1_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_1"
+  },
+  {
+   "id": "conv3_1_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 512",
+   "grupo": "conv3_1"
+  },
+  {
+   "id": "conv3_1_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_1"
+  },
+  {
+   "id": "conv3_1_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv3_1",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv3_1_p",
+   "tipo": "conv",
+   "label": "1×1 conv, 512, /2",
+   "sub": "proyección W_s",
+   "grupo": "conv3_1",
+   "fase": "dim",
+   "nuevo": "magenta",
+   "nota": "Opción B: proyección solo donde crece la dimensión (Tabla 3; «We use option B», p. 7). En conv2_1 crece de 64 a 256 sin cambiar el tamaño; el paper no enumera las proyecciones, se deduce de la Tabla 1."
+  },
+  {
+   "id": "conv3_1_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_1"
+  },
+  {
+   "id": "conv3_2_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 128",
+   "grupo": "conv3_2"
+  },
+  {
+   "id": "conv3_2_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_2"
+  },
+  {
+   "id": "conv3_2_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_2"
+  },
+  {
+   "id": "conv3_2_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 128",
+   "grupo": "conv3_2"
+  },
+  {
+   "id": "conv3_2_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_2"
+  },
+  {
+   "id": "conv3_2_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_2"
+  },
+  {
+   "id": "conv3_2_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 512",
+   "grupo": "conv3_2"
+  },
+  {
+   "id": "conv3_2_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_2"
+  },
+  {
+   "id": "conv3_2_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv3_2",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv3_2_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_2"
+  },
+  {
+   "id": "conv3_3_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 128",
+   "grupo": "conv3_3"
+  },
+  {
+   "id": "conv3_3_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_3"
+  },
+  {
+   "id": "conv3_3_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_3"
+  },
+  {
+   "id": "conv3_3_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 128",
+   "grupo": "conv3_3"
+  },
+  {
+   "id": "conv3_3_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_3"
+  },
+  {
+   "id": "conv3_3_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_3"
+  },
+  {
+   "id": "conv3_3_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 512",
+   "grupo": "conv3_3"
+  },
+  {
+   "id": "conv3_3_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_3"
+  },
+  {
+   "id": "conv3_3_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv3_3",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv3_3_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_3"
+  },
+  {
+   "id": "conv3_4_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 128",
+   "grupo": "conv3_4"
+  },
+  {
+   "id": "conv3_4_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_4"
+  },
+  {
+   "id": "conv3_4_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_4"
+  },
+  {
+   "id": "conv3_4_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 128",
+   "grupo": "conv3_4"
+  },
+  {
+   "id": "conv3_4_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_4"
+  },
+  {
+   "id": "conv3_4_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_4"
+  },
+  {
+   "id": "conv3_4_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 512",
+   "grupo": "conv3_4"
+  },
+  {
+   "id": "conv3_4_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv3_4"
+  },
+  {
+   "id": "conv3_4_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv3_4",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv3_4_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv3_4"
+  },
+  {
+   "id": "conv4_1_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "grupo": "conv4_1"
+  },
+  {
+   "id": "conv4_1_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_1"
+  },
+  {
+   "id": "conv4_1_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_1"
+  },
+  {
+   "id": "conv4_1_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 256",
+   "grupo": "conv4_1"
+  },
+  {
+   "id": "conv4_1_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_1"
+  },
+  {
+   "id": "conv4_1_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_1"
+  },
+  {
+   "id": "conv4_1_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 1024",
+   "grupo": "conv4_1"
+  },
+  {
+   "id": "conv4_1_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_1"
+  },
+  {
+   "id": "conv4_1_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv4_1",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv4_1_p",
+   "tipo": "conv",
+   "label": "1×1 conv, 1024, /2",
+   "sub": "proyección W_s",
+   "grupo": "conv4_1",
+   "fase": "dim",
+   "nuevo": "magenta",
+   "nota": "Opción B: proyección solo donde crece la dimensión (Tabla 3; «We use option B», p. 7). En conv2_1 crece de 64 a 256 sin cambiar el tamaño; el paper no enumera las proyecciones, se deduce de la Tabla 1."
+  },
+  {
+   "id": "conv4_1_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_1"
+  },
+  {
+   "id": "conv4_2_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "grupo": "conv4_2"
+  },
+  {
+   "id": "conv4_2_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_2"
+  },
+  {
+   "id": "conv4_2_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_2"
+  },
+  {
+   "id": "conv4_2_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 256",
+   "grupo": "conv4_2"
+  },
+  {
+   "id": "conv4_2_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_2"
+  },
+  {
+   "id": "conv4_2_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_2"
+  },
+  {
+   "id": "conv4_2_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 1024",
+   "grupo": "conv4_2"
+  },
+  {
+   "id": "conv4_2_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_2"
+  },
+  {
+   "id": "conv4_2_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv4_2",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv4_2_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_2"
+  },
+  {
+   "id": "conv4_3_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "grupo": "conv4_3"
+  },
+  {
+   "id": "conv4_3_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_3"
+  },
+  {
+   "id": "conv4_3_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_3"
+  },
+  {
+   "id": "conv4_3_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 256",
+   "grupo": "conv4_3"
+  },
+  {
+   "id": "conv4_3_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_3"
+  },
+  {
+   "id": "conv4_3_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_3"
+  },
+  {
+   "id": "conv4_3_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 1024",
+   "grupo": "conv4_3"
+  },
+  {
+   "id": "conv4_3_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_3"
+  },
+  {
+   "id": "conv4_3_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv4_3",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv4_3_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_3"
+  },
+  {
+   "id": "conv4_4_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "grupo": "conv4_4"
+  },
+  {
+   "id": "conv4_4_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_4"
+  },
+  {
+   "id": "conv4_4_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_4"
+  },
+  {
+   "id": "conv4_4_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 256",
+   "grupo": "conv4_4"
+  },
+  {
+   "id": "conv4_4_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_4"
+  },
+  {
+   "id": "conv4_4_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_4"
+  },
+  {
+   "id": "conv4_4_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 1024",
+   "grupo": "conv4_4"
+  },
+  {
+   "id": "conv4_4_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_4"
+  },
+  {
+   "id": "conv4_4_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv4_4",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv4_4_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_4"
+  },
+  {
+   "id": "conv4_5_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "grupo": "conv4_5"
+  },
+  {
+   "id": "conv4_5_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_5"
+  },
+  {
+   "id": "conv4_5_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_5"
+  },
+  {
+   "id": "conv4_5_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 256",
+   "grupo": "conv4_5"
+  },
+  {
+   "id": "conv4_5_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_5"
+  },
+  {
+   "id": "conv4_5_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_5"
+  },
+  {
+   "id": "conv4_5_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 1024",
+   "grupo": "conv4_5"
+  },
+  {
+   "id": "conv4_5_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_5"
+  },
+  {
+   "id": "conv4_5_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv4_5",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv4_5_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_5"
+  },
+  {
+   "id": "conv4_6_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 256",
+   "grupo": "conv4_6"
+  },
+  {
+   "id": "conv4_6_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_6"
+  },
+  {
+   "id": "conv4_6_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_6"
+  },
+  {
+   "id": "conv4_6_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 256",
+   "grupo": "conv4_6"
+  },
+  {
+   "id": "conv4_6_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_6"
+  },
+  {
+   "id": "conv4_6_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_6"
+  },
+  {
+   "id": "conv4_6_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 1024",
+   "grupo": "conv4_6"
+  },
+  {
+   "id": "conv4_6_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv4_6"
+  },
+  {
+   "id": "conv4_6_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv4_6",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv4_6_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv4_6"
+  },
+  {
+   "id": "conv5_1_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 512",
+   "grupo": "conv5_1"
+  },
+  {
+   "id": "conv5_1_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv5_1"
+  },
+  {
+   "id": "conv5_1_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5_1"
+  },
+  {
+   "id": "conv5_1_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 512",
+   "grupo": "conv5_1"
+  },
+  {
+   "id": "conv5_1_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv5_1"
+  },
+  {
+   "id": "conv5_1_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5_1"
+  },
+  {
+   "id": "conv5_1_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 2048",
+   "grupo": "conv5_1"
+  },
+  {
+   "id": "conv5_1_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv5_1"
+  },
+  {
+   "id": "conv5_1_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv5_1",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv5_1_p",
+   "tipo": "conv",
+   "label": "1×1 conv, 2048, /2",
+   "sub": "proyección W_s",
+   "grupo": "conv5_1",
+   "fase": "dim",
+   "nuevo": "magenta",
+   "nota": "Opción B: proyección solo donde crece la dimensión (Tabla 3; «We use option B», p. 7). En conv2_1 crece de 64 a 256 sin cambiar el tamaño; el paper no enumera las proyecciones, se deduce de la Tabla 1."
+  },
+  {
+   "id": "conv5_1_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5_1"
+  },
+  {
+   "id": "conv5_2_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 512",
+   "grupo": "conv5_2"
+  },
+  {
+   "id": "conv5_2_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv5_2"
+  },
+  {
+   "id": "conv5_2_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5_2"
+  },
+  {
+   "id": "conv5_2_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 512",
+   "grupo": "conv5_2"
+  },
+  {
+   "id": "conv5_2_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv5_2"
+  },
+  {
+   "id": "conv5_2_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5_2"
+  },
+  {
+   "id": "conv5_2_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 2048",
+   "grupo": "conv5_2"
+  },
+  {
+   "id": "conv5_2_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv5_2"
+  },
+  {
+   "id": "conv5_2_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv5_2",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv5_2_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5_2"
+  },
+  {
+   "id": "conv5_3_c1",
+   "tipo": "conv",
+   "label": "1×1 conv, 512",
+   "grupo": "conv5_3"
+  },
+  {
+   "id": "conv5_3_n1",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv5_3"
+  },
+  {
+   "id": "conv5_3_r1",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5_3"
+  },
+  {
+   "id": "conv5_3_c2",
+   "tipo": "conv",
+   "label": "3×3 conv, 512",
+   "grupo": "conv5_3"
+  },
+  {
+   "id": "conv5_3_n2",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv5_3"
+  },
+  {
+   "id": "conv5_3_r2",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5_3"
+  },
+  {
+   "id": "conv5_3_c3",
+   "tipo": "conv",
+   "label": "1×1 conv, 2048",
+   "grupo": "conv5_3"
+  },
+  {
+   "id": "conv5_3_n3",
+   "tipo": "norm",
+   "label": "BN",
+   "grupo": "conv5_3"
+  },
+  {
+   "id": "conv5_3_s",
+   "tipo": "elemento",
+   "label": "+",
+   "grupo": "conv5_3",
+   "nuevo": "azul"
+  },
+  {
+   "id": "conv5_3_r",
+   "tipo": "activacion",
+   "label": "ReLU",
+   "grupo": "conv5_3"
+  },
+  {
+   "id": "avg",
+   "tipo": "pool",
+   "label": "avg pool",
+   "sub": "global",
+   "fase": "cabeza"
+  },
+  {
+   "id": "fc",
+   "tipo": "lineal",
+   "label": "fc 1000",
+   "forma": "2048 → 1000",
+   "fase": "cabeza"
+  },
+  {
+   "id": "sm",
+   "tipo": "activacion",
+   "label": "softmax",
+   "fase": "cabeza"
+  },
+  {
+   "id": "out",
+   "tipo": "salida",
+   "label": "1000 clases",
+   "fase": "cabeza"
+  }
+ ],
+ "aristas": [
+  {
+   "de": "img",
+   "a": "conv1"
+  },
+  {
+   "de": "conv1",
+   "a": "bn1"
+  },
+  {
+   "de": "bn1",
+   "a": "relu1"
+  },
+  {
+   "de": "relu1",
+   "a": "pool",
+   "forma": "112×112×64"
+  },
+  {
+   "de": "pool",
+   "a": "conv2_1_c1",
+   "forma": "56×56×64"
+  },
+  {
+   "de": "conv2_1_c1",
+   "a": "conv2_1_n1"
+  },
+  {
+   "de": "conv2_1_n1",
+   "a": "conv2_1_r1"
+  },
+  {
+   "de": "conv2_1_r1",
+   "a": "conv2_1_c2"
+  },
+  {
+   "de": "conv2_1_c2",
+   "a": "conv2_1_n2"
+  },
+  {
+   "de": "conv2_1_n2",
+   "a": "conv2_1_r2"
+  },
+  {
+   "de": "conv2_1_r2",
+   "a": "conv2_1_c3"
+  },
+  {
+   "de": "conv2_1_c3",
+   "a": "conv2_1_n3"
+  },
+  {
+   "de": "conv2_1_n3",
+   "a": "conv2_1_s"
+  },
+  {
+   "de": "pool",
+   "a": "conv2_1_p",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv2_1_p",
+   "a": "conv2_1_s",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv2_1_s",
+   "a": "conv2_1_r"
+  },
+  {
+   "de": "conv2_1_r",
+   "a": "conv2_2_c1"
+  },
+  {
+   "de": "conv2_2_c1",
+   "a": "conv2_2_n1"
+  },
+  {
+   "de": "conv2_2_n1",
+   "a": "conv2_2_r1"
+  },
+  {
+   "de": "conv2_2_r1",
+   "a": "conv2_2_c2"
+  },
+  {
+   "de": "conv2_2_c2",
+   "a": "conv2_2_n2"
+  },
+  {
+   "de": "conv2_2_n2",
+   "a": "conv2_2_r2"
+  },
+  {
+   "de": "conv2_2_r2",
+   "a": "conv2_2_c3"
+  },
+  {
+   "de": "conv2_2_c3",
+   "a": "conv2_2_n3"
+  },
+  {
+   "de": "conv2_2_n3",
+   "a": "conv2_2_s"
+  },
+  {
+   "de": "conv2_1_r",
+   "a": "conv2_2_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv2_2_s",
+   "a": "conv2_2_r"
+  },
+  {
+   "de": "conv2_2_r",
+   "a": "conv2_3_c1"
+  },
+  {
+   "de": "conv2_3_c1",
+   "a": "conv2_3_n1"
+  },
+  {
+   "de": "conv2_3_n1",
+   "a": "conv2_3_r1"
+  },
+  {
+   "de": "conv2_3_r1",
+   "a": "conv2_3_c2"
+  },
+  {
+   "de": "conv2_3_c2",
+   "a": "conv2_3_n2"
+  },
+  {
+   "de": "conv2_3_n2",
+   "a": "conv2_3_r2"
+  },
+  {
+   "de": "conv2_3_r2",
+   "a": "conv2_3_c3"
+  },
+  {
+   "de": "conv2_3_c3",
+   "a": "conv2_3_n3"
+  },
+  {
+   "de": "conv2_3_n3",
+   "a": "conv2_3_s"
+  },
+  {
+   "de": "conv2_2_r",
+   "a": "conv2_3_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv2_3_s",
+   "a": "conv2_3_r"
+  },
+  {
+   "de": "conv2_3_r",
+   "a": "conv3_1_c1",
+   "forma": "56×56×256"
+  },
+  {
+   "de": "conv3_1_c1",
+   "a": "conv3_1_n1"
+  },
+  {
+   "de": "conv3_1_n1",
+   "a": "conv3_1_r1"
+  },
+  {
+   "de": "conv3_1_r1",
+   "a": "conv3_1_c2"
+  },
+  {
+   "de": "conv3_1_c2",
+   "a": "conv3_1_n2"
+  },
+  {
+   "de": "conv3_1_n2",
+   "a": "conv3_1_r2"
+  },
+  {
+   "de": "conv3_1_r2",
+   "a": "conv3_1_c3"
+  },
+  {
+   "de": "conv3_1_c3",
+   "a": "conv3_1_n3"
+  },
+  {
+   "de": "conv3_1_n3",
+   "a": "conv3_1_s"
+  },
+  {
+   "de": "conv2_3_r",
+   "a": "conv3_1_p",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv3_1_p",
+   "a": "conv3_1_s",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv3_1_s",
+   "a": "conv3_1_r"
+  },
+  {
+   "de": "conv3_1_r",
+   "a": "conv3_2_c1"
+  },
+  {
+   "de": "conv3_2_c1",
+   "a": "conv3_2_n1"
+  },
+  {
+   "de": "conv3_2_n1",
+   "a": "conv3_2_r1"
+  },
+  {
+   "de": "conv3_2_r1",
+   "a": "conv3_2_c2"
+  },
+  {
+   "de": "conv3_2_c2",
+   "a": "conv3_2_n2"
+  },
+  {
+   "de": "conv3_2_n2",
+   "a": "conv3_2_r2"
+  },
+  {
+   "de": "conv3_2_r2",
+   "a": "conv3_2_c3"
+  },
+  {
+   "de": "conv3_2_c3",
+   "a": "conv3_2_n3"
+  },
+  {
+   "de": "conv3_2_n3",
+   "a": "conv3_2_s"
+  },
+  {
+   "de": "conv3_1_r",
+   "a": "conv3_2_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv3_2_s",
+   "a": "conv3_2_r"
+  },
+  {
+   "de": "conv3_2_r",
+   "a": "conv3_3_c1"
+  },
+  {
+   "de": "conv3_3_c1",
+   "a": "conv3_3_n1"
+  },
+  {
+   "de": "conv3_3_n1",
+   "a": "conv3_3_r1"
+  },
+  {
+   "de": "conv3_3_r1",
+   "a": "conv3_3_c2"
+  },
+  {
+   "de": "conv3_3_c2",
+   "a": "conv3_3_n2"
+  },
+  {
+   "de": "conv3_3_n2",
+   "a": "conv3_3_r2"
+  },
+  {
+   "de": "conv3_3_r2",
+   "a": "conv3_3_c3"
+  },
+  {
+   "de": "conv3_3_c3",
+   "a": "conv3_3_n3"
+  },
+  {
+   "de": "conv3_3_n3",
+   "a": "conv3_3_s"
+  },
+  {
+   "de": "conv3_2_r",
+   "a": "conv3_3_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv3_3_s",
+   "a": "conv3_3_r"
+  },
+  {
+   "de": "conv3_3_r",
+   "a": "conv3_4_c1"
+  },
+  {
+   "de": "conv3_4_c1",
+   "a": "conv3_4_n1"
+  },
+  {
+   "de": "conv3_4_n1",
+   "a": "conv3_4_r1"
+  },
+  {
+   "de": "conv3_4_r1",
+   "a": "conv3_4_c2"
+  },
+  {
+   "de": "conv3_4_c2",
+   "a": "conv3_4_n2"
+  },
+  {
+   "de": "conv3_4_n2",
+   "a": "conv3_4_r2"
+  },
+  {
+   "de": "conv3_4_r2",
+   "a": "conv3_4_c3"
+  },
+  {
+   "de": "conv3_4_c3",
+   "a": "conv3_4_n3"
+  },
+  {
+   "de": "conv3_4_n3",
+   "a": "conv3_4_s"
+  },
+  {
+   "de": "conv3_3_r",
+   "a": "conv3_4_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv3_4_s",
+   "a": "conv3_4_r"
+  },
+  {
+   "de": "conv3_4_r",
+   "a": "conv4_1_c1",
+   "forma": "28×28×512"
+  },
+  {
+   "de": "conv4_1_c1",
+   "a": "conv4_1_n1"
+  },
+  {
+   "de": "conv4_1_n1",
+   "a": "conv4_1_r1"
+  },
+  {
+   "de": "conv4_1_r1",
+   "a": "conv4_1_c2"
+  },
+  {
+   "de": "conv4_1_c2",
+   "a": "conv4_1_n2"
+  },
+  {
+   "de": "conv4_1_n2",
+   "a": "conv4_1_r2"
+  },
+  {
+   "de": "conv4_1_r2",
+   "a": "conv4_1_c3"
+  },
+  {
+   "de": "conv4_1_c3",
+   "a": "conv4_1_n3"
+  },
+  {
+   "de": "conv4_1_n3",
+   "a": "conv4_1_s"
+  },
+  {
+   "de": "conv3_4_r",
+   "a": "conv4_1_p",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv4_1_p",
+   "a": "conv4_1_s",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv4_1_s",
+   "a": "conv4_1_r"
+  },
+  {
+   "de": "conv4_1_r",
+   "a": "conv4_2_c1"
+  },
+  {
+   "de": "conv4_2_c1",
+   "a": "conv4_2_n1"
+  },
+  {
+   "de": "conv4_2_n1",
+   "a": "conv4_2_r1"
+  },
+  {
+   "de": "conv4_2_r1",
+   "a": "conv4_2_c2"
+  },
+  {
+   "de": "conv4_2_c2",
+   "a": "conv4_2_n2"
+  },
+  {
+   "de": "conv4_2_n2",
+   "a": "conv4_2_r2"
+  },
+  {
+   "de": "conv4_2_r2",
+   "a": "conv4_2_c3"
+  },
+  {
+   "de": "conv4_2_c3",
+   "a": "conv4_2_n3"
+  },
+  {
+   "de": "conv4_2_n3",
+   "a": "conv4_2_s"
+  },
+  {
+   "de": "conv4_1_r",
+   "a": "conv4_2_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv4_2_s",
+   "a": "conv4_2_r"
+  },
+  {
+   "de": "conv4_2_r",
+   "a": "conv4_3_c1"
+  },
+  {
+   "de": "conv4_3_c1",
+   "a": "conv4_3_n1"
+  },
+  {
+   "de": "conv4_3_n1",
+   "a": "conv4_3_r1"
+  },
+  {
+   "de": "conv4_3_r1",
+   "a": "conv4_3_c2"
+  },
+  {
+   "de": "conv4_3_c2",
+   "a": "conv4_3_n2"
+  },
+  {
+   "de": "conv4_3_n2",
+   "a": "conv4_3_r2"
+  },
+  {
+   "de": "conv4_3_r2",
+   "a": "conv4_3_c3"
+  },
+  {
+   "de": "conv4_3_c3",
+   "a": "conv4_3_n3"
+  },
+  {
+   "de": "conv4_3_n3",
+   "a": "conv4_3_s"
+  },
+  {
+   "de": "conv4_2_r",
+   "a": "conv4_3_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv4_3_s",
+   "a": "conv4_3_r"
+  },
+  {
+   "de": "conv4_3_r",
+   "a": "conv4_4_c1"
+  },
+  {
+   "de": "conv4_4_c1",
+   "a": "conv4_4_n1"
+  },
+  {
+   "de": "conv4_4_n1",
+   "a": "conv4_4_r1"
+  },
+  {
+   "de": "conv4_4_r1",
+   "a": "conv4_4_c2"
+  },
+  {
+   "de": "conv4_4_c2",
+   "a": "conv4_4_n2"
+  },
+  {
+   "de": "conv4_4_n2",
+   "a": "conv4_4_r2"
+  },
+  {
+   "de": "conv4_4_r2",
+   "a": "conv4_4_c3"
+  },
+  {
+   "de": "conv4_4_c3",
+   "a": "conv4_4_n3"
+  },
+  {
+   "de": "conv4_4_n3",
+   "a": "conv4_4_s"
+  },
+  {
+   "de": "conv4_3_r",
+   "a": "conv4_4_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv4_4_s",
+   "a": "conv4_4_r"
+  },
+  {
+   "de": "conv4_4_r",
+   "a": "conv4_5_c1"
+  },
+  {
+   "de": "conv4_5_c1",
+   "a": "conv4_5_n1"
+  },
+  {
+   "de": "conv4_5_n1",
+   "a": "conv4_5_r1"
+  },
+  {
+   "de": "conv4_5_r1",
+   "a": "conv4_5_c2"
+  },
+  {
+   "de": "conv4_5_c2",
+   "a": "conv4_5_n2"
+  },
+  {
+   "de": "conv4_5_n2",
+   "a": "conv4_5_r2"
+  },
+  {
+   "de": "conv4_5_r2",
+   "a": "conv4_5_c3"
+  },
+  {
+   "de": "conv4_5_c3",
+   "a": "conv4_5_n3"
+  },
+  {
+   "de": "conv4_5_n3",
+   "a": "conv4_5_s"
+  },
+  {
+   "de": "conv4_4_r",
+   "a": "conv4_5_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv4_5_s",
+   "a": "conv4_5_r"
+  },
+  {
+   "de": "conv4_5_r",
+   "a": "conv4_6_c1"
+  },
+  {
+   "de": "conv4_6_c1",
+   "a": "conv4_6_n1"
+  },
+  {
+   "de": "conv4_6_n1",
+   "a": "conv4_6_r1"
+  },
+  {
+   "de": "conv4_6_r1",
+   "a": "conv4_6_c2"
+  },
+  {
+   "de": "conv4_6_c2",
+   "a": "conv4_6_n2"
+  },
+  {
+   "de": "conv4_6_n2",
+   "a": "conv4_6_r2"
+  },
+  {
+   "de": "conv4_6_r2",
+   "a": "conv4_6_c3"
+  },
+  {
+   "de": "conv4_6_c3",
+   "a": "conv4_6_n3"
+  },
+  {
+   "de": "conv4_6_n3",
+   "a": "conv4_6_s"
+  },
+  {
+   "de": "conv4_5_r",
+   "a": "conv4_6_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv4_6_s",
+   "a": "conv4_6_r"
+  },
+  {
+   "de": "conv4_6_r",
+   "a": "conv5_1_c1",
+   "forma": "14×14×1024"
+  },
+  {
+   "de": "conv5_1_c1",
+   "a": "conv5_1_n1"
+  },
+  {
+   "de": "conv5_1_n1",
+   "a": "conv5_1_r1"
+  },
+  {
+   "de": "conv5_1_r1",
+   "a": "conv5_1_c2"
+  },
+  {
+   "de": "conv5_1_c2",
+   "a": "conv5_1_n2"
+  },
+  {
+   "de": "conv5_1_n2",
+   "a": "conv5_1_r2"
+  },
+  {
+   "de": "conv5_1_r2",
+   "a": "conv5_1_c3"
+  },
+  {
+   "de": "conv5_1_c3",
+   "a": "conv5_1_n3"
+  },
+  {
+   "de": "conv5_1_n3",
+   "a": "conv5_1_s"
+  },
+  {
+   "de": "conv4_6_r",
+   "a": "conv5_1_p",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv5_1_p",
+   "a": "conv5_1_s",
+   "estilo": "residual",
+   "nuevo": "magenta",
+   "fase": "dim"
+  },
+  {
+   "de": "conv5_1_s",
+   "a": "conv5_1_r"
+  },
+  {
+   "de": "conv5_1_r",
+   "a": "conv5_2_c1"
+  },
+  {
+   "de": "conv5_2_c1",
+   "a": "conv5_2_n1"
+  },
+  {
+   "de": "conv5_2_n1",
+   "a": "conv5_2_r1"
+  },
+  {
+   "de": "conv5_2_r1",
+   "a": "conv5_2_c2"
+  },
+  {
+   "de": "conv5_2_c2",
+   "a": "conv5_2_n2"
+  },
+  {
+   "de": "conv5_2_n2",
+   "a": "conv5_2_r2"
+  },
+  {
+   "de": "conv5_2_r2",
+   "a": "conv5_2_c3"
+  },
+  {
+   "de": "conv5_2_c3",
+   "a": "conv5_2_n3"
+  },
+  {
+   "de": "conv5_2_n3",
+   "a": "conv5_2_s"
+  },
+  {
+   "de": "conv5_1_r",
+   "a": "conv5_2_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv5_2_s",
+   "a": "conv5_2_r"
+  },
+  {
+   "de": "conv5_2_r",
+   "a": "conv5_3_c1"
+  },
+  {
+   "de": "conv5_3_c1",
+   "a": "conv5_3_n1"
+  },
+  {
+   "de": "conv5_3_n1",
+   "a": "conv5_3_r1"
+  },
+  {
+   "de": "conv5_3_r1",
+   "a": "conv5_3_c2"
+  },
+  {
+   "de": "conv5_3_c2",
+   "a": "conv5_3_n2"
+  },
+  {
+   "de": "conv5_3_n2",
+   "a": "conv5_3_r2"
+  },
+  {
+   "de": "conv5_3_r2",
+   "a": "conv5_3_c3"
+  },
+  {
+   "de": "conv5_3_c3",
+   "a": "conv5_3_n3"
+  },
+  {
+   "de": "conv5_3_n3",
+   "a": "conv5_3_s"
+  },
+  {
+   "de": "conv5_2_r",
+   "a": "conv5_3_s",
+   "estilo": "residual",
+   "nuevo": "azul"
+  },
+  {
+   "de": "conv5_3_s",
+   "a": "conv5_3_r"
+  },
+  {
+   "de": "conv5_3_r",
+   "a": "avg",
+   "forma": "7×7×2048"
+  },
+  {
+   "de": "avg",
+   "a": "fc",
+   "forma": "1×1×2048"
+  },
+  {
+   "de": "fc",
+   "a": "sm"
+  },
+  {
+   "de": "sm",
+   "a": "out"
+  }
+ ]
+}

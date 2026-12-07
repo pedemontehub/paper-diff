@@ -1,0 +1,51 @@
+{
+  "id": "vqvae",
+  "titulo": "VQ-VAE",
+  "fuente": "van den Oord et al. (2017), §3.1–3.2 y Fig. 1 (izq.), p. 3–4. Cuantización: ec. (1)–(2), p. 3 («there is no real gradient defined for equation 2»). Pérdida: ec. (3), p. 4: L = log p(x|z_q(x)) + ‖sg[z_e(x)] − e‖² + β‖z_e(x) − sg[e]‖², β = 0.25. Quién optimiza qué: «The decoder optimises the first loss term only, the encoder optimises the first and the last loss terms, and the embeddings are optimised by the middle loss term» (p. 4).",
+  "direccion": "abajo-arriba",
+  "leyenda": {"azul": "lo nuevo: cuello de botella discreto", "magenta": "lo nuevo: gradiente directo (straight-through)"},
+  "fases": [
+    {"id": "auto", "titulo": "Autoencoder"},
+    {"id": "cuant", "titulo": "Cuello de botella discreto"},
+    {"id": "st", "titulo": "Gradiente directo"},
+    {"id": "perdida", "titulo": "Los tres términos de la pérdida"}
+  ],
+  "grupos": [
+    {"id": "vq", "titulo": "Cuantización vectorial", "fase": "cuant", "nuevo": "azul"}
+  ],
+  "nodos": [
+    {"id": "x", "tipo": "entrada", "label": "x", "fase": "auto"},
+    {"id": "enc", "tipo": "modulo", "label": "Encoder", "sub": "CNN", "fase": "auto", "nota": "Lo optimizan el primer y el tercer término de la pérdida (p. 4)."},
+    {"id": "ze", "tipo": "tensor", "label": "z_e(x)", "fase": "auto"},
+    {"id": "e", "tipo": "param", "label": "e ∈ ℝ^{K×D}", "sub": "codebook", "grupo": "vq", "fase": "cuant", "nota": "K vectores de dimensión D. Solo lo optimiza el término del medio (p. 4): la reconstrucción no le llega."},
+    {"id": "q", "tipo": "operacion", "label": "vecino más cercano", "sub": "k = argmin_j ‖z_e(x) − e_j‖_2", "grupo": "vq", "fase": "cuant", "nuevo": "azul", "diferenciable": false, "nota": "La ec. (2) no tiene gradiente definido (p. 3): por esta operación no vuelve nada."},
+    {"id": "zq", "tipo": "tensor", "label": "z_q(x) = e_k", "grupo": "vq", "fase": "cuant"},
+    {"id": "dec", "tipo": "modulo", "label": "Decoder", "sub": "CNN", "fase": "auto", "nota": "Solo lo optimiza el primer término (p. 4)."},
+    {"id": "xr", "tipo": "tensor", "label": "p(x | z_q(x))", "sub": "distribución sobre x", "fase": "auto"},
+    {"id": "lrec", "tipo": "perdida", "label": "log p(x | z_q(x))", "sub": "reconstrucción", "fase": "perdida", "nota": "La ec. (3) escribe este término tal cual, sin signo menos; el paper lo llama «reconstruction loss (or the data term)» (p. 4)."},
+    {"id": "lvq", "tipo": "perdida", "label": "‖sg[z_e(x)] − e‖_2^2", "sub": "VQ: acerca el codebook al encoder", "fase": "perdida"},
+    {"id": "lcom", "tipo": "perdida", "label": "β ‖z_e(x) − sg[e]‖_2^2", "sub": "compromiso, β = 0.25", "fase": "perdida"},
+    {"id": "sum", "tipo": "elemento", "label": "+", "fase": "perdida"},
+    {"id": "L", "tipo": "perdida", "label": "L", "sub": "ec. (3)", "fase": "perdida"}
+  ],
+  "aristas": [
+    {"de": "x", "a": "enc"},
+    {"de": "enc", "a": "ze"},
+    {"de": "ze", "a": "q"},
+    {"de": "e", "a": "q"},
+    {"de": "q", "a": "zq", "estilo": "sin-gradiente", "nota": "El índice k sale de un argmin: no hay gradiente hacia el codebook ni hacia z_e por acá."},
+    {"de": "zq", "a": "dec"},
+    {"de": "dec", "a": "xr"},
+    {"de": "zq", "a": "ze", "estilo": "gradiente", "label": "∇_z L se copia", "fase": "st", "nuevo": "magenta", "nota": "Gradiente directo: el gradiente que llega a z_q(x) se copia tal cual a z_e(x) (p. 3–4)."},
+    {"de": "xr", "a": "lrec"},
+    {"de": "x", "a": "lrec", "nota": "La reconstrucción puntúa la x de entrada."},
+    {"de": "ze", "a": "lvq", "estilo": "sin-gradiente"},
+    {"de": "e", "a": "lvq", "label": "e_k"},
+    {"de": "ze", "a": "lcom"},
+    {"de": "e", "a": "lcom", "estilo": "sin-gradiente", "label": "e_k"},
+    {"de": "lvq", "a": "sum"},
+    {"de": "lcom", "a": "sum"},
+    {"de": "lrec", "a": "sum"},
+    {"de": "sum", "a": "L"}
+  ]
+}

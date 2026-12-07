@@ -1,0 +1,166 @@
+/* Marca paper-diff.io (kit «Concept 08: Modular Difference Matrix»): tipografía Inter, tinta y grises neutros, y el naranja
+   «Signal Orange» reservado para lo que cambia, es decir, lo nuevo del paper, y para las acciones principales.
+   Va antes de z-ajustes (orden alfabético) y solo redefine tokens y unos pocos detalles de los componentes. */
+:root {
+  --pd-signal: #F36B21;
+  --pd-signal-hover: #DD5C16;
+  --pd-signal-text: #B94A0C;
+  --pd-signal-soft: #FFF0E7;
+  --bg: #FAFAFA;
+  --surface: #FFFFFF;
+  --ink: #171717;
+  --muted: #5F5F5F;
+  --line: #EAEAEA;
+  --accent: #B94A0C;
+  --accent-soft: #FFF0E7;
+  --blue: #7A3410;
+  --fig-bg: #FFFFFF;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mc-azul: #7A3410; --mc-magenta: #F36B21;
+  --me-tex-azul: #7A3410; --me-tex-magenta: #F36B21;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121212; --surface: #1B1B1B; --ink: #F2F2F2; --muted: #A3A3A3; --line: #2E2E2E;
+    --accent: #F8A06C; --accent-soft: #3A2416; --blue: #F8B98F; --pd-signal-soft: #3A2416; --pd-signal-text: #F8A06C;
+    --mc-azul: #F8B98F; --mc-magenta: #F58D50; --me-tex-azul: #F8B98F; --me-tex-magenta: #F58D50;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121212; --surface: #1B1B1B; --ink: #F2F2F2; --muted: #A3A3A3; --line: #2E2E2E;
+  --accent: #F8A06C; --accent-soft: #3A2416; --blue: #F8B98F; --pd-signal-soft: #3A2416; --pd-signal-text: #F8A06C;
+  --mc-azul: #F8B98F; --mc-magenta: #F58D50; --me-tex-azul: #F8B98F; --me-tex-magenta: #F58D50;
+  color-scheme: dark;
+}
+
+body { font-family: var(--sans); font-feature-settings: "cv11", "ss01"; }
+h1, h2, h3 { font-weight: 650; letter-spacing: -.015em; }
+h1 .t { color: var(--ink); }
+
+/* Pestaña activa: subrayado naranja, texto en tinta (como .pd-tab del kit). */
+.tab[aria-selected="true"] { color: var(--ink) !important; border-bottom-color: var(--pd-signal) !important; }
+.btn:hover { border-color: var(--muted); }
+.btn[aria-pressed="true"] { background: var(--pd-signal-soft); border-color: var(--pd-signal); color: var(--pd-signal-text); }
+.btn:focus-visible, a:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(243, 107, 33, .25); }
+.card, .fases { border-color: var(--line); box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .04); }
+
+/* Barra del portal, fija arriba: logo (portada), selector de papers, secciones de la página y, en pantallas chicas, «Menú». */
+:root { --yb-h: 6rem; }
+html { scroll-padding-top: calc(var(--yb-h) + 1rem); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 31; background: var(--surface); }
+.yb-bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); border-bottom: 1px solid var(--line);
+  padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px)); }
+.yb-in { min-height: var(--yb-h); display: flex; align-items: center; gap: .75rem 1.25rem; }
+.yb-logo { display: flex; align-items: center; flex: 0 0 auto; border-radius: .5rem; }
+.yb-logo svg { height: 5rem; width: auto; display: block; }
+.yb-logo .yb-oscuro { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .yb-logo .yb-claro { display: none; } :root:not([data-theme="light"]) .yb-logo .yb-oscuro { display: block; } }
+:root[data-theme="dark"] .yb-logo .yb-claro { display: none; }
+:root[data-theme="dark"] .yb-logo .yb-oscuro { display: block; }
+.yb-btn { font: inherit; font-size: 1rem; display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0 .875rem;
+  border: 1px solid var(--line); border-radius: .625rem; background: var(--surface); color: var(--ink); cursor: pointer; }
+.yb-btn:hover { border-color: var(--muted); }
+.yb-btn[aria-expanded="true"] { border-color: var(--pd-signal); background: var(--pd-signal-soft); }
+.yb-btn .yb-k { font-size: .75rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.yb-btn b { font-weight: 650; }
+.yb-car { color: var(--muted); font-size: .875rem; }
+.yb-drop { position: relative; flex: 0 0 auto; }
+.yb-pop { position: absolute; left: 0; top: calc(100% + .375rem); min-width: 22rem; max-width: calc(100vw - 2rem); background: var(--surface);
+  border: 1px solid var(--line); border-radius: .75rem; box-shadow: 0 .75rem 2rem rgba(0, 0, 0, .14); padding: .375rem; z-index: 32; }
+.yb-pop ul, .yb-menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .125rem; }
+.yb-paper { display: grid; gap: .125rem; padding: .625rem .75rem; border-radius: .5rem; color: var(--ink); text-decoration: none; }
+.yb-paper:hover { background: var(--bg); }
+.yb-paper b { font-size: 1.0625rem; font-weight: 650; }
+.yb-paper span { font-size: .875rem; color: var(--muted); }
+.yb-paper em { font-style: normal; font-size: .75rem; font-weight: 650; color: var(--pd-signal-text); }
+.yb-paper.yb-on { background: var(--pd-signal-soft); }
+.yb-todos a { display: block; padding: .625rem .75rem; border-top: 1px solid var(--line); margin-top: .25rem; color: var(--pd-signal-text); font-weight: 600; text-decoration: none; }
+.yb-secs { display: flex; gap: .125rem; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.yb-secs a { flex: 0 0 auto; padding: .5rem .625rem; border-radius: .5rem; font-size: .9375rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+.yb-secs a:hover { color: var(--ink); background: var(--bg); }
+.yb-secs a[aria-current="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--pd-signal); border-radius: .5rem .5rem 0 0; }
+.yb-menu-btn { display: none; margin-left: auto; font-weight: 600; }
+.yb-menu { border-top: 1px solid var(--line); padding-block: .75rem 1rem; max-height: calc(100vh - var(--yb-h) - 2rem); overflow-y: auto; }
+.yb-menu-in { display: grid; gap: .5rem; }
+.yb-h { margin: .25rem 0 0; font-size: .75rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.yb-menu-secs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.yb-menu-secs a { display: flex; align-items: center; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--line); border-radius: .625rem; color: var(--ink); text-decoration: none; font-weight: 600; }
+.yb-menu-secs a[aria-current="true"] { border-color: var(--pd-signal); background: var(--pd-signal-soft); }
+.yb-bar a:focus-visible, .yb-bar button:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(243, 107, 33, .3); }
+@media (max-width: 899px) {
+  .yb-secs { display: none; }
+  .yb-menu-btn { display: inline-flex; }
+  .yb-logo svg { height: 3.75rem; }
+  :root { --yb-h: 5rem; }
+  .yb-btn .yb-k { display: none; }
+  .yb-drop { display: none; }
+  .yb-drop .yb-btn b { max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .yb-pop { position: fixed; left: max(1rem, env(safe-area-inset-left, 0px)); right: max(1rem, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + var(--yb-h) + .25rem); min-width: 0; max-width: none; }
+}
+@media (min-width: 900px) { .yb-menu { display: none !important; } }
+/* Lo que ya era fijo baja por debajo de la barra. */
+.fases { top: calc(env(safe-area-inset-top, 0px) + var(--yb-h) + .75rem) !important; }
+
+/* Repaso de opción múltiple: acierto y error con el verde y el rojo de estado del kit (reservados para estados de revisión). */
+:root { --qz-bien: #267A55; --qz-mal: #B33A35; --qz-bien-soft: #EAF5EF; --qz-mal-soft: #FCEDEC; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --qz-bien: #6CC79A; --qz-mal: #F08A85; --qz-bien-soft: #16291F; --qz-mal-soft: #2E1717; }
+}
+:root[data-theme="dark"] { --qz-bien: #6CC79A; --qz-mal: #F08A85; --qz-bien-soft: #16291F; --qz-mal-soft: #2E1717; }
+
+/* Encabezado «Mosaico de marca»: etiqueta arXiv, título completo, autores y afiliaciones, accesos; el mosaico detrás. */
+.yb-head { position: relative; }
+.yb-h5 { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1rem 1.75rem; align-items: end;
+  padding: 1.5rem 1.75rem 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; overflow: visible; }
+/* El mosaico se recorta en su propia capa: así el encabezado no recorta los menús que se abren desde sus botones (Cite). */
+.yb-art { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.yb-art svg { position: absolute; right: -1rem; top: -1.25rem; width: 17rem; height: auto; display: block; opacity: .9; }
+.yb-txt { position: relative; max-width: 72ch; display: grid; gap: .5rem; justify-items: start; }
+.yb-id { font-family: var(--mono); font-size: .875rem; padding: .25rem .625rem; border-radius: .375rem; background: var(--ink); color: var(--surface); }
+.yb-tit { margin: .125rem 0 0; font-size: clamp(1.75rem, 3.2vw, 3rem); line-height: 1.08; font-weight: 650; letter-spacing: -.02em; text-wrap: balance; }
+.yb-aut { margin: .25rem 0 0; font-size: 1.125rem; line-height: 1.5; }
+.yb-autor { white-space: nowrap; }
+.yb-aut sup, .yb-afi sup { font-size: .68em; color: var(--muted); margin-left: 1px; }
+.yb-afi { margin: 0; font-size: .9375rem; color: var(--muted); }
+.yb-nom { margin: .25rem 0 0; font-size: .875rem; color: var(--muted); }
+.yb-nom span { font-weight: 650; color: var(--pd-signal-text); }
+.yb-btns { position: relative; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: flex-end; align-items: center; max-width: 34rem; }
+.yb-acc { display: inline-flex; align-items: center; gap: .375rem; min-height: 2.75rem; padding: 0 .875rem; border-radius: .625rem; font-size: 1rem; font-weight: 600;
+  border: 1px solid var(--line2, #D9D9D9); background: var(--surface); color: var(--ink); text-decoration: none; }
+.yb-acc:hover { border-color: var(--muted); }
+.yb-acc.yb-p { background: var(--pd-signal); border-color: var(--pd-signal); color: #FFFFFF; }
+.yb-acc.yb-p:hover { background: var(--pd-signal-hover); }
+.yb-ico { width: 1.125rem; height: 1.125rem; flex: 0 0 auto; }
+.yb-tools { display: contents; }
+.yb-head .lede { display: none; }   /* el usuario lo sacó del encabezado: la idea central ya está en Overview */
+@media (max-width: 899px) {
+  .yb-h5 { grid-template-columns: 1fr; padding: 1.25rem 1rem; }
+  .yb-art svg { width: 9rem; opacity: .3; }
+  .yb-btns { justify-content: flex-start; max-width: none; }
+}
+
+/* Menú «Cite»: formatos de cita para copiar. */
+.yb-cite { position: relative; display: inline-flex; z-index: 26; }
+.yb-cite-pop { position: absolute; right: 0; top: calc(100% + .375rem); z-index: 25; width: min(34rem, calc(100vw - 2rem)); max-height: 70vh; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; box-shadow: 0 .75rem 2rem rgba(0, 0, 0, .14); padding: .75rem; display: grid; gap: .625rem; text-align: left; }
+.yb-cite-cab { display: grid; gap: .125rem; }
+.yb-cite-cab strong { font-size: 1.0625rem; }
+.yb-cite-cab span, .yb-cite-nota { font-size: .875rem; color: var(--muted); margin: 0; }
+.yb-cite-row { border-top: 1px solid var(--line); padding-top: .5rem; display: grid; gap: .375rem; }
+.yb-cite-h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.yb-cite-h b { font-size: .9375rem; }
+.yb-cite-txt { margin: 0; font-family: var(--mono); font-size: .8125rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; background: var(--bg); border-radius: .5rem; padding: .5rem .625rem; }
+@media (max-width: 899px) { .yb-cite-pop { position: fixed; left: 1rem; right: 1rem; top: auto; bottom: 1rem; width: auto; } }
+.yb-btns .btn { min-height: 2.75rem; padding: 0 .875rem; font-size: 1rem; font-weight: 600; border-radius: .625rem; }
+
+/* Sin marcas de «visitada» (✓ / ○) en las pestañas: el usuario no las entendía. */
+.tab.me-vista::after { content: none !important; display: none !important; }
+
+/* Una sola fila de pestañas (el usuario vio dos): la barra fija ya no repite las secciones; la fila de debajo del título
+   queda fija justo debajo de la barra al bajar por la página, y el panel de fases baja un poco más. */
+.yb-secs { display: none !important; }
+:root { --yb-tabs-h: 3.5rem; }
+.tabbar[data-group="main"] { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--yb-h)); z-index: 20; background: var(--bg); }
+.fases { top: calc(env(safe-area-inset-top, 0px) + var(--yb-h) + var(--yb-tabs-h) + .75rem) !important; }
+html { scroll-padding-top: calc(var(--yb-h) + var(--yb-tabs-h) + 1rem); }
