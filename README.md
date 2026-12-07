@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/svg/paper-diff-logo-horizontal.svg" alt="paper-diff.io" width="420">
+  <img src="brand/png/paper-diff-logo-horizontal.png" alt="paper-diff.io" width="420">
 </p>
 
 # paper-diff.io
