@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="brand/svg/paper-diff-logo-horizontal.svg" alt="paper-diff.io" width="420">
+</p>
+
 # paper-diff.io
 
 Blueprints de papers de machine learning: cada paper en el mismo formato, con qué propone, la arquitectura recorrida por fases, zooms de cada componente, los resultados con su fuente y un repaso de opción múltiple.
